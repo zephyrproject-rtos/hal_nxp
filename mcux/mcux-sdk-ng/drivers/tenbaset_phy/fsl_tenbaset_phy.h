@@ -1,5 +1,5 @@
 /*
- * Copyright 2025 NXP
+ * Copyright 2025-2026 NXP
  *
  * SPDX-License-Identifier: BSD-3-Clause
  */
@@ -21,7 +21,7 @@
 /*! @name Driver version */
 /*@{*/
 /*! @brief TENBASET_PHY driver version. */
-#define FSL_TENBASET_PHY_DRIVER_VERSION (MAKE_VERSION(2, 0, 0))
+#define FSL_TENBASET_PHY_DRIVER_VERSION (MAKE_VERSION(2, 1, 0))
 /*@}*/
 
 #define TENBASET_PHY_PLCADIAG1_FLAG(flag)        ((uint32_t)(flag) << 0U)
@@ -728,6 +728,143 @@ status_t TENBASET_PHY_SMIRead(TENBASET_PHY_Type *base, uint8_t phyAddr, uint8_t 
  *         - kStatus_Timeout: SMI not ready within timeout period
  */
 status_t TENBASET_PHY_SMIWrite(TENBASET_PHY_Type *base, uint8_t phyAddr, uint8_t regAddr, uint16_t data);
+
+/*! @} */
+
+/*!
+ * @name Clause 45 register access
+ * @{
+ */
+
+/*! @brief Clause 45 MMD: PMA/PMD. */
+#define TENBASET_PHY_MMD_PMAPMD (1U)
+/*! @brief Clause 45 MMD: PCS. */
+#define TENBASET_PHY_MMD_PCS (3U)
+/*! @brief Clause 45 MMD: vendor specific 2 (OPEN Alliance PLCA registers). */
+#define TENBASET_PHY_MMD_VENDOR2 (31U)
+
+/*!
+ * @brief Converts a Clause 45 address to a TENBASET_PHY register byte offset.
+ *
+ * The TENBASET_PHY register file is not laid out by Clause 45 address. Only the
+ * standard registers implemented by the PHY are mapped:
+ *  - MMD 1 and MMD 3, registers 2-3: PHY identifier
+ *  - MMD 1, register 18: BASE-T1 PMA/PMD extended ability
+ *  - MMD 1, register 2100: BASE-T1 PMA/PMD control
+ *  - MMD 1, registers 2297-2299: 10BASE-T1S PMA control, status and test mode
+ *  - MMD 3, registers 2291-2294: 10BASE-T1S PCS control, status and diagnostics
+ *  - MMD 31, registers 0xCA00-0xCA05: PLCA (OPEN Alliance)
+ *
+ * @param devAddr Clause 45 MMD device address.
+ * @param regAddr Clause 45 register address.
+ * @param offset Pointer to store the register byte offset.
+ * @return true if the address is mapped, false otherwise.
+ */
+static inline bool TENBASET_PHY_C45ToOffset(uint8_t devAddr, uint16_t regAddr, uint16_t *offset)
+{
+    uint16_t first;
+    uint16_t count;
+    uint16_t base;
+
+    if (((devAddr == TENBASET_PHY_MMD_PMAPMD) || (devAddr == TENBASET_PHY_MMD_PCS)) && (regAddr >= 2U) &&
+        (regAddr <= 3U))
+    {
+        first = 2U;
+        count = 2U;
+        base  = 0x04U; /* PHYID0, PHYID1 */
+    }
+    else if ((devAddr == TENBASET_PHY_MMD_PMAPMD) && (regAddr == 18U))
+    {
+        first = 18U;
+        count = 1U;
+        base  = 0x44U; /* BASE1EXT */
+    }
+    else if ((devAddr == TENBASET_PHY_MMD_PMAPMD) && (regAddr == 2100U))
+    {
+        first = 2100U;
+        count = 1U;
+        base  = 0x68U; /* PMAPMDCTRL */
+    }
+    else if (devAddr == TENBASET_PHY_MMD_PMAPMD)
+    {
+        first = 2297U;
+        count = 3U;
+        base  = 0x92U; /* PMACTRL, PMASTAT, PMATM */
+    }
+    else if (devAddr == TENBASET_PHY_MMD_PCS)
+    {
+        first = 2291U;
+        count = 4U;
+        base  = 0xA6U; /* PCSCTRL, PCSSTAT, PCSDIAG1, PCSDIAG2 */
+    }
+    else if (devAddr == TENBASET_PHY_MMD_VENDOR2)
+    {
+        first = 0xCA00U;
+        count = 6U;
+        base  = 0xC0U; /* PLCAIDVER ... PLCABURST */
+    }
+    else
+    {
+        return false;
+    }
+
+    if ((regAddr < first) || ((uint16_t)(regAddr - first) >= count))
+    {
+        return false;
+    }
+
+    *offset = (uint16_t)(base + ((uint16_t)(regAddr - first) * 2U));
+
+    return true;
+}
+
+/*!
+ * @brief Reads a Clause 45 register of the TENBASET_PHY.
+ *
+ * @param base TENBASET_PHY peripheral base address.
+ * @param devAddr Clause 45 MMD device address.
+ * @param regAddr Clause 45 register address.
+ * @param data Pointer to store the read register value.
+ * @retval kStatus_Success Read successful.
+ * @retval kStatus_InvalidArgument The address is not implemented by the PHY.
+ */
+static inline status_t TENBASET_PHY_C45Read(TENBASET_PHY_Type *base, uint8_t devAddr, uint16_t regAddr, uint16_t *data)
+{
+    uint16_t offset;
+
+    if (!TENBASET_PHY_C45ToOffset(devAddr, regAddr, &offset))
+    {
+        return kStatus_InvalidArgument;
+    }
+
+    *data = *(volatile uint16_t *)((uintptr_t)base + offset);
+
+    return kStatus_Success;
+}
+
+/*!
+ * @brief Writes a Clause 45 register of the TENBASET_PHY.
+ *
+ * @param base TENBASET_PHY peripheral base address.
+ * @param devAddr Clause 45 MMD device address.
+ * @param regAddr Clause 45 register address.
+ * @param data Value to write to the register.
+ * @retval kStatus_Success Write successful.
+ * @retval kStatus_InvalidArgument The address is not implemented by the PHY.
+ */
+static inline status_t TENBASET_PHY_C45Write(TENBASET_PHY_Type *base, uint8_t devAddr, uint16_t regAddr, uint16_t data)
+{
+    uint16_t offset;
+
+    if (!TENBASET_PHY_C45ToOffset(devAddr, regAddr, &offset))
+    {
+        return kStatus_InvalidArgument;
+    }
+
+    *(volatile uint16_t *)((uintptr_t)base + offset) = data;
+
+    return kStatus_Success;
+}
 
 /*! @} */
 
