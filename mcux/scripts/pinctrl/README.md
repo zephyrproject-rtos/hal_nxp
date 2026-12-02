@@ -141,6 +141,11 @@ places, and it matters which:
 | `mux_mode` | `signal_configuration.xml`, the `MUX_MODE` assignment of a `<connections>` entry. This is the only source: which ALT code selects which peripheral signal is a property of the pad, so the register description cannot supply it |
 | `input_reg` / `input_daisy` | the IOMUXC select-input candidate lists in the pack's register data. A select-input register multiplexes several pads onto one signal, so its definition enumerates the candidate pads and their ALT modes - a complete `(pad, ALT) -> (register, value)` map. `signal_configuration.xml` carries a `DAISY` assignment for only some pad/ALT pairs, so it is not usable on its own |
 
+On RT118x, candidate lists in `IOMUXC` can select pads from `IOMUXC_AON`
+and vice versa. The generator collects pad mux addresses from both instances
+before resolving their select-input candidates.
+Pad names remain scoped to their peripheral domain.
+
 `--iomuxc-file` supplies `fsl_iomuxc.h` as a **cross-check**, not as the
 authority. It is generated from the same upstream database as
 `signal_configuration.xml`, so it can reproduce that file's mistakes; it is

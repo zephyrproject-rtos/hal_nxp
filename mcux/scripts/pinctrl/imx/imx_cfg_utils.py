@@ -1127,38 +1127,42 @@ class NXPSdkUtil:
         forward = {}
         reverse = {}
         unparsed = []
+        mux_addr = {}
+        daisy_regs = []
         for periph_name, periph in self._peripheral_map.items():
-            if not re.fullmatch(r'(\w+__)?IOMUXC', periph_name):
+            instance = re.fullmatch(r'(\w+__)?IOMUXC(?:_AON)?', periph_name)
+            if not instance:
                 continue
+            domain = instance.group(1)
             # Pad mux registers: PIO<port>_<pin> on RT266x, SW_MUX_CTL_PAD_<pad>
             # on the RT 4-digit parts.
-            mux_addr = {}
-            daisy_regs = []
             for reg_name, reg in periph.get_registers().items():
                 match = re.fullmatch(r'PIO\d+_\d+|SW_MUX_CTL_PAD_(\w+)',
                                      reg_name)
                 if match:
                     pad = match.group(1) if match.group(1) else reg_name
-                    mux_addr[pad] = periph.get_base() + reg.get_offset()
+                    mux_addr[(domain, pad)] = periph.get_base() + reg.get_offset()
                 if 'DAISY' in reg.get_bit_fields():
-                    daisy_regs.append(reg)
-            for reg in daisy_regs:
-                daisy_addr = periph.get_base() + reg.get_offset()
-                for value in reg.get_bit_field_values('DAISY'):
-                    desc = reg.get_bit_field_value_description('DAISY', value)
-                    pad, alt = _parse_daisy_description(desc)
-                    if pad is None:
-                        unparsed.append((periph_name, reg.get_name(), desc))
-                        continue
-                    if pad not in mux_addr:
-                        # Pad is not bonded out on this package
-                        continue
-                    key = (mux_addr[pad], alt)
-                    forward[key] = DaisyForward(daisy_addr, value,
-                                                reg.get_name(), periph_name,
-                                                pad)
-                    reverse[(daisy_addr, value)] = DaisyReverse(
-                        mux_addr[pad], alt, pad, periph_name, reg.get_name())
+                    daisy_regs.append((domain, periph_name, periph, reg))
+        # RT118x select-input registers can select pads owned by the other
+        # IOMUXC instance, so resolve candidates after collecting every pad.
+        for domain, periph_name, periph, reg in daisy_regs:
+            daisy_addr = periph.get_base() + reg.get_offset()
+            for value in reg.get_bit_field_values('DAISY'):
+                desc = reg.get_bit_field_value_description('DAISY', value)
+                pad, alt = _parse_daisy_description(desc)
+                if pad is None:
+                    unparsed.append((periph_name, reg.get_name(), desc))
+                    continue
+                mux_key = (domain, pad)
+                if mux_key not in mux_addr:
+                    # Pad is not bonded out on this package
+                    continue
+                key = (mux_addr[mux_key], alt)
+                forward[key] = DaisyForward(daisy_addr, value,
+                                            reg.get_name(), periph_name, pad)
+                reverse[(daisy_addr, value)] = DaisyReverse(
+                    mux_addr[mux_key], alt, pad, periph_name, reg.get_name())
         return {'forward': forward, 'reverse': reverse, 'unparsed': unparsed}
 
     def write_pinctrl_defs(self, outputfile, daisy_maps=None):
