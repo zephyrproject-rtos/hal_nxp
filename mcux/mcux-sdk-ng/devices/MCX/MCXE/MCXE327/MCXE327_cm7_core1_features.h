@@ -1,7 +1,7 @@
 /*
 ** ###################################################################
 **     Version:             rev. 2.1, 2025-11-17
-**     Build:               b260825
+**     Build:               b261012
 **
 **     Abstract:
 **         Chip specific module features.
@@ -47,8 +47,6 @@
 #define FSL_FEATURE_SOC_EIM_COUNT (1)
 /* @brief EMAC availability on the SoC. */
 #define FSL_FEATURE_SOC_EMAC_COUNT (1)
-/* @brief ENET_QOS/EMAC is affected by errata ERR050705 (Head-Of-Line blocking error when GCL gates are closed). */
-#define FSL_FEATURE_ENET_QOS_HAS_ERRATA_050705 (1)
 /* @brief EMIOS availability on the SoC. */
 #define FSL_FEATURE_SOC_EMIOS_COUNT (2)
 /* @brief FLASH availability on the SoC. */
@@ -287,6 +285,13 @@
 /* @brief TCD has clock control. */
 #define FSL_FEATURE_EDMA_HAS_EDMA_TCD_CLOCK_ENABLE (1)
 
+/* EMAC module features */
+
+/* @brief Has errata ERR050595 (Incorrect pps output generation on target time error). */
+#define FSL_FEATURE_EMAC_HAS_ERRATA_050595 (1)
+/* @brief Has errata ERR050705 (Head-Of-Line blocking error when GCL gates are closed). */
+#define FSL_FEATURE_EMAC_HAS_ERRATA_050705 (1)
+
 /* FLASH_C40 module features */
 
 /* @brief Code flash block size. */
@@ -310,7 +315,7 @@
 #define FSL_FEATURE_FLEXCAN_INSTANCE_HAS_DOZE_MODE_SUPPORTn(x) (0)
 /* @brief Has a glitch filter on the receive pin (register bit field MCR[WAKSRC]). */
 #define FSL_FEATURE_FLEXCAN_HAS_GLITCH_FILTER (0)
-/* @brief Has extended interrupt mask and flag register (register IMASK2, IFLAG2). Note: This feature value is not the same on all FLEXCAN instances. */
+/* @brief Has extended interrupt mask and flag register (register IMASK2, IFLAG2). */
 #define FSL_FEATURE_FLEXCAN_HAS_EXTENDED_FLAG_REGISTER (1)
 /* @brief Instance has extended bit timing register (register CBT). */
 #define FSL_FEATURE_FLEXCAN_INSTANCE_HAS_EXTENDED_TIMING_REGISTERn(x) (1)
@@ -423,6 +428,8 @@
 #define FSL_FEATURE_FLEXIO_HAS_PIN_REGISTER (1)
 /* @brief Has DOZEN bit(CTRL[DOZEN]) */
 #define FSL_FEATURE_FLEXIO_HAS_DOZE_MODE_SUPPORT (0)
+/* @brief Has register TIMERSDEN */
+#define FSL_FEATURE_FLEXIO_HAS_TIMER_STATUS_DMA (1)
 
 /* INTM module features */
 
@@ -566,11 +573,11 @@
 #define FSL_FEATURE_LPUART_HAS_PINCFG (1)
 /* @brief Belong to LPFLEXCOMM */
 #define FSL_FEATURE_LPUART_IS_LPFLEXCOMM (0)
-/* @brief Has register MODEM Control. Note: This feature value is not the same on all LPUART instances. */
+/* @brief Has register MODEM Control. */
 #define FSL_FEATURE_LPUART_HAS_MCR (1)
-/* @brief Has register Half Duplex Control. Note: This feature value is not the same on all LPUART instances. */
+/* @brief Has register Half Duplex Control. */
 #define FSL_FEATURE_LPUART_HAS_HDCR (1)
-/* @brief Has register Timeout. Note: This feature value is not the same on all LPUART instances. */
+/* @brief Has register Timeout. */
 #define FSL_FEATURE_LPUART_HAS_TIMEOUT (1)
 /* @brief UART support swap TX and RX (has bit CTRL[SWAP]). */
 #define FSL_FEATURE_LPUART_HAS_CTRL_SWAP (0)
@@ -658,9 +665,9 @@
 #define FSL_FEATURE_MU_HAS_RESET_ASSERT_INT (0)
 /* @brief MU supports reset de-assert interrupt. CR[RDIE] or BCR[RDIE]. */
 #define FSL_FEATURE_MU_HAS_RESET_DEASSERT_INT (0)
-/* @brief MU does not support core status. Register CSSR0 or CSR0. Note: This feature value is not the same on all MU instances. */
+/* @brief MU does not support core status. Register CSSR0 or CSR0. */
 #define FSL_FEATURE_MU_NO_CORE_STATUS (1)
-/* @brief MU does not support NMI. Register bit CCR0[NMI]. Note: This feature value is not the same on all MU instances. */
+/* @brief MU does not support NMI. Register bit CCR0[NMI]. */
 #define FSL_FEATURE_MU_NO_NMI (1)
 /* @brief MU does not support core event pending. Register bit SR[CEP]. */
 #define FSL_FEATURE_MU_NO_CEP (1)
@@ -710,7 +717,7 @@
 
 /* @brief Number of channels (related to number of registers LDVALn, CVALn, TCTRLn, TFLGn). */
 #define FSL_FEATURE_PIT_TIMER_COUNT (4)
-/* @brief Has lifetime timer (related to existence of registers LTMR64L and LTMR64H). Note: This feature value is not the same on all PIT instances. */
+/* @brief Has lifetime timer (related to existence of registers LTMR64L and LTMR64H). */
 #define FSL_FEATURE_PIT_HAS_LIFETIME_TIMER (1)
 /* @brief Has chain mode (related to existence of register bit field TCTRLn[CHN]). */
 #define FSL_FEATURE_PIT_HAS_CHAIN_MODE (1)
@@ -807,7 +814,7 @@
     (((x) == SAI_1) ? (1) : (-1)))
 /* @brief Maximum words per frame (register bit fields TCR3[WDFL], TCR4[FRSZ], TMR[TWM], RCR3[WDFL], RCR4[FRSZ], RMR[RWM]). */
 #define FSL_FEATURE_SAI_MAX_WORDS_PER_FRAME (16)
-/* @brief Has support of combining multiple data channel FIFOs into single channel FIFO (register bit fields TCR3[CFR], TCR4[FCOMB], TFR0[WCP], TFR1[WCP], RCR3[CFR], RCR4[FCOMB], RFR0[RCP], RFR1[RCP]). Note: This feature value is not the same on all SAI instances. */
+/* @brief Has support of combining multiple data channel FIFOs into single channel FIFO (register bit fields TCR3[CFR], TCR4[FCOMB], TFR0[WCP], TFR1[WCP], RCR3[CFR], RCR4[FCOMB], RFR0[RCP], RFR1[RCP]). */
 #define FSL_FEATURE_SAI_HAS_FIFO_COMBINE_MODE (1)
 /* @brief Has packing of 8-bit and 16-bit data into each 32-bit FIFO word (register bit fields TCR4[FPACK], RCR4[FPACK]). */
 #define FSL_FEATURE_SAI_HAS_FIFO_PACKING (1)
