@@ -19,6 +19,8 @@ and version 26.06 data packs downloaded from
 Other data pack versions usually work, but the layout of the register and signal
 description files inside a pack is not a stable interface, so the tool prints a
 warning when the pack reports a different version.
+The RT1183/RT1184/RT118D/RT118E package definitions have also been verified
+with the 26.09 `MIMXRT1184_Config_20260903.zip` data pack.
 MCUXpresso config tools data sources must be provided to this tool, see below
 for documentation on how to download data sources.
 
