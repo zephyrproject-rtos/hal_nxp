@@ -260,11 +260,15 @@ else()
 		${ZEPHYR_HAL_NXP_MODULE_DIR}/mcux/mcux-sdk-ng/drivers/crc
 	)
 
-	target_sources(
-		McuxPsaCryptoDriverSgiPkc
-		PRIVATE
-		${ZEPHYR_HAL_NXP_MODULE_DIR}/mcux/mcux-sdk-ng/drivers/glikey/fsl_glikey.c
-	)
+	# MCXW7xx has no GLIKEY peripheral and CONFIG_SGI_PKC_GLIKEY is disabled
+	# there, so build the GLIKEY driver only when the component is enabled.
+	if(CONFIG_SGI_PKC_GLIKEY)
+		target_sources(
+			McuxPsaCryptoDriverSgiPkc
+			PRIVATE
+			${ZEPHYR_HAL_NXP_MODULE_DIR}/mcux/mcux-sdk-ng/drivers/glikey/fsl_glikey.c
+		)
+	endif()
 
 	# fsl_crc.c is compiled here only when the Zephyr NXP CRC driver
 	# (CONFIG_CRC_DRIVER_NXP) is NOT enabled. When that driver is active, it
