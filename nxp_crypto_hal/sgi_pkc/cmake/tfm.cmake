@@ -61,6 +61,11 @@ foreach(_option IN ITEMS
     continue()
   endif()
 
+  # MCXW7xx has no GLIKEY peripheral.
+  if(_option STREQUAL "CONFIG_SGI_PKC_GLIKEY" AND CONFIG_SGI_PKC_PLATFORM_MCXW)
+    continue()
+  endif()
+
   sgi_pkc_default_on(${_option})
 endforeach()
 
