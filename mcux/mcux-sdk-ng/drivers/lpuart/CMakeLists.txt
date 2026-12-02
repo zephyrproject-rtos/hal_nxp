@@ -12,7 +12,7 @@ if(CONFIG_MCUX_COMPONENT_driver.lpuart_dma)
 endif()
 
 if(CONFIG_MCUX_COMPONENT_driver.lpuart_edma)
-    mcux_component_version(2.6.0)
+    mcux_component_version(2.6.1)
 
     mcux_add_source(SOURCES fsl_lpuart_edma.h fsl_lpuart_edma.c)
 
@@ -21,7 +21,7 @@ if(CONFIG_MCUX_COMPONENT_driver.lpuart_edma)
 endif()
 
 if(CONFIG_MCUX_COMPONENT_driver.lpuart)
-    mcux_component_version(2.11.0)
+    mcux_component_version(2.11.1)
 
     mcux_add_source(SOURCES fsl_lpuart.h fsl_lpuart.c)
 

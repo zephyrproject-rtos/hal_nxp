@@ -1,5 +1,12 @@
 # LPUART
 
+## [2.11.1]
+
+- Bug Fixes
+  - Fixed inconsistent C union access.
+  - Fixed CERT-C issues.
+  - Fixed MISRA issues.
+
 ## [2.11.0]
 
 - New Feature

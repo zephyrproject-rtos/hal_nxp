@@ -1,5 +1,20 @@
 # MCX_CMC
 
+## [2.8.0]
+
+- New Features
+  - Added feature macros FSL_FEATURE_MCX_CMC_HAS_MR_REG and
+    FSL_FEATURE_MCX_CMC_HAS_FM_REG to be compatible with platforms where CMC
+    has no MR and FM registers.
+
+## [2.7.0]
+
+- New Features
+  - Added feature macros FSL_FEATURE_MCX_CMC_HAS_USBFS_WAKEUP,
+    FSL_FEATURE_MCX_CMC_HAS_ITRC_WAKEUP and
+    FSL_FEATURE_MCX_CMC_HAS_CPU1_WAKEUP to be compatible with platforms
+    where the corresponding CKSTAT[WAKEUP] bits are reserved.
+
 ## [2.6.0]
 
 - New Features

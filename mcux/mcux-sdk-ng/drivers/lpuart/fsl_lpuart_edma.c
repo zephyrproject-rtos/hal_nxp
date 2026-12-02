@@ -1,6 +1,6 @@
 /*
  * Copyright (c) 2015, Freescale Semiconductor, Inc.
- * Copyright 2016-2022, 2025 NXP
+ * Copyright 2016-2022, 2025-2026 NXP
  * All rights reserved.
  *
  * SPDX-License-Identifier: BSD-3-Clause
@@ -89,8 +89,9 @@ static void LPUART_SendEDMACallback(edma_handle_t *handle, void *param, bool tra
     lpuart_edma_private_handle_t *lpuartPrivateHandle = (lpuart_edma_private_handle_t *)param;
 
     /* Avoid the warning for unused variables. */
-    handle = handle;
-    tcds   = tcds;
+    (void)handle;
+    (void)tcds;
+
     /*
      * $Branch Coverage Justification$
      * $ref fsl_lpuart_edma_c_ref_1$
@@ -115,8 +116,9 @@ static void LPUART_ReceiveEDMACallback(edma_handle_t *handle, void *param, bool 
     lpuart_edma_private_handle_t *lpuartPrivateHandle = (lpuart_edma_private_handle_t *)param;
 
     /* Avoid warning for unused parameters. */
-    handle = handle;
-    tcds   = tcds;
+    (void)handle;
+    (void)tcds;
+
     /*
      * $Branch Coverage Justification$
      * $ref fsl_lpuart_edma_c_ref_1$
@@ -189,7 +191,7 @@ void LPUART_TransferCreateHandleEDMA(LPUART_Type *base,
     /* Save the handle in global variables to support the double weak mechanism. */
     s_lpuartHandle[instance] = handle;
     /* Set LPUART_TransferEdmaHandleIRQ as DMA IRQ handler */
-    s_lpuartIsr[instance] = LPUART_TransferEdmaHandleIRQ;
+    s_lpuartIsr[instance] = &LPUART_TransferEdmaHandleIRQ;
     /* Disable all LPUART internal interrupts */
     LPUART_DisableInterrupts(base, (uint32_t)kLPUART_AllInterruptEnable);
     /* Enable interrupt in NVIC. */
@@ -202,13 +204,13 @@ void LPUART_TransferCreateHandleEDMA(LPUART_Type *base,
     /* Configure TX. */
     if (NULL != txEdmaHandle)
     {
-        EDMA_SetCallback(handle->txEdmaHandle, LPUART_SendEDMACallback, &s_lpuartEdmaPrivateHandle[instance]);
+        EDMA_SetCallback(handle->txEdmaHandle, &LPUART_SendEDMACallback, &s_lpuartEdmaPrivateHandle[instance]);
     }
 
     /* Configure RX. */
     if (NULL != rxEdmaHandle)
     {
-        EDMA_SetCallback(handle->rxEdmaHandle, LPUART_ReceiveEDMACallback, &s_lpuartEdmaPrivateHandle[instance]);
+        EDMA_SetCallback(handle->rxEdmaHandle, &LPUART_ReceiveEDMACallback, &s_lpuartEdmaPrivateHandle[instance]);
     }
 }
 
