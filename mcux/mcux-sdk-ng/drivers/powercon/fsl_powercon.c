@@ -141,3 +141,28 @@ void POWERCON_SetSocStandbyConfig(POWERCON_SOC_CTRL_Type *base,
     base->PMUCFG_STBY  = config->pmucfgStby;
     base->PMICCFG_STBY = POWERCON_SOC_CTRL_PMICCFG_STBY_PMIC_MODE(config->pmiccfgStby);
 }
+
+status_t POWERCON_UpdateActivePstate(POWERCON_SOC_CTRL_Type *base, uint32_t pstate)
+{
+    assert(base != NULL);
+
+#if POWERCON_PSTATE_UPDATE_TIMEOUT
+    uint32_t timeout = POWERCON_PSTATE_UPDATE_TIMEOUT;
+#endif
+
+    uint32_t pmucfg = pstate & 0x007FFFFFU;
+    uint32_t csrccfg = (pstate >> 23U) & POWERCON_SOC_CTRL_CSRCCFG_ACTIVE_CFG_ACTIVE_MASK;
+    POWERCON_SetPmucfgActive(base, pmucfg);
+    base->CSRCCFG_ACTIVE = csrccfg;
+    POWERCON_TriggerSocUpdate(base);
+    while (!POWERCON_IsSocUpdateDone(base))
+    {
+#if POWERCON_PSTATE_UPDATE_TIMEOUT
+        if ((--timeout) == 0U)
+        {
+            return kStatus_Timeout;
+        }
+#endif
+    }
+    return kStatus_Success;
+}
