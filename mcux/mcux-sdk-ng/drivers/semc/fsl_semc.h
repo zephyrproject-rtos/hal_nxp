@@ -21,7 +21,7 @@
 /*! @name Driver version */
 /*! @{ */
 /*! @brief SEMC driver version. */
-#define FSL_SEMC_DRIVER_VERSION (MAKE_VERSION(2, 8, 1))
+#define FSL_SEMC_DRIVER_VERSION (MAKE_VERSION(2, 8, 2))
 /*! @} */
 
 /*! @brief SEMC status, _semc_status. */
@@ -595,7 +595,13 @@ typedef union _semc_queueb_weight
     uint32_t queuebValue; /*!< Configuration value for queueB which could directly write to the reg. */
 } semc_queueb_weight_t;
 
-/*! @brief SEMC AXI queue weight setting. */
+/*!
+ * @brief SEMC AXI queue weight setting.
+ *
+ * Nonzero slave-hit, page-hit, read/write-switch, or bank-rotation weights can
+ * reorder accesses. Applications requiring transaction ordering, such as those
+ * with a stack in SDRAM, should keep these weights zero.
+ */
 typedef struct _semc_axi_queueweight
 {
     bool queueaEnable;                 /*!< Enable queue a. */
@@ -640,6 +646,12 @@ extern "C" {
  * configure structure for SEMC_Init(). User may use the initialized
  * structure unchanged in SEMC_Init(), or modify some fields of the
  * structure before calling SEMC_Init().
+ *
+ * The default BMCR0 and BMCR1 values are both 0x81 (QoS weight 1, aging
+ * weight 8, and all other weights zero) to avoid access reordering caused by
+ * the optimization weights. Applications may override these weights before
+ * calling SEMC_Init().
+ *
  * Example:
    @code
    semc_config_t config;
