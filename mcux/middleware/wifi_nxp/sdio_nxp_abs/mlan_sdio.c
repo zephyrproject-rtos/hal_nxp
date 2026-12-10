@@ -203,6 +203,33 @@ int sdio_drv_write_sg(uint32_t addr, uint32_t fn, uint32_t bcnt, uint32_t bsize,
 
 extern void handle_cdint(int error);
 
+#define NXP_WIFI_NODE DT_COMPAT_GET_ANY_STATUS_OKAY(nxp_wifi)
+#if DT_NODE_HAS_PROP(NXP_WIFI_NODE, spi_int_gpios)
+/* GPIO spec for SPI interrupt pin (active low, falling edge) */
+static const struct gpio_dt_spec spi_int_gpio = GPIO_DT_SPEC_GET(NXP_WIFI_NODE, spi_int_gpios);
+static struct gpio_callback spi_int_cb_data;
+static unsigned int spi_int_irq = DT_IRQ_BY_IDX(DT_NODELABEL(gpio0), 0, irq);
+
+/* will enable all interrupts 0 - 15 */
+void sdio_enable_interrupt(void)
+{
+    irq_enable(spi_int_irq);
+}
+
+/* will disable all interrupts 0 - 15 */
+void sdio_disable_interrupt(void)
+{
+    irq_disable(spi_int_irq);
+}
+
+static void sdio_spi_int_gpio_callback(const struct device *dev,
+                                       struct gpio_callback *cb,
+                                       uint32_t pins)
+{
+    sdio_disable_interrupt();
+    handle_cdint(0);
+}
+#else
 void sdio_irq_handler(const struct device *dev, int reason, const void *user_data)
 {
     if (reason == SDHC_INT_SDIO)
@@ -223,6 +250,7 @@ void sdio_disable_interrupt(void)
     sdhc_disable_interrupt(sdhc_dev, SDHC_INT_SDIO);
     return;
 }
+#endif
 
 static void sdio_controller_init(void)
 {
@@ -233,6 +261,10 @@ static int sdio_card_init(void)
 {
     int ret = WM_SUCCESS;
     uint32_t resp = 0;
+#if DT_NODE_HAS_PROP(NXP_WIFI_NODE, spi_int_gpios)
+    uint32_t data = 0;
+    int reg_ret = 0;
+#endif
 
     if (!device_is_ready(sdhc_dev))
     {
@@ -264,6 +296,41 @@ static int sdio_card_init(void)
     (void)sdio_drv_creg_write(0x4, 0, 0x3, &resp);
     /* Enable IO in card */
     (void)sdio_drv_creg_write(0x2, 0, 0x2, &resp);
+
+#if DT_NODE_HAS_PROP(NXP_WIFI_NODE, spi_int_gpios)
+    if (wm_g_sd.host_props.is_spi)
+    {
+        /* enable SPI mode for card */
+        reg_ret = sdio_drv_creg_read(SD_CARD_CTRL3, 0, &data);
+        if (reg_ret)
+        {
+            data &= 0xFFU;
+            data |= SD_ONE_BLK_WR_TOKEN_EN;
+            (void)sdio_drv_creg_write(SD_CARD_CTRL3, 0, (uint8_t)data, &resp);
+        }
+
+        reg_ret = sdio_drv_creg_read(SDIO_CCCR_IF, 0, &data);
+        if (reg_ret)
+        {
+            data &= 0xFFU;
+            data |= SDIO_BUS_ECSI;
+            (void)sdio_drv_creg_write(SDIO_CCCR_IF, 0, (uint8_t)data, &resp);
+        }
+
+        /* Configure SPI interrupt GPIO */
+        if (!gpio_is_ready_dt(&spi_int_gpio)) {
+            sdio_e("SPI interrupt GPIO device not ready");
+            return -EBUSY;
+        }
+
+        gpio_pin_configure_dt(&spi_int_gpio, GPIO_INPUT);
+        gpio_pin_interrupt_configure_dt(&spi_int_gpio, GPIO_INT_EDGE_TO_ACTIVE);
+        gpio_init_callback(&spi_int_cb_data, sdio_spi_int_gpio_callback,
+                           BIT(spi_int_gpio.pin));
+        gpio_add_callback(spi_int_gpio.port, &spi_int_cb_data);
+        sdio_disable_interrupt();
+    }
+#endif
 
 #if defined(IW610)
     (void)sdio_set_block_size(&g_sdio_funcs[0], 1);
