@@ -1,5 +1,12 @@
 # SEMC
 
+## [2.8.2]
+
+- Bug Fixes
+  - Updated `SEMC_GetDefaultConfig()` to set both BMCR0 and BMCR1 defaults to 0x81
+    (QoS weight 1, aging weight 8, and all other weights zero) to avoid access reordering
+    caused by the optimization weights.
+
 ## [2.8.1]
 
 - Bug Fixes

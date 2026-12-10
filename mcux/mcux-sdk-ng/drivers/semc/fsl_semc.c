@@ -39,15 +39,6 @@
 #define SEMC_IOCR_DBI_CSX_A8                  (4UL)
 #define SEMC_NORFLASH_SRAM_ADDR_PORTWIDTHBASE (24U)
 #define SEMC_NORFLASH_SRAM_ADDR_PORTWIDTHMAX  (28U)
-#define SEMC_BMCR0_TYPICAL_WQOS               (5U)
-#define SEMC_BMCR0_TYPICAL_WAGE               (8U)
-#define SEMC_BMCR0_TYPICAL_WSH                (0x40U)
-#define SEMC_BMCR0_TYPICAL_WRWS               (0x10U)
-#define SEMC_BMCR1_TYPICAL_WQOS               (5U)
-#define SEMC_BMCR1_TYPICAL_WAGE               (8U)
-#define SEMC_BMCR1_TYPICAL_WPH                (0x60U)
-#define SEMC_BMCR1_TYPICAL_WBR                (0x40U)
-#define SEMC_BMCR1_TYPICAL_WRWS               (0x24U)
 #define SEMC_STARTADDRESS                     (0x80000000UL)
 #define SEMC_ENDADDRESS                       (0xDFFFFFFFUL)
 #define SEMC_BR_MEMSIZE_MIN                   (4U)
@@ -301,6 +292,12 @@ static status_t SEMC_IsIPCommandDone(SEMC_Type *base)
  * configure structure for SEMC_Init(). User may use the initialized
  * structure unchanged in SEMC_Init(), or modify some fields of the
  * structure before calling SEMC_Init().
+ *
+ * The default BMCR0 and BMCR1 values are both 0x81 (QoS weight 1, aging
+ * weight 8, and all other weights zero) to avoid access reordering caused by
+ * the optimization weights. Applications may override these weights before
+ * calling SEMC_Init().
+ *
  * Example:
    code
    semc_config_t config;
@@ -316,24 +313,15 @@ void SEMC_GetDefaultConfig(semc_config_t *config)
     (void)memset(config, 0, sizeof(*config));
 
     config->queueWeight.queueaEnable          = true;
-    semc_queuea_weight_struct_t *queueaWeight = &(config->queueWeight.queueaWeight.queueaConfig);
     config->queueWeight.queuebEnable          = true;
-    semc_queueb_weight_struct_t *queuebWeight = &(config->queueWeight.queuebWeight.queuebConfig);
 
     /* Get default settings. */
     config->dqsMode          = kSEMC_Loopbackinternal;
     config->cmdTimeoutCycles = 0xFF;
     config->busTimeoutCycles = 0x1F;
 
-    queueaWeight->qos              = SEMC_BMCR0_TYPICAL_WQOS;
-    queueaWeight->aging            = SEMC_BMCR0_TYPICAL_WAGE;
-    queueaWeight->slaveHitNoswitch = SEMC_BMCR0_TYPICAL_WSH;
-    queueaWeight->slaveHitSwitch   = SEMC_BMCR0_TYPICAL_WRWS;
-    queuebWeight->qos              = SEMC_BMCR1_TYPICAL_WQOS;
-    queuebWeight->aging            = SEMC_BMCR1_TYPICAL_WAGE;
-    queuebWeight->weightPagehit    = SEMC_BMCR1_TYPICAL_WPH;
-    queuebWeight->slaveHitNoswitch = SEMC_BMCR1_TYPICAL_WRWS;
-    queuebWeight->bankRotation     = SEMC_BMCR1_TYPICAL_WBR;
+    config->queueWeight.queueaWeight.queueaValue = SEMC_BMCR0_WQOS(1U) | SEMC_BMCR0_WAGE(8U);
+    config->queueWeight.queuebWeight.queuebValue = SEMC_BMCR1_WQOS(1U) | SEMC_BMCR1_WAGE(8U);
 }
 
 /*!
