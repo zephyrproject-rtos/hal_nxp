@@ -51,6 +51,15 @@ enum _ftfx_ram_func_constants
 };
 #endif
 
+#if defined(CONFIG_FLASH_K4_FLW_OFFSET) && (CONFIG_FLASH_K4_FLW_OFFSET == 1)
+#if !defined(FSL_FEATURE_TRDC_HAS_FLW) || (FSL_FEATURE_TRDC_HAS_FLW == 0)
+#error "CONFIG_FLASH_K4_FLW_OFFSET requires FSL_FEATURE_TRDC_HAS_FLW on the target device."
+#endif
+#define FLASH_FLW_BASE      ((uint32_t)(TRDC->TRDC_FLW_PBASE))
+#define FLASH_FLW_OFFSET    ((uint32_t)(TRDC->TRDC_FLW_ABASE))
+#define FLASH_FLW_SIZE      ((uint32_t)((TRDC->TRDC_FLW_BCNT & TRDC_TRDC_FLW_BCNT_BCNT_MASK) * 0x8000U))
+#endif
+
 /*******************************************************************************
  * Async Mode Includes and Definitions
  ******************************************************************************/
@@ -312,6 +321,12 @@ status_t FLASH_Init(flash_config_t *config)
 
 #else
 #error "No valid CPU defined!"
+#endif
+
+#if defined(CONFIG_FLASH_K4_FLW_OFFSET) && (CONFIG_FLASH_K4_FLW_OFFSET == 1)
+        /* Update the config to use FLW range */
+        config->msf1Config[0].flashDesc.blockBase = FLASH_FLW_BASE;
+        config->msf1Config[0].flashDesc.totalSize = FLASH_FLW_SIZE;
 #endif
 
         config->msf1Config[0].ifrDesc.pflashIfr0Start   = FLASH_FEATURE_PFLASH0_IFR0_START_ADDRESS;
@@ -1721,6 +1736,14 @@ static status_t pflash_check_param(
                  (config->msf1Config[0].flashDesc.blockBase + config->msf1Config[0].flashDesc.totalSize)))
             {
                 *start -= config->msf1Config[0].flashDesc.blockBase;
+
+#if defined(CONFIG_FLASH_K4_FLW_OFFSET) && (CONFIG_FLASH_K4_FLW_OFFSET == 1)
+                /* On platforms with FLW the flash array is accessible through a logical window
+                 * that starts at offset defined by TRDC->TRDC_FLW_ABASE. Add that offset
+                 * so that FCCOB-based verify operations receive the correct flash-relative address. */
+                *start += FLASH_FLW_OFFSET;
+#endif
+
                 status = kStatus_FLASH_Success;
             }
             else
