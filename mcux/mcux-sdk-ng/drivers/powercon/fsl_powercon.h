@@ -20,9 +20,33 @@
 
 /*! @name Driver version */
 /*@{*/
-/*! @brief powercon driver version 2.0.0. */
-#define FSL_POWERCON_DRIVER_VERSION (MAKE_VERSION(2, 0, 0))
+/*! @brief powercon driver version 2.1.0. */
+#define FSL_POWERCON_DRIVER_VERSION (MAKE_VERSION(2, 1, 0))
 /*@}*/
+
+/*!
+ * @brief Max loops to wait for P-Channel completion.
+ *
+ * Zero (default) waits until completion. A nonzero value is the maximum number
+ * of completion checks before returning a timeout, not a time duration. Override through Kconfig
+ * (CONFIG_POWERCON_PSTATE_UPDATE_TIMEOUT) or a direct preprocessor definition.
+ */
+#ifndef POWERCON_PSTATE_UPDATE_TIMEOUT
+#ifdef CONFIG_POWERCON_PSTATE_UPDATE_TIMEOUT
+#define POWERCON_PSTATE_UPDATE_TIMEOUT CONFIG_POWERCON_PSTATE_UPDATE_TIMEOUT
+#else
+#define POWERCON_PSTATE_UPDATE_TIMEOUT 0U
+#endif
+#endif
+
+/*!
+ * @brief Pack active requests: PMUCFG in [22:0], CSRCCFG in [31:23].
+ *
+ * Reserved PMUCFG upper bits and clock-source bits outside the 9-bit field are omitted.
+ */
+#define POWERCON_MAKE_ACTIVE_PSTATE(pmucfg, csrccfg)                                                           \
+    (((uint32_t)(pmucfg) & 0x007FFFFFU) |                                                                     \
+     (((uint32_t)(csrccfg) & POWERCON_SOC_CTRL_CSRCCFG_ACTIVE_CFG_ACTIVE_MASK) << 23U))
 
 /*!
  * @brief Init-time SoC topology configuration for POWERCON.
@@ -484,6 +508,202 @@ static inline bool POWERCON_IsClockSourceEnabledInActiveMode(POWERCON_SOC_CTRL_T
 }
 
 /*!
+ * @brief Read the active clock-source request word.
+ * @param base POWERCON_SOC_CTRL peripheral base address. Must not be NULL.
+ * @return CSRCCFG_ACTIVE request bits.
+ */
+static inline uint32_t POWERCON_GetCsrccfgActive(POWERCON_SOC_CTRL_Type *base)
+{
+    assert(base != NULL);
+    return base->CSRCCFG_ACTIVE;
+}
+
+/*!
+ * @brief Read the packed active request state.
+ * @param base POWERCON_SOC_CTRL peripheral base address. Must not be NULL.
+ * @return PMUCFG [22:0] and CSRCCFG [31:23], not peripheral readiness.
+ */
+static inline uint32_t POWERCON_GetActivePstate(POWERCON_SOC_CTRL_Type *base)
+{
+    assert(base != NULL);
+    uint32_t pmucfg = base->PMUCFG_ACTIVE;
+    uint32_t csrccfg = base->CSRCCFG_ACTIVE;
+    return POWERCON_MAKE_ACTIVE_PSTATE(pmucfg, csrccfg);
+}
+
+/*!
+ * @brief Read the active PMU request word.
+ * @param base POWERCON_SOC_CTRL peripheral base address. Must not be NULL.
+ * @return PMUCFG_ACTIVE request bits.
+ */
+static inline uint32_t POWERCON_GetPmucfgActive(POWERCON_SOC_CTRL_Type *base)
+{
+    assert(base != NULL);
+    return base->PMUCFG_ACTIVE;
+}
+
+/*!
+ * @brief Read the active global PMU mode encoding.
+ * @param base POWERCON_SOC_CTRL peripheral base address. Must not be NULL.
+ * @return PMU_MODE field.
+ */
+static inline uint32_t POWERCON_GetPmuModeActive(POWERCON_SOC_CTRL_Type *base)
+{
+    assert(base != NULL);
+    return (base->PMUCFG_ACTIVE & POWERCON_SOC_CTRL_PMUCFG_ACTIVE_PMU_MODE_MASK) >>
+           POWERCON_SOC_CTRL_PMUCFG_ACTIVE_PMU_MODE_SHIFT;
+}
+
+/*!
+ * @brief Read the active DCDC mode request.
+ * @param base POWERCON_SOC_CTRL peripheral base address. Must not be NULL.
+ * @return Zero for PFM, one for PWM.
+ */
+static inline uint32_t POWERCON_GetDcdcModeActive(POWERCON_SOC_CTRL_Type *base)
+{
+    assert(base != NULL);
+    return (base->PMUCFG_ACTIVE & POWERCON_SOC_CTRL_PMUCFG_ACTIVE_DCDC_MODE_MASK) >>
+           POWERCON_SOC_CTRL_PMUCFG_ACTIVE_DCDC_MODE_SHIFT;
+}
+
+/*!
+ * @brief Read the active VDD_0V8 LDO mode request, before global PMU mode overrides.
+ * @param base POWERCON_SOC_CTRL peripheral base address. Must not be NULL.
+ * @return LDO_VDD_0V8 field.
+ */
+static inline uint32_t POWERCON_GetLdoVdd0V8ModeActive(POWERCON_SOC_CTRL_Type *base)
+{
+    assert(base != NULL);
+    return (base->PMUCFG_ACTIVE & POWERCON_SOC_CTRL_PMUCFG_ACTIVE_LDO_VDD_0V8_MASK) >>
+           POWERCON_SOC_CTRL_PMUCFG_ACTIVE_LDO_VDD_0V8_SHIFT;
+}
+
+/*!
+ * @brief Read the active VDD_1V8 LDO mode request, before global PMU mode overrides.
+ * @param base POWERCON_SOC_CTRL peripheral base address. Must not be NULL.
+ * @return LDO_VDD_1V8 field.
+ */
+static inline uint32_t POWERCON_GetLdoVdd1V8ModeActive(POWERCON_SOC_CTRL_Type *base)
+{
+    assert(base != NULL);
+    return (base->PMUCFG_ACTIVE & POWERCON_SOC_CTRL_PMUCFG_ACTIVE_LDO_VDD_1V8_MASK) >>
+           POWERCON_SOC_CTRL_PMUCFG_ACTIVE_LDO_VDD_1V8_SHIFT;
+}
+
+/*!
+ * @brief Read the active VDDA_1V8 LDO mode request, before global PMU mode overrides.
+ * @param base POWERCON_SOC_CTRL peripheral base address. Must not be NULL.
+ * @return LDO_VDDA_1V8 field.
+ */
+static inline uint32_t POWERCON_GetLdoVdda1V8ModeActive(POWERCON_SOC_CTRL_Type *base)
+{
+    assert(base != NULL);
+    return (base->PMUCFG_ACTIVE & POWERCON_SOC_CTRL_PMUCFG_ACTIVE_LDO_VDDA_1V8_MASK) >>
+           POWERCON_SOC_CTRL_PMUCFG_ACTIVE_LDO_VDDA_1V8_SHIFT;
+}
+
+/*!
+ * @brief Read the active core-voltage request code.
+ * @param base POWERCON_SOC_CTRL peripheral base address. Must not be NULL.
+ * @return CORE_LVL field, not a PMU voltage measurement.
+ */
+static inline uint32_t POWERCON_GetCoreLevelActive(POWERCON_SOC_CTRL_Type *base)
+{
+    assert(base != NULL);
+    return (base->PMUCFG_ACTIVE & POWERCON_SOC_CTRL_PMUCFG_ACTIVE_CORE_LVL_MASK) >>
+           POWERCON_SOC_CTRL_PMUCFG_ACTIVE_CORE_LVL_SHIFT;
+}
+
+/*!
+ * @brief Read the active HQREF request.
+ * @param base POWERCON_SOC_CTRL peripheral base address. Must not be NULL.
+ * @return True when HQREF is requested.
+ */
+static inline bool POWERCON_GetHqrefActive(POWERCON_SOC_CTRL_Type *base)
+{
+    assert(base != NULL);
+    return ((base->PMUCFG_ACTIVE & POWERCON_SOC_CTRL_PMUCFG_ACTIVE_HQREF_MASK) != 0U) ? true : false;
+}
+
+/*!
+ * @brief Read the active temperature-sensor request.
+ * @param base POWERCON_SOC_CTRL peripheral base address. Must not be NULL.
+ * @return True when the sensor is requested.
+ */
+static inline bool POWERCON_GetSensorTempActive(POWERCON_SOC_CTRL_Type *base)
+{
+    assert(base != NULL);
+    return ((base->PMUCFG_ACTIVE & POWERCON_SOC_CTRL_PMUCFG_ACTIVE_SENSOR_TEMP_MASK) != 0U) ? true : false;
+}
+
+/*!
+ * @brief Read the active VDD_0V8 sensor request.
+ * @param base POWERCON_SOC_CTRL peripheral base address. Must not be NULL.
+ * @return True when the sensor is requested.
+ */
+static inline bool POWERCON_GetSensor0V8Active(POWERCON_SOC_CTRL_Type *base)
+{
+    assert(base != NULL);
+    return ((base->PMUCFG_ACTIVE & POWERCON_SOC_CTRL_PMUCFG_ACTIVE_SENSOR_0V8_MASK) != 0U) ? true : false;
+}
+
+/*!
+ * @brief Read the active VDD_1V8 sensor request.
+ * @param base POWERCON_SOC_CTRL peripheral base address. Must not be NULL.
+ * @return True when the sensor is requested.
+ */
+static inline bool POWERCON_GetSensor1V8Active(POWERCON_SOC_CTRL_Type *base)
+{
+    assert(base != NULL);
+    return ((base->PMUCFG_ACTIVE & POWERCON_SOC_CTRL_PMUCFG_ACTIVE_SENSOR_1V8_MASK) != 0U) ? true : false;
+}
+
+/*!
+ * @brief Read the active VDDA sensor request.
+ * @param base POWERCON_SOC_CTRL peripheral base address. Must not be NULL.
+ * @return True when the sensor is requested.
+ */
+static inline bool POWERCON_GetSensorVddaActive(POWERCON_SOC_CTRL_Type *base)
+{
+    assert(base != NULL);
+    return ((base->PMUCFG_ACTIVE & POWERCON_SOC_CTRL_PMUCFG_ACTIVE_SENSOR_VDDA_MASK) != 0U) ? true : false;
+}
+
+/*!
+ * @brief Read the active core-voltage sensor request.
+ * @param base POWERCON_SOC_CTRL peripheral base address. Must not be NULL.
+ * @return True when the sensor is requested.
+ */
+static inline bool POWERCON_GetSensorCoreActive(POWERCON_SOC_CTRL_Type *base)
+{
+    assert(base != NULL);
+    return ((base->PMUCFG_ACTIVE & POWERCON_SOC_CTRL_PMUCFG_ACTIVE_SENSOR_CORE_MASK) != 0U) ? true : false;
+}
+
+/*!
+ * @brief Read the active VDD_PMU sensor request.
+ * @param base POWERCON_SOC_CTRL peripheral base address. Must not be NULL.
+ * @return True when the sensor is requested.
+ */
+static inline bool POWERCON_GetSensorPmuActive(POWERCON_SOC_CTRL_Type *base)
+{
+    assert(base != NULL);
+    return ((base->PMUCFG_ACTIVE & POWERCON_SOC_CTRL_PMUCFG_ACTIVE_SENSOR_PMU_MASK) != 0U) ? true : false;
+}
+
+/*!
+ * @brief Check an active PMU sensor request.
+ * @param base POWERCON_SOC_CTRL peripheral base address. Must not be NULL.
+ * @param sensorMask PMUCFG_ACTIVE SENSOR_* mask.
+ * @return True when any requested sensor bit is set.
+ */
+static inline bool POWERCON_IsPmuSensorEnabledInActiveMode(POWERCON_SOC_CTRL_Type *base, uint32_t sensorMask)
+{
+    assert(base != NULL);
+    return ((base->PMUCFG_ACTIVE & sensorMask) != 0U) ? true : false;
+}
+
+/*!
  * @brief Write PMUCFG_ACTIVE (PMU config word for active mode).
  *
  * Applied via PMU P-Channel handshake after POWERCON_TriggerSocUpdate().
@@ -533,6 +753,231 @@ static inline void POWERCON_TriggerSocUpdate(POWERCON_SOC_CTRL_Type *base)
 static inline bool POWERCON_IsSocUpdateDone(POWERCON_SOC_CTRL_Type *base)
 {
     return (0U != (base->SOC_CTRL_STATUS & POWERCON_SOC_CTRL_SOC_CTRL_STATUS_P_OVER_MASK));
+}
+
+/*!
+ * @brief Apply a packed active P-state and poll for P-Channel completion.
+ *
+ * Always triggers a transfer, including when the supplied requests are already
+ * staged in the registers. The caller serializes access and completes any
+ * preceding transfer first. POWERCON_PSTATE_UPDATE_TIMEOUT controls completion polling.
+ * A timeout does not cancel the transfer; resolve the controller before retrying.
+ *
+ * @param base POWERCON_SOC_CTRL peripheral base address. Must not be NULL.
+ * @param pstate PMUCFG [22:0] and CSRCCFG [31:23], made with POWERCON_MAKE_ACTIVE_PSTATE().
+ * @retval kStatus_Success Transfer completed.
+ * @retval kStatus_Timeout P_OVER was not observed within the polling budget.
+ */
+status_t POWERCON_UpdateActivePstate(POWERCON_SOC_CTRL_Type *base, uint32_t pstate);
+
+/*!
+ * @brief Update the PMU mode and wait for P_OVER; preserve other active requests.
+ * @param base POWERCON_SOC_CTRL peripheral base address. Must not be NULL.
+ * @param mode Encoded PMU_MODE target.
+ * @return P-Channel transfer status.
+ */
+static inline status_t POWERCON_UpdatePmuModeActive(POWERCON_SOC_CTRL_Type *base, uint32_t mode)
+{
+    uint32_t pmucfg = POWERCON_GetPmucfgActive(base);
+    pmucfg = (pmucfg & ~POWERCON_SOC_CTRL_PMUCFG_ACTIVE_PMU_MODE_MASK) |
+             POWERCON_SOC_CTRL_PMUCFG_ACTIVE_PMU_MODE(mode);
+    return POWERCON_UpdateActivePstate(
+        base, POWERCON_MAKE_ACTIVE_PSTATE(pmucfg, POWERCON_GetCsrccfgActive(base)));
+}
+
+/*!
+ * @brief Update the DCDC mode and wait for P_OVER; preserve other active requests.
+ * @param base POWERCON_SOC_CTRL peripheral base address. Must not be NULL.
+ * @param mode Zero for PFM, one for PWM.
+ * @return P-Channel transfer status.
+ */
+static inline status_t POWERCON_UpdateDcdcModeActive(POWERCON_SOC_CTRL_Type *base, uint32_t mode)
+{
+    uint32_t pmucfg = POWERCON_GetPmucfgActive(base);
+    pmucfg = (pmucfg & ~POWERCON_SOC_CTRL_PMUCFG_ACTIVE_DCDC_MODE_MASK) |
+             POWERCON_SOC_CTRL_PMUCFG_ACTIVE_DCDC_MODE(mode);
+    return POWERCON_UpdateActivePstate(
+        base, POWERCON_MAKE_ACTIVE_PSTATE(pmucfg, POWERCON_GetCsrccfgActive(base)));
+}
+
+/*!
+ * @brief Update the VDD_0V8 mode and wait for P_OVER; preserve other active requests.
+ * @param base POWERCON_SOC_CTRL peripheral base address. Must not be NULL.
+ * @param mode Encoded LDO_VDD_0V8 target, before global PMU overrides.
+ * @return P-Channel transfer status.
+ */
+static inline status_t POWERCON_UpdateLdoVdd0V8ModeActive(POWERCON_SOC_CTRL_Type *base, uint32_t mode)
+{
+    uint32_t pmucfg = POWERCON_GetPmucfgActive(base);
+    pmucfg = (pmucfg & ~POWERCON_SOC_CTRL_PMUCFG_ACTIVE_LDO_VDD_0V8_MASK) |
+             POWERCON_SOC_CTRL_PMUCFG_ACTIVE_LDO_VDD_0V8(mode);
+    return POWERCON_UpdateActivePstate(
+        base, POWERCON_MAKE_ACTIVE_PSTATE(pmucfg, POWERCON_GetCsrccfgActive(base)));
+}
+
+/*!
+ * @brief Update the VDD_1V8 mode and wait for P_OVER; preserve other active requests.
+ * @param base POWERCON_SOC_CTRL peripheral base address. Must not be NULL.
+ * @param mode Encoded LDO_VDD_1V8 target, before global PMU overrides.
+ * @return P-Channel transfer status.
+ */
+static inline status_t POWERCON_UpdateLdoVdd1V8ModeActive(POWERCON_SOC_CTRL_Type *base, uint32_t mode)
+{
+    uint32_t pmucfg = POWERCON_GetPmucfgActive(base);
+    pmucfg = (pmucfg & ~POWERCON_SOC_CTRL_PMUCFG_ACTIVE_LDO_VDD_1V8_MASK) |
+             POWERCON_SOC_CTRL_PMUCFG_ACTIVE_LDO_VDD_1V8(mode);
+    return POWERCON_UpdateActivePstate(
+        base, POWERCON_MAKE_ACTIVE_PSTATE(pmucfg, POWERCON_GetCsrccfgActive(base)));
+}
+
+/*!
+ * @brief Update the VDDA mode and wait for P_OVER; preserve other active requests.
+ * @param base POWERCON_SOC_CTRL peripheral base address. Must not be NULL.
+ * @param mode Encoded LDO_VDDA_1V8 target, before global PMU overrides.
+ * @return P-Channel transfer status.
+ */
+static inline status_t POWERCON_UpdateLdoVdda1V8ModeActive(POWERCON_SOC_CTRL_Type *base, uint32_t mode)
+{
+    uint32_t pmucfg = POWERCON_GetPmucfgActive(base);
+    pmucfg = (pmucfg & ~POWERCON_SOC_CTRL_PMUCFG_ACTIVE_LDO_VDDA_1V8_MASK) |
+             POWERCON_SOC_CTRL_PMUCFG_ACTIVE_LDO_VDDA_1V8(mode);
+    return POWERCON_UpdateActivePstate(
+        base, POWERCON_MAKE_ACTIVE_PSTATE(pmucfg, POWERCON_GetCsrccfgActive(base)));
+}
+
+/*!
+ * @brief Update CORE_LVL and wait for P_OVER; preserve other active requests.
+ * @param base POWERCON_SOC_CTRL peripheral base address. Must not be NULL.
+ * @param level Core-voltage request code, 0..31.
+ * @return P-Channel transfer status.
+ */
+static inline status_t POWERCON_UpdateCoreLevelActive(POWERCON_SOC_CTRL_Type *base, uint32_t level)
+{
+    uint32_t pmucfg = POWERCON_GetPmucfgActive(base);
+    pmucfg = (pmucfg & ~POWERCON_SOC_CTRL_PMUCFG_ACTIVE_CORE_LVL_MASK) |
+             POWERCON_SOC_CTRL_PMUCFG_ACTIVE_CORE_LVL(level);
+    return POWERCON_UpdateActivePstate(
+        base, POWERCON_MAKE_ACTIVE_PSTATE(pmucfg, POWERCON_GetCsrccfgActive(base)));
+}
+
+/*!
+ * @brief Update HQREF and wait for P_OVER; preserve other active requests.
+ * @param base POWERCON_SOC_CTRL peripheral base address. Must not be NULL.
+ * @param enable True requests HQREF.
+ * @return P-Channel transfer status.
+ */
+static inline status_t POWERCON_UpdateHqrefActive(POWERCON_SOC_CTRL_Type *base, bool enable)
+{
+    uint32_t pmucfg = POWERCON_GetPmucfgActive(base);
+    pmucfg = (pmucfg & ~POWERCON_SOC_CTRL_PMUCFG_ACTIVE_HQREF_MASK) |
+             (enable ? POWERCON_SOC_CTRL_PMUCFG_ACTIVE_HQREF_MASK : 0U);
+    return POWERCON_UpdateActivePstate(
+        base, POWERCON_MAKE_ACTIVE_PSTATE(pmucfg, POWERCON_GetCsrccfgActive(base)));
+}
+
+/*!
+ * @brief Update the temperature-sensor gate and wait for P_OVER.
+ * @param base POWERCON_SOC_CTRL peripheral base address. Must not be NULL.
+ * @param enable True requests the sensor; other active requests are preserved.
+ * @return P-Channel transfer status.
+ */
+static inline status_t POWERCON_UpdateSensorTempActive(POWERCON_SOC_CTRL_Type *base, bool enable)
+{
+    uint32_t pmucfg = POWERCON_GetPmucfgActive(base);
+    pmucfg = (pmucfg & ~POWERCON_SOC_CTRL_PMUCFG_ACTIVE_SENSOR_TEMP_MASK) |
+             (enable ? POWERCON_SOC_CTRL_PMUCFG_ACTIVE_SENSOR_TEMP_MASK : 0U);
+    return POWERCON_UpdateActivePstate(
+        base, POWERCON_MAKE_ACTIVE_PSTATE(pmucfg, POWERCON_GetCsrccfgActive(base)));
+}
+
+/*!
+ * @brief Update the VDD_0V8 sensor gate and wait for P_OVER.
+ * @param base POWERCON_SOC_CTRL peripheral base address. Must not be NULL.
+ * @param enable True requests the sensor; other active requests are preserved.
+ * @return P-Channel transfer status.
+ */
+static inline status_t POWERCON_UpdateSensor0V8Active(POWERCON_SOC_CTRL_Type *base, bool enable)
+{
+    uint32_t pmucfg = POWERCON_GetPmucfgActive(base);
+    pmucfg = (pmucfg & ~POWERCON_SOC_CTRL_PMUCFG_ACTIVE_SENSOR_0V8_MASK) |
+             (enable ? POWERCON_SOC_CTRL_PMUCFG_ACTIVE_SENSOR_0V8_MASK : 0U);
+    return POWERCON_UpdateActivePstate(
+        base, POWERCON_MAKE_ACTIVE_PSTATE(pmucfg, POWERCON_GetCsrccfgActive(base)));
+}
+
+/*!
+ * @brief Update the VDD_1V8 sensor gate and wait for P_OVER.
+ * @param base POWERCON_SOC_CTRL peripheral base address. Must not be NULL.
+ * @param enable True requests the sensor; other active requests are preserved.
+ * @return P-Channel transfer status.
+ */
+static inline status_t POWERCON_UpdateSensor1V8Active(POWERCON_SOC_CTRL_Type *base, bool enable)
+{
+    uint32_t pmucfg = POWERCON_GetPmucfgActive(base);
+    pmucfg = (pmucfg & ~POWERCON_SOC_CTRL_PMUCFG_ACTIVE_SENSOR_1V8_MASK) |
+             (enable ? POWERCON_SOC_CTRL_PMUCFG_ACTIVE_SENSOR_1V8_MASK : 0U);
+    return POWERCON_UpdateActivePstate(
+        base, POWERCON_MAKE_ACTIVE_PSTATE(pmucfg, POWERCON_GetCsrccfgActive(base)));
+}
+
+/*!
+ * @brief Update the VDDA sensor gate and wait for P_OVER.
+ * @param base POWERCON_SOC_CTRL peripheral base address. Must not be NULL.
+ * @param enable True requests the sensor; other active requests are preserved.
+ * @return P-Channel transfer status.
+ */
+static inline status_t POWERCON_UpdateSensorVddaActive(POWERCON_SOC_CTRL_Type *base, bool enable)
+{
+    uint32_t pmucfg = POWERCON_GetPmucfgActive(base);
+    pmucfg = (pmucfg & ~POWERCON_SOC_CTRL_PMUCFG_ACTIVE_SENSOR_VDDA_MASK) |
+             (enable ? POWERCON_SOC_CTRL_PMUCFG_ACTIVE_SENSOR_VDDA_MASK : 0U);
+    return POWERCON_UpdateActivePstate(
+        base, POWERCON_MAKE_ACTIVE_PSTATE(pmucfg, POWERCON_GetCsrccfgActive(base)));
+}
+
+/*!
+ * @brief Update the core-voltage sensor gate and wait for P_OVER.
+ * @param base POWERCON_SOC_CTRL peripheral base address. Must not be NULL.
+ * @param enable True requests the sensor; other active requests are preserved.
+ * @return P-Channel transfer status.
+ */
+static inline status_t POWERCON_UpdateSensorCoreActive(POWERCON_SOC_CTRL_Type *base, bool enable)
+{
+    uint32_t pmucfg = POWERCON_GetPmucfgActive(base);
+    pmucfg = (pmucfg & ~POWERCON_SOC_CTRL_PMUCFG_ACTIVE_SENSOR_CORE_MASK) |
+             (enable ? POWERCON_SOC_CTRL_PMUCFG_ACTIVE_SENSOR_CORE_MASK : 0U);
+    return POWERCON_UpdateActivePstate(
+        base, POWERCON_MAKE_ACTIVE_PSTATE(pmucfg, POWERCON_GetCsrccfgActive(base)));
+}
+
+/*!
+ * @brief Update the VDD_PMU sensor gate and wait for P_OVER.
+ * @param base POWERCON_SOC_CTRL peripheral base address. Must not be NULL.
+ * @param enable True requests the sensor; other active requests are preserved.
+ * @return P-Channel transfer status.
+ */
+static inline status_t POWERCON_UpdateSensorPmuActive(POWERCON_SOC_CTRL_Type *base, bool enable)
+{
+    uint32_t pmucfg = POWERCON_GetPmucfgActive(base);
+    pmucfg = (pmucfg & ~POWERCON_SOC_CTRL_PMUCFG_ACTIVE_SENSOR_PMU_MASK) |
+             (enable ? POWERCON_SOC_CTRL_PMUCFG_ACTIVE_SENSOR_PMU_MASK : 0U);
+    return POWERCON_UpdateActivePstate(
+        base, POWERCON_MAKE_ACTIVE_PSTATE(pmucfg, POWERCON_GetCsrccfgActive(base)));
+}
+
+/*!
+ * @brief Update the clock-source request field and wait for P_OVER.
+ *
+ * P_OVER confirms request transfer, not CGU readiness. The caller handles any
+ * required clock FSM requests and readiness checks.
+ * @param base POWERCON_SOC_CTRL peripheral base address. Must not be NULL.
+ * @param csrccfg Clock-source request bits, [8:0].
+ * @return P-Channel transfer status.
+ */
+static inline status_t POWERCON_UpdateCsrccfgActive(POWERCON_SOC_CTRL_Type *base, uint32_t csrccfg)
+{
+    uint32_t pmucfg = POWERCON_GetPmucfgActive(base);
+    return POWERCON_UpdateActivePstate(base, POWERCON_MAKE_ACTIVE_PSTATE(pmucfg, csrccfg));
 }
 
 /*! @} */

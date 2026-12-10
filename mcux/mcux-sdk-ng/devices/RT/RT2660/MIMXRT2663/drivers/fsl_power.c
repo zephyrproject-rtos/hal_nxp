@@ -40,15 +40,15 @@
 
 /* CSRCCFG_STBY is active-high for standby source retention: bit=1 keeps the
  * corresponding clock source enabled in standby; bit=0 lets it turn off. */
-#define POWER_BUILD_CSRCCFG_STBY(cfg)                                                           \
-    (((cfg)->enableLdoa0V8ClockSource ? (1UL << (uint32_t)kPOWER_ClockSource_LDOA_0V8) : 0UL) | \
-     ((cfg)->enableFro192MClockSource ? (1UL << (uint32_t)kPOWER_ClockSource_FRO192M) : 0UL) |  \
-     ((cfg)->enableFro12MClockSource ? (1UL << (uint32_t)kPOWER_ClockSource_FRO12M) : 0UL) |    \
-     ((cfg)->enableMainPllClockSource ? (1UL << (uint32_t)kPOWER_ClockSource_MAINPLL) : 0UL) |  \
-     ((cfg)->enableCorePllClockSource ? (1UL << (uint32_t)kPOWER_ClockSource_COREPLL) : 0UL) |  \
-     ((cfg)->enableSysPllClockSource ? (1UL << (uint32_t)kPOWER_ClockSource_SYSPLL) : 0UL) |    \
-     ((cfg)->enableLdoq0V8ClockSource ? (1UL << (uint32_t)kPOWER_ClockSource_LDOQ_0V8) : 0UL) | \
-     ((cfg)->enableSxoscClockSource ? (1UL << (uint32_t)kPOWER_ClockSource_SXOSC) : 0UL) |      \
+#define POWER_BUILD_CSRCCFG_STBY(cfg)                                                                                  \
+    (((cfg)->enableLdoa0V8ClockSource ? CLOCK_CGUANA_FSM_LDOA : 0UL) |                                                 \
+     ((cfg)->enableFro192MClockSource ? (1UL << (uint32_t)kPOWER_ClockSource_FRO192M) : 0UL) |                         \
+     ((cfg)->enableFro12MClockSource ? (1UL << (uint32_t)kPOWER_ClockSource_FRO12M) : 0UL) |                           \
+     ((cfg)->enableMainPllClockSource ? (1UL << (uint32_t)kPOWER_ClockSource_MAINPLL) : 0UL) |                         \
+     ((cfg)->enableCorePllClockSource ? (1UL << (uint32_t)kPOWER_ClockSource_COREPLL) : 0UL) |                         \
+     ((cfg)->enableSysPllClockSource ? (1UL << (uint32_t)kPOWER_ClockSource_SYSPLL) : 0UL) |                           \
+     ((cfg)->enableLdoq0V8ClockSource ? CLOCK_CGUANA_FSM_LDOQ : 0UL) |                                                 \
+     ((cfg)->enableSxoscClockSource ? (1UL << (uint32_t)kPOWER_ClockSource_SXOSC) : 0UL) |                             \
      ((cfg)->enableFro12MLpClockSource ? (1UL << (uint32_t)kPOWER_ClockSource_FRO12M_LP) : 0UL))
 
 /* RT2660 MEMCON layout constants. */
@@ -62,47 +62,14 @@
 /* PMUCFG LDO mode field encoding (shared by ldo0V8Mode, ldo1V8Mode, ldoVdda1V8Mode). */
 #define POWER_LDO_MODE_LP 2U /*!< LDO Low Power mode */
 
-/*
- * Body-bias FBB voltage codes.
- *
- * Primary source: OTP fuse ANA_CFG12 (FSB shadow word 50, RamAccessFSB=Public per
- * the RT2660 fusemap OTP_CONFIG_OCOTP_V2 sheet). Layout:
- *   [2:0]   PMU_OTP_WB_MODE_SEL_PRIMARY   (cached for future PMU driver use)
- *   [22:16] PMU_OTP_WB_NWELL_V_SEL_PRIMARY (7-bit) -> pmu_body_bias_config_t.nwellVolSel
- *   [30:24] PMU_OTP_WB_PWELL_V_SEL_PRIMARY (7-bit) -> pmu_body_bias_config_t.pwellVolSel
- *
- * Backup source: OTP fuse ANA_CFG13 (FSB shadow word 51). Same layout as CFG12 for
- * bits [2:0] / [22:16] / [30:24], plus a select bit at [31]:
- *   [31]    PMU_OTP_WB_TRIM_SEL
- * When TRIM_SEL=1, the BACKUP fields from CFG13 override the PRIMARY fields from
- * CFG12 (per field: BACKUP is used only if non-zero, otherwise fall back to PRIMARY).
- * This is the OTP-level hook for a re-trim after silicon characterization when the
- * PRIMARY word cannot be re-burned.
- *
- * Both reads run once inside POWER_SetPolicy() and cache into s_fbbTrim. FBB
- * transitions reuse the cache without re-reading the FSB.
- *
- * Fallback (blank fuse, FSB error, or selected field reads back as zero): the
- * verification-team reference codes below from rt2660_bodybias_configuration.drawio.
- * This keeps un-fused silicon and pre-characterization parts running through the FBB
- * flow instead of faulting into 0 mV body bias.
- */
+/* Original body-bias mode in FSB shadow ANA_CFG12/13 bits [2:0].
+ * ANA_CFG13 TRIM_SEL chooses BACKUP, including zero (ZBB). ROM owns the well trims. */
 #define POWER_BODYBIAS_FUSE_WORD_ANA_CFG12 (50U)
 #define POWER_BODYBIAS_FUSE_WORD_ANA_CFG13 (51U)
 
-/* CFG12 PRIMARY and CFG13 BACKUP share the same bit layout for the three trim fields. */
 #define POWER_ANA_CFG_MODE_SEL_MASK     (0x00000007U) /* [2:0]   */
 #define POWER_ANA_CFG_MODE_SEL_SHIFT    (0U)
-#define POWER_ANA_CFG_NWELL_V_SEL_MASK  (0x007F0000U) /* [22:16] */
-#define POWER_ANA_CFG_NWELL_V_SEL_SHIFT (16U)
-#define POWER_ANA_CFG_PWELL_V_SEL_MASK  (0x7F000000U) /* [30:24] */
-#define POWER_ANA_CFG_PWELL_V_SEL_SHIFT (24U)
-
-/* CFG13-only select bit. */
 #define POWER_ANA_CFG13_TRIM_SEL_MASK (0x80000000U) /* [31] */
-
-#define POWER_BODYBIAS_FBB_NWELL_VOL_SEL (0x18U)    /* fallback: ~1200 mV per verification ref */
-#define POWER_BODYBIAS_FBB_PWELL_VOL_SEL (0x24U)    /* fallback: ~1800 mV per verification ref */
 
 /* POWERCON GPR_COLD_0 bit 0 is a force-alive override for MAIN-domain TCM.
  * 1 = keep the MAIN-domain TCM powered; 0 = allow the configured low-power
@@ -123,20 +90,18 @@
 #define POWER_RCGCFG_STBY_DEEPSLEEP_REQUIRED \
     ((1UL << (uint32_t)kPOWER_RootClock_WAKE_SS_2MHz) | (1UL << (uint32_t)kPOWER_RootClock_WAKE_SS_1MHz))
 
-/* VDD_CORE set-point codes. These are DCDC VOUT_ADJ codes (VOUT = 0.225 V + N x 0.025 V,
- * with N=0 a special case = 0.8 V). In active run modes the voltage is applied through the
- * DCDC via PMU_ConfigDcdc(); PMUCFG_ACTIVE.coreLvl alone does not move the rail and is only
- * kept consistent with the applied VOUT_ADJ. In standby the same codes drive the PMU DAC.
- * POWER_PMUCFG_CORELEVEL_090V / _080V are declared in fsl_power.h (public) since they are also
- * part of power_ext_regulator_hooks_t::setCoreVoltage's documented contract. */
+/* VDD_CORE set-point codes (VOUT = 0.225 V + N x 0.025 V, with N=0 meaning 0.8 V).
+ * On-chip targets are programmed in PMU and synchronized through POWERCON.
+ * External regulator hooks receive the original millivolt target, not these codes.
+ * POWER_PMUCFG_CORELEVEL_090V / _080V are declared in fsl_power.h. */
 #define POWER_PMUCFG_CORELEVEL_065V 17U /*!< 0.65 V - Deep Sleep standby (0.225 + 17 x 0.025). */
 
 /* Core-frequency classification thresholds (Hz) for POWER_GetCurrentRunMode(). Margins are
  * deliberate: Normal Run cannot always be divided to exactly 800 MHz (typically ~792 MHz),
- * and LP is ~600 MHz.  The public power_run_mode_t enum is defined in fsl_power.h. */
+ * and Low Leakage Run is ~600 MHz.  The public power_run_mode_t enum is defined in fsl_power.h. */
 #define POWER_RUNMODE_HP_FREQ_THRESHOLD_HZ (900000000U) /*!< >= 900 MHz -> HP (~1 GHz). */
 #define POWER_RUNMODE_NP_FREQ_THRESHOLD_HZ \
-    (700000000U) /*!< >= 700 MHz -> Normal (~792/800 MHz); below -> LP (~600 MHz). */
+    (700000000U) /*!< >= 700 MHz -> Normal (~792/800 MHz); below -> Low Leakage Run (~600 MHz). */
 
 /*
  * MEMCON slice indices for each power domain's TCM memories.
@@ -177,6 +142,15 @@
                          .pmuMode        = POWER_PMU_MODE_RET}) \
         .word
 
+/* One owner covers shared Active words, analog registers and their completion.
+ * Only TryLock/Unlock touch this flag; no global IRQ save/restore is hidden here.
+ * The SDK atomic primitive retries an interrupted exclusive store, but never
+ * waits for a different owner to release the flag.
+ */
+static volatile uint32_t s_runRegulatorCtrlLocked = 0U;
+
+/* CGUA VOUT_SEL codes 0..7; the public configuration carries millivolts. */
+static const uint16_t s_cguLdoVoltagesMv[] = {800U, 850U, 900U, 950U, 1000U, 700U, 750U, 825U};
 /*******************************************************************************
  * Variables
  ******************************************************************************/
@@ -197,50 +171,9 @@ static uint32_t s_mainDmaWakeupMask[POWER_DMA_WAKEUP_MASK_COUNT];
 static uint32_t s_wakeDmaWakeupMask[POWER_DMA_WAKEUP_MASK_COUNT];
 
 #if PMU_DRIVER_UPDATE_TRIM_VALUE
-/*
- * Cached FBB trim values from OTP fuses ANA_CFG12 / ANA_CFG13. Loaded by
- * POWER_InitBodyBiasConfig() on the first POWER_SetPolicy() call. `s_fbbTrim` keeps the
- * three primitive fields (nwell / pwell / modeSel) mainly for diagnostics; the mode-run
- * paths consume the pre-built `s_fbbCfg` directly.
- *
- * Initialized to the reference fallback so any pre-POWER_SetPolicy() body-bias apply
- * (should not happen in normal flow) still uses safe values.
- */
-static struct
-{
-    uint8_t nwell;   /*!< 7-bit N-well voltage selection code. */
-    uint8_t pwell;   /*!< 7-bit P-well voltage selection code. */
-    uint8_t modeSel; /*!< 3-bit PMU_OTP_WB_MODE_SEL from CFG12 or CFG13 (per TRIM_SEL). Not applied
-                          to s_fbbCfg.mode: fsl_power's HP/NP run modes always request FBBFull. */
-} s_fbbTrim = {
-    .nwell   = POWER_BODYBIAS_FBB_NWELL_VOL_SEL,
-    .pwell   = POWER_BODYBIAS_FBB_PWELL_VOL_SEL,
-    .modeSel = 0U,
-};
-#endif /* PMU_DRIVER_UPDATE_TRIM_VALUE */
-
-/*
- * Pre-built FBB body-bias config used by every POWER_Enter*Run() FBB apply. Populated
- * by POWER_InitBodyBiasConfig() (called from POWER_SetPolicy()) as:
- *   PMU_GetDefaultBodyBiasConfig(&s_fbbCfg);
- *   s_fbbCfg.mode        = kPMU_BodyBiasFBBFull;               // always
- *   s_fbbCfg.nwellVolSel = s_fbbTrim.nwell;                     // only if PMU_DRIVER_UPDATE_TRIM_VALUE
- *   s_fbbCfg.pwellVolSel = s_fbbTrim.pwell;                     // only if PMU_DRIVER_UPDATE_TRIM_VALUE
- *
- * `mode` is always FBBFull: which body-bias mode to request is a driver policy decision,
- * independent of whether the trim value is known. `nwellVolSel`/`pwellVolSel` are only
- * populated from the OTP fuse trim when PMU_DRIVER_UPDATE_TRIM_VALUE (fsl_pmu.h) is enabled.
- * That same macro also gates PMU_ConfigBodyBias() (fsl_pmu.c): disabled (default), it leaves
- * the NWELL_VOL/PWELL_VOL register bits untouched so ROM's own trim (once the fuses are
- * trimmed) is never clobbered by SW, and these two fields go unused; enabled, it writes them
- * like every other field. Both sides read the one macro so they can't drift out of sync.
- *
- * Zero-initialized here so a body-bias apply before POWER_SetPolicy() would come out as
- * pmu_body_bias_mode_t=kPMU_BodyBiasZBB (0) — the safe default that PMU_ApplyBodyBias
- * accepts without N-well/P-well OK gating. In normal flow, s_fbbCfg is always populated
- * before any FBB apply.
- */
-static pmu_body_bias_config_t s_fbbCfg;
+/* Written only during POWER_Init(); Run and standby transitions preserve this mode. */
+static pmu_body_bias_mode_t s_initialBodyBiasMode;
+#endif
 
 /* File-scope MEMCON slice base pointers. Shared by every helper that touches MEMCON
  * so the array is not redeclared on the stack of each callee. */
@@ -379,118 +312,37 @@ void POWER_ApplyWakeupSources(void)
     POWERCON_DisableWakeupIRQ(SYSCON__POWERCON_CMC2_CTRL, allMasked);
 }
 
-/*
- * Applies body bias ZBB (disables FBB/NBB before any standby entry).
- */
-static void POWER_ApplyZeroBodyBias(void)
-{
-    pmu_body_bias_config_t bbCfg;
-    PMU_GetDefaultBodyBiasConfig(&bbCfg);
-    PMU_ConfigBodyBias(SYSCON__PMU, &bbCfg);
-    (void)PMU_ApplyBodyBiasBlocking(SYSCON__PMU);
-}
-
-/*
- * Establishes the FBBFull body-bias config used by every POWER_Enter*Run() FBB apply.
- * Called once from POWER_SetPolicy().
- *
- * `mode` is always set to FBBFull: which body-bias mode to request is a driver policy
- * decision, independent of whether the trim value is known.
- *
- * `nwellVolSel`/`pwellVolSel` are only overridden from the OTP fuse trim when
- * PMU_DRIVER_UPDATE_TRIM_VALUE (fsl_pmu.h) is enabled — the same macro that gates whether
- * PMU_ConfigBodyBias() (fsl_pmu.c) actually writes them to hardware, so this fuse read and
- * that hardware write can't drift out of sync. At its default (disabled, P-Well/N-Well
- * fuse not yet trimmed) this fuse-read block is skipped entirely and PMU_ConfigBodyBias()
- * leaves the NWELL_VOL/PWELL_VOL register bits at ROM's own trim.
- */
-static void POWER_InitBodyBiasConfig(void)
-{
-    PMU_GetDefaultBodyBiasConfig(&s_fbbCfg);
-    s_fbbCfg.mode = kPMU_BodyBiasFBBFull;
-
 #if PMU_DRIVER_UPDATE_TRIM_VALUE
-    /*
-     * Reads OTP fuses ANA_CFG12 (PRIMARY) and ANA_CFG13 (BACKUP + TRIM_SEL) once via the
-     * FSB shadow and caches the resolved Well-Bias trim codes in s_fbbTrim.
-     *
-     * Per-field selection order (independent for nwell / pwell / modeSel):
-     *   1. If CFG13.TRIM_SEL == 1 and the BACKUP field is non-zero, use BACKUP.
-     *   2. Otherwise, if the PRIMARY field is non-zero, use PRIMARY.
-     *   3. Otherwise, leave s_fbbTrim at its initialized fallback (reference macros for
-     *      nwell / pwell, zero for modeSel).
-     *
-     * Failure modes that leave s_fbbTrim at its initialized fallback (bring-up safety):
-     *   - All fuses not yet valid (FSB_STATUS.VALL == 0) — skip both reads
-     *   - FSB reports RD_ERR / RLD_ERR / FUSE_ERR / ADDR_ERR on the CFG12 read — skip both
-     *   - FSB reports error on the CFG13 read only — CFG12 PRIMARY path still applies
-     */
+static status_t POWER_InitBodyBiasConfig(void)
+{
     const uint32_t errMask = FSB_FUSE_STAT_RD_ERR_MASK | FSB_FUSE_STAT_RLD_ERR_MASK | FSB_FUSE_STAT_FUSE_ERR_MASK |
                              FSB_FUSE_STAT_ADDR_ERR_MASK;
-
-    /* Seed s_fbbCfg's well-voltage fields from the SW fallback so any early-return path
-     * below leaves a valid config behind (overridden by the fuse read further down). */
-    s_fbbCfg.nwellVolSel = s_fbbTrim.nwell;
-    s_fbbCfg.pwellVolSel = s_fbbTrim.pwell;
-
-    /* Skip the FSB access entirely if fuse shadow load has not completed;
-     * s_fbbTrim / s_fbbCfg keep their initialized fallback values. */
     if ((MAIN__FSB->FSB_STATUS & FSB_FSB_STATUS_VALL_MASK) == 0U)
     {
-        return;
+        return kStatus_Busy;
     }
 
-    /* Read PRIMARY (CFG12). Clear sticky FUSE_STAT bits, read, then check. */
     MAIN__FSB->FUSE_STAT = MAIN__FSB->FUSE_STAT;
-    uint32_t primary     = MAIN__FSB->FUSE[POWER_BODYBIAS_FUSE_WORD_ANA_CFG12];
+    uint32_t selected = MAIN__FSB->FUSE[POWER_BODYBIAS_FUSE_WORD_ANA_CFG13];
     if ((MAIN__FSB->FUSE_STAT & errMask) != 0U)
     {
-        return;
+        return kStatus_Fail;
     }
-
-    uint8_t priNwell = (uint8_t)((primary & POWER_ANA_CFG_NWELL_V_SEL_MASK) >> POWER_ANA_CFG_NWELL_V_SEL_SHIFT);
-    uint8_t priPwell = (uint8_t)((primary & POWER_ANA_CFG_PWELL_V_SEL_MASK) >> POWER_ANA_CFG_PWELL_V_SEL_SHIFT);
-    uint8_t priMode  = (uint8_t)((primary & POWER_ANA_CFG_MODE_SEL_MASK) >> POWER_ANA_CFG_MODE_SEL_SHIFT);
-
-    /* Read BACKUP (CFG13). If this read fails, keep PRIMARY-only path. */
-    MAIN__FSB->FUSE_STAT = MAIN__FSB->FUSE_STAT;
-    uint32_t backup      = MAIN__FSB->FUSE[POWER_BODYBIAS_FUSE_WORD_ANA_CFG13];
-    bool backupValid     = ((MAIN__FSB->FUSE_STAT & errMask) == 0U);
-
-    uint8_t bakNwell = 0U;
-    uint8_t bakPwell = 0U;
-    uint8_t bakMode  = 0U;
-    bool useBackup   = false;
-    if (backupValid)
+    if ((selected & POWER_ANA_CFG13_TRIM_SEL_MASK) == 0U)
     {
-        useBackup = ((backup & POWER_ANA_CFG13_TRIM_SEL_MASK) != 0U);
-        bakNwell  = (uint8_t)((backup & POWER_ANA_CFG_NWELL_V_SEL_MASK) >> POWER_ANA_CFG_NWELL_V_SEL_SHIFT);
-        bakPwell  = (uint8_t)((backup & POWER_ANA_CFG_PWELL_V_SEL_MASK) >> POWER_ANA_CFG_PWELL_V_SEL_SHIFT);
-        bakMode   = (uint8_t)((backup & POWER_ANA_CFG_MODE_SEL_MASK) >> POWER_ANA_CFG_MODE_SEL_SHIFT);
+        MAIN__FSB->FUSE_STAT = MAIN__FSB->FUSE_STAT;
+        selected = MAIN__FSB->FUSE[POWER_BODYBIAS_FUSE_WORD_ANA_CFG12];
+        if ((MAIN__FSB->FUSE_STAT & errMask) != 0U)
+        {
+            return kStatus_Fail;
+        }
     }
 
-    /* Per-field select: BACKUP if TRIM_SEL and BACKUP non-zero, else PRIMARY if non-zero,
-     * else leave the initialized fallback (reference macros for nwell/pwell, 0 for mode). */
-    uint8_t nwell = (useBackup && bakNwell != 0U) ? bakNwell : priNwell;
-    uint8_t pwell = (useBackup && bakPwell != 0U) ? bakPwell : priPwell;
-    uint8_t mode  = (useBackup && bakMode != 0U) ? bakMode : priMode;
-
-    if (nwell != 0U)
-    {
-        s_fbbTrim.nwell = nwell;
-    }
-    if (pwell != 0U)
-    {
-        s_fbbTrim.pwell = pwell;
-    }
-    s_fbbTrim.modeSel = mode;
-
-    /* Reflect the resolved trim into the pre-built FBB config so POWER_Enter*Run()
-     * FBB paths can hand s_fbbCfg to PMU_ConfigBodyBias directly. */
-    s_fbbCfg.nwellVolSel = s_fbbTrim.nwell;
-    s_fbbCfg.pwellVolSel = s_fbbTrim.pwell;
-#endif /* PMU_DRIVER_UPDATE_TRIM_VALUE */
+    uint32_t modeSel = (selected & POWER_ANA_CFG_MODE_SEL_MASK) >> POWER_ANA_CFG_MODE_SEL_SHIFT;
+    s_initialBodyBiasMode = (pmu_body_bias_mode_t)modeSel;
+    return kStatus_Success;
 }
+#endif
 
 /*
  * Clears PDCON sleep-event flags before entering a low-power mode so stale
@@ -612,59 +464,6 @@ static bool POWER_RequestCssiLpEntry(void)
     return true; /* TODO: return false if CSSI MU response is deny. */
 }
 
-/*!
- * brief Apply the active-mode VDD_CORE level by programming the DCDC.
- *
- * The active-mode core voltage is owned by the DCDC BUCK_VDDCORE_VOUT_ADJ register, not by
- * PMUCFG_ACTIVE.coreLvl. Writing coreLvl alone does not move the rail; this function performs
- * the effective change via PMU_ConfigDcdc(). The run-mode DCDC config uses PWM mode with the
- * output-voltage monitor disabled (bring-up); the PWM loop compensation programmed at
- * POWER_SetPolicy() is left untouched. Callers order this relative to the clock callback:
- * raise voltage before speeding the core up, lower voltage only after the core is slowed.
- *
- * param voutAdj VOUT_ADJ code (POWER_PMUCFG_CORELEVEL_090V for HP, _080V for NP/LP).
- */
-static void POWER_ApplyRunCoreVoltage(uint8_t voutAdj)
-{
-    if ((s_extRegHooks != NULL) && (s_extRegHooks->setCoreVoltage != NULL))
-    {
-        /* Board-registered external regulator (e.g. a PMIC) supplies VDD_CORE; the on-chip DCDC
-         * is not touched. The hook returns status_t so an I2C (or other) failure is observable;
-         * this function stays void (see REQ-002's noted limitation), so assert is the only
-         * failure signal available here. */
-        assert(s_extRegHooks->setCoreVoltage(voutAdj) == kStatus_Success);
-    }
-    else
-    {
-        pmu_dcdc_config_t dcdcConfig = {
-            .mode                 = kPMU_DcdcModePWM,
-            .voutAdj              = voutAdj,
-            .voutFineAdj          = 0U,
-            .ovlVthAdj            = 0U,
-            .vsensorVoutAdjEn     = false,
-            .bypassEn             = false,
-            .ovlPdEn              = false,
-            .sensorEnable         = false, /* DCDC output monitor off during bring-up ([hw-defer]). */
-            .irqOnVmaxError       = false,
-            .irqOnVminError       = false,
-            .irqOnClkLost         = false,
-            .irqOnUvlo            = false,
-            .irqOnOclWarn         = false,
-            .warmResetOnVmaxError = false,
-            .warmResetOnVminError = false,
-            .warmResetOnClkLost   = false,
-            .warmResetOnUvlo      = false,
-            .warmResetOnOclWarn   = false,
-            .coldResetOnVmaxError = false,
-            .coldResetOnVminError = false,
-            .coldResetOnClkLost   = false,
-            .coldResetOnUvlo      = false,
-            .coldResetOnOclWarn   = false,
-        };
-        PMU_ConfigDcdc(SYSCON__PMU, &dcdcConfig);
-    }
-}
-
 static status_t POWER_StandbyPrologue(void)
 {
     if (!POWER_RequestCssiLpEntry())
@@ -673,8 +472,7 @@ static status_t POWER_StandbyPrologue(void)
     }
     POWER_ClearPdsef();
     POWER_ClearMainTcmForceAlive();
-    POWER_ApplyZeroBodyBias();
-    return kStatus_Success;
+    return PMU_ApplyBodyBiasModeBlocking(SYSCON__PMU, kPMU_BodyBiasZBB);
 }
 
 static inline void POWER_ExecuteWfi(void)
@@ -726,34 +524,6 @@ static inline void POWER_ConfigureAllDomainSleepEvents(
         (void)PDCON_SetEventInLowPowerModes(SYSCON__PDCON, s_swPowerDomains[i], events[i]);
     }
     (void)PDCON_SetEventInLowPowerModes(SYSCON__PDCON, kPOWER_DomainMain, main);
-}
-
-static inline void POWER_ApplyRunModePmuState(uint32_t pmuMode, uint32_t coreLvl)
-{
-    POWER_ApplyRunCoreVoltage((uint8_t)coreLvl);
-    power_pmu_state_t pmuState;
-    pmuState.word     = SYSCON__POWERCON_SOC_CTRL->PMUCFG_ACTIVE;
-    pmuState.pmuMode  = pmuMode;
-    pmuState.dcdcMode = 1U;
-    pmuState.coreLvl  = coreLvl;
-    POWERCON_SetPmucfgActive(SYSCON__POWERCON_SOC_CTRL, pmuState.word);
-    POWERCON_TriggerSocUpdate(SYSCON__POWERCON_SOC_CTRL);
-    while (!POWERCON_IsSocUpdateDone(SYSCON__POWERCON_SOC_CTRL))
-    {
-    }
-}
-
-static inline void POWER_ApplyRunModeBodyBias(bool fbb)
-{
-    if (fbb)
-    {
-        PMU_ConfigBodyBias(SYSCON__PMU, &s_fbbCfg);
-        (void)PMU_ApplyBodyBiasBlocking(SYSCON__PMU);
-    }
-    else
-    {
-        POWER_ApplyZeroBodyBias();
-    }
 }
 
 /*
@@ -868,6 +638,424 @@ static void POWER_ShutdownVbatSram(void)
     VBAT__SRAM->CTRL = 0UL;                           /* SHUTDOWN (SD = 0)  */
 }
 
+/*!
+ * brief Acquire ownership once or repeat Busy results for a Blocking SDK caller.
+ *
+ * No interrupt or scheduler state is changed. A Blocking caller must not
+ * preempt an existing owner that cannot run until this call returns.
+ */
+static status_t POWER_LockRunRegulatorCtrl(bool blocking)
+{
+    status_t status = kStatus_Success;
+    do
+    {
+        status = POWER_TryLockRunRegulatorCtrl();
+    } while (blocking && (status == kStatus_Busy));
+    return status;
+}
+
+/*!
+ * brief Read CLOCK-owned PLL reference gates before allowing an LDOQ supply change.
+ *
+ * Audio and Video PLL references are controlled by CLOCK, outside POWERCON.
+ * Their live enable bits still prevent retuning or stopping their LDOQ supply.
+ */
+static bool POWER_CguAnalogConsumer(power_regulator_t id)
+{
+    uint32_t mask = CGUANA_CGUA_CTRL_REG_CGUA_CLKGEN_CKREF_AUDIOPLL_EN_MASK |
+                    CGUANA_CGUA_CTRL_REG_CGUA_CLKGEN_CKREF_VIDEOPLL_EN_MASK;
+    return (id == kPOWER_RegulatorLdoq) && ((SYSCON__CGUANA->CGUA_CTRL_REG & mask) != 0U);
+}
+
+/*!
+ * brief Select the POWERCON and FSM source bits supplied by one CGU LDO.
+ */
+static uint32_t POWER_CguConsumers(power_regulator_t id)
+{
+    return id == kPOWER_RegulatorLdoa ? 0x13EU : 0x80U;
+}
+
+/*!
+ * brief Keep HQREF requested while an output or sensor requires it.
+ */
+static bool POWER_HqrefRequired(uint32_t active, uint32_t sources)
+{
+    uint32_t sensors =
+        POWERCON_SOC_CTRL_PMUCFG_ACTIVE_SENSOR_TEMP_MASK | POWERCON_SOC_CTRL_PMUCFG_ACTIVE_SENSOR_0V8_MASK |
+        POWERCON_SOC_CTRL_PMUCFG_ACTIVE_SENSOR_1V8_MASK | POWERCON_SOC_CTRL_PMUCFG_ACTIVE_SENSOR_VDDA_MASK |
+        POWERCON_SOC_CTRL_PMUCFG_ACTIVE_SENSOR_CORE_MASK | POWERCON_SOC_CTRL_PMUCFG_ACTIVE_SENSOR_PMU_MASK;
+    if (((active & sensors) != 0U) || (sources != 0U) ||
+        (((active & POWERCON_SOC_CTRL_PMUCFG_ACTIVE_PMU_MODE_MASK) >> POWERCON_SOC_CTRL_PMUCFG_ACTIVE_PMU_MODE_SHIFT) ==
+         kPMU_ModeHP))
+    {
+        return true;
+    }
+    return ((active & POWERCON_SOC_CTRL_PMUCFG_ACTIVE_LDO_VDD_0V8_MASK) ==
+            POWERCON_SOC_CTRL_PMUCFG_ACTIVE_LDO_VDD_0V8(kPMU_LdoModeHP)) ||
+           ((active & POWERCON_SOC_CTRL_PMUCFG_ACTIVE_LDO_VDD_1V8_MASK) ==
+            POWERCON_SOC_CTRL_PMUCFG_ACTIVE_LDO_VDD_1V8(kPMU_LdoModeHP)) ||
+           ((active & POWERCON_SOC_CTRL_PMUCFG_ACTIVE_LDO_VDDA_1V8_MASK) ==
+            POWERCON_SOC_CTRL_PMUCFG_ACTIVE_LDO_VDDA_1V8(kPMU_LdoVdda1V8HP));
+}
+
+/*!
+ * brief Generate an FSM request edge; an ON request waits for readiness.
+ */
+static void POWER_StartCguFsm(uint32_t mask, bool enable)
+{
+    uint32_t reg = SYSCON__CGUANA->CGUAD_CTRL_REG;
+    reg &= ~(CGUANA_CGUAD_CTRL_REG_CGUAD_FSM_SW_ON_REQ(mask) | CGUANA_CGUAD_CTRL_REG_CGUAD_FSM_SW_OFF_REQ(mask));
+    SYSCON__CGUANA->CGUAD_CTRL_REG = reg;
+    SYSCON__CGUANA->CGUAD_CTRL_REG = reg | (enable ? CGUANA_CGUAD_CTRL_REG_CGUAD_FSM_SW_ON_REQ(mask)
+                                                   : CGUANA_CGUAD_CTRL_REG_CGUAD_FSM_SW_OFF_REQ(mask));
+    if (enable)
+    {
+        mask &= CGUANA_CGUAD_CTRL_STS_CGUAD_FSM_RDY_MASK;
+        while ((SYSCON__CGUANA->CGUAD_CTRL_STS & mask) != mask)
+        {
+        }
+    }
+}
+
+/* Supply-only startup; the caller holds regulator ownership and has enabled HQREF. */
+static status_t POWER_EnableRunCguLdoRequest(uint32_t mask)
+{
+    if ((SYSCON__CGUANA->CGUAD_CTRL_STS & mask) == 0U)
+    {
+        POWER_StartCguFsm(mask, true);
+    }
+    uint32_t sources = POWERCON_GetCsrccfgActive(SYSCON__POWERCON_SOC_CTRL);
+    if ((sources & mask) == 0U)
+    {
+        return POWERCON_UpdateCsrccfgActive(SYSCON__POWERCON_SOC_CTRL, sources | mask);
+    }
+    return kStatus_Success;
+}
+
+/*!
+ * brief Apply the PMU members of a caller-validated bundle under existing ownership.
+ *
+ * Static analog settings, sensor thresholds and protection routes are initialized
+ * separately through PMU_Config*. DCDC updates its PMU coarse voltage and POWERCON
+ * fields, preserving fine adjustment. Main LDOs update their adjustable voltage
+ * banks, preserving limiter, bypass and other outputs. Accumulate Active fields for one transfer.
+ * The caller supplies valid encodings and satisfies mode, sensor and supply
+ * prerequisites. Read the current Active word once, merge all targets locally,
+ * then submit one combined transfer when the request changes.
+ */
+static status_t POWER_SetRunPmuRegulatorsConfig(const power_run_regulators_config_t *config)
+{
+    const void *const pmu[] = {config->dcdc, config->ldo0V8, config->ldo1V8, config->ldoVdda};
+    uint32_t active = POWERCON_GetPmucfgActive(SYSCON__POWERCON_SOC_CTRL);
+    uint32_t sources = POWERCON_GetCsrccfgActive(SYSCON__POWERCON_SOC_CTRL);
+    uint32_t initialPstate = POWERCON_MAKE_ACTIVE_PSTATE(active, sources);
+
+    for (power_regulator_t id = kPOWER_RegulatorDcdc; id <= kPOWER_RegulatorLdoVdda; id++)
+    {
+        if (pmu[id] == NULL)
+        {
+            continue;
+        }
+        uint32_t sensorMask;
+        uint32_t mode;
+        bool sensor;
+
+        switch (id)
+        {
+            case kPOWER_RegulatorDcdc:
+            {
+                const pmu_dcdc_config_t *cfg = pmu[id];
+                PMU_SetDcdcVoltage(SYSCON__PMU, cfg->voutAdj, false);
+                active = ((active & ~POWERCON_SOC_CTRL_PMUCFG_ACTIVE_CORE_LVL_MASK) |
+                          POWERCON_SOC_CTRL_PMUCFG_ACTIVE_CORE_LVL(cfg->voutAdj));
+                active = ((active & ~POWERCON_SOC_CTRL_PMUCFG_ACTIVE_DCDC_MODE_MASK) |
+                          POWERCON_SOC_CTRL_PMUCFG_ACTIVE_DCDC_MODE(cfg->mode == kPMU_DcdcModePWM ? 1U : 0U));
+                sensor = cfg->sensorEnable;
+                sensorMask = POWERCON_SOC_CTRL_PMUCFG_ACTIVE_SENSOR_CORE_MASK;
+                mode = 1U;
+                break;
+            }
+            case kPOWER_RegulatorLdo0V8:
+            {
+                const pmu_ldo_vdd0v8_config_t *cfg = pmu[id];
+                PMU_SetLdoVdd0V8Voltage(SYSCON__PMU, cfg->voltSel, cfg->lpVoltSel);
+                active = (active & ~POWERCON_SOC_CTRL_PMUCFG_ACTIVE_LDO_VDD_0V8_MASK) |
+                         POWERCON_SOC_CTRL_PMUCFG_ACTIVE_LDO_VDD_0V8(cfg->mode);
+                mode = cfg->mode;
+                sensor = cfg->sensorEnable;
+                sensorMask = POWERCON_SOC_CTRL_PMUCFG_ACTIVE_SENSOR_0V8_MASK;
+                break;
+            }
+            case kPOWER_RegulatorLdo1V8:
+            {
+                const pmu_ldo_vdd1v8_config_t *cfg = pmu[id];
+                PMU_SetLdoVdd1V8Voltage(SYSCON__PMU, cfg->voltSel, cfg->lpVoltSel);
+                active = (active & ~POWERCON_SOC_CTRL_PMUCFG_ACTIVE_LDO_VDD_1V8_MASK) |
+                         POWERCON_SOC_CTRL_PMUCFG_ACTIVE_LDO_VDD_1V8(cfg->mode);
+                mode = cfg->mode;
+                sensor = cfg->sensorEnable;
+                sensorMask = POWERCON_SOC_CTRL_PMUCFG_ACTIVE_SENSOR_1V8_MASK;
+                break;
+            }
+            default:
+            {
+                const pmu_ldo_vdda1v8_config_t *cfg = pmu[id];
+                PMU_SetLdoVdda1V8Voltage(SYSCON__PMU, cfg->voltSel);
+                active = (active & ~POWERCON_SOC_CTRL_PMUCFG_ACTIVE_LDO_VDDA_1V8_MASK) |
+                         POWERCON_SOC_CTRL_PMUCFG_ACTIVE_LDO_VDDA_1V8(cfg->mode);
+                mode = cfg->mode;
+                sensor = cfg->sensorEnable;
+                sensorMask = POWERCON_SOC_CTRL_PMUCFG_ACTIVE_SENSOR_VDDA_MASK;
+                break;
+            }
+        }
+        if (id != kPOWER_RegulatorDcdc)
+        {
+            bool pmuHp = (((active & POWERCON_SOC_CTRL_PMUCFG_ACTIVE_PMU_MODE_MASK) >>
+                           POWERCON_SOC_CTRL_PMUCFG_ACTIVE_PMU_MODE_SHIFT) == kPMU_ModeHP) ? true : false;
+            sensor = (sensor && (pmuHp || (mode != 0U))) ? true : false;
+        }
+        active = (active & ~sensorMask) | (sensor ? sensorMask : 0U);
+    }
+    if (config->vddPmu != NULL)
+    {
+        active = (active & ~POWERCON_SOC_CTRL_PMUCFG_ACTIVE_SENSOR_PMU_MASK) |
+                 (config->vddPmu->sensorEnable ? POWERCON_SOC_CTRL_PMUCFG_ACTIVE_SENSOR_PMU_MASK : 0U);
+    }
+    if (POWER_HqrefRequired(active, sources))
+    {
+        active |= POWERCON_SOC_CTRL_PMUCFG_ACTIVE_HQREF_MASK;
+    }
+    uint32_t pstate = POWERCON_MAKE_ACTIVE_PSTATE(active, sources);
+    if (pstate != initialPstate)
+    {
+        return POWERCON_UpdateActivePstate(SYSCON__POWERCON_SOC_CTRL, pstate);
+    }
+    return kStatus_Success;
+}
+
+/*!
+ * brief Apply one CGU LDO config under existing caller ownership.
+ *
+ * The caller arranges VDDA supply and a quiescent rail before changing trim.
+ * Enabling starts a non-ready FSM before submitting its dedicated Active bit.
+ * Disabling releases only that bit; clock and PLL-reference consumers retain
+ * their supply. Once no consumer remains, request OFF and wait before returning
+ * so a following caller can lower the upstream supply.
+ */
+static status_t POWER_SetRunCguLdoConfig(power_regulator_t id, const power_cgu_ldo_config_t *config)
+{
+    uint32_t voltageCode;
+    for (voltageCode = 0U; voltageCode < ARRAY_SIZE(s_cguLdoVoltagesMv); voltageCode++)
+    {
+        if (s_cguLdoVoltagesMv[voltageCode] == config->voltSel)
+        {
+            break;
+        }
+    }
+    if (voltageCode == ARRAY_SIZE(s_cguLdoVoltagesMv))
+    {
+        return kStatus_InvalidArgument;
+    }
+
+    uint32_t mask = ((id == kPOWER_RegulatorLdoa) ? CLOCK_CGUANA_FSM_LDOA : CLOCK_CGUANA_FSM_LDOQ);
+    uint32_t sources = POWERCON_GetCsrccfgActive(SYSCON__POWERCON_SOC_CTRL);
+    status_t status = kStatus_Success;
+    if (config->enabled && !POWERCON_GetHqrefActive(SYSCON__POWERCON_SOC_CTRL))
+    {
+        status = POWERCON_UpdateHqrefActive(SYSCON__POWERCON_SOC_CTRL, true);
+        if (status != kStatus_Success)
+        {
+            return status;
+        }
+    }
+    uint32_t reg = SYSCON__CGUANA->CGUA_CTRL_REG;
+    uint32_t target;
+    if (id == kPOWER_RegulatorLdoa)
+    {
+        target = (reg & ~CGUANA_CGUA_CTRL_REG_CGUA_LDOA0P8V_VOUT_SEL_MASK) |
+                 CGUANA_CGUA_CTRL_REG_CGUA_LDOA0P8V_VOUT_SEL(voltageCode);
+    }
+    else
+    {
+        target = (reg & ~CGUANA_CGUA_CTRL_REG_CGUA_LDOQ0P8V_VOUT_SEL_MASK) |
+                 CGUANA_CGUA_CTRL_REG_CGUA_LDOQ0P8V_VOUT_SEL(voltageCode);
+    }
+    if (target != reg)
+    {
+        SYSCON__CGUANA->CGUA_CTRL_REG = target;
+    }
+    if (config->enabled)
+    {
+        return POWER_EnableRunCguLdoRequest(mask);
+    }
+    else
+    {
+        if ((sources & mask) != 0U)
+        {
+            status = POWERCON_UpdateCsrccfgActive(SYSCON__POWERCON_SOC_CTRL, sources & ~mask);
+        }
+        if (status != kStatus_Success)
+        {
+            return status;
+        }
+        uint32_t consumers = POWER_CguConsumers(id);
+        uint32_t requests = ((SYSCON__CGUANA->CGUAD_CTRL_REG & CGUANA_CGUAD_CTRL_REG_CGUAD_FSM_SW_ON_REQ_MASK) >>
+                             CGUANA_CGUAD_CTRL_REG_CGUAD_FSM_SW_ON_REQ_SHIFT);
+        uint32_t ready = SYSCON__CGUANA->CGUAD_CTRL_STS & CGUANA_CGUAD_CTRL_STS_CGUAD_FSM_RDY_MASK;
+        if (!POWER_CguAnalogConsumer(id) && (((sources | requests | ready) & consumers) == 0U))
+        {
+            POWER_StartCguFsm(mask, false);
+            while ((SYSCON__CGUANA->CGUAD_CTRL_STS & mask) != 0U)
+            {
+            }
+        }
+    }
+    return kStatus_Success;
+}
+
+/*!
+ * brief Apply optional batch members inside one ownership interval.
+ *
+ * Input encodings and cross-output prerequisites belong to the caller. Stop
+ * explicitly disabled CGU LDOs first, update PMU voltage trims and Active
+ * requests, then start explicitly enabled CGU LDOs. Every phase writes directly;
+ * this function provides no whole-batch validation, rollback or zero-write
+ * guarantee for an invalid later member. NULL members preserve their outputs.
+ */
+static status_t POWER_SetRunRegulatorsConfigInternal(const power_run_regulators_config_t *config, bool blocking)
+{
+    assert(config != NULL);
+    status_t status = POWER_LockRunRegulatorCtrl(blocking);
+    if (status != kStatus_Success)
+    {
+        return status;
+    }
+
+    if ((config->dcdc == NULL) && (config->ldo0V8 == NULL) && (config->ldo1V8 == NULL) && (config->ldoVdda == NULL) &&
+        (config->vddPmu == NULL) && (config->ldoa0V8 == NULL) && (config->ldoq0V8 == NULL))
+    {
+        POWER_UnlockRunRegulatorCtrl();
+        return kStatus_Success;
+    }
+    const power_cgu_ldo_config_t *ldos[] = {config->ldoa0V8, config->ldoq0V8};
+    /* Off targets complete before changing their upstream PMU/VDDA supply. */
+    for (uint32_t i = 0U; (i < 2U) && (status == kStatus_Success); i++)
+    {
+        if ((ldos[i] != NULL) && !ldos[i]->enabled)
+        {
+            status = POWER_SetRunCguLdoConfig((power_regulator_t)(kPOWER_RegulatorLdoa + i), ldos[i]);
+        }
+    }
+    if (status == kStatus_Success)
+    {
+        status = POWER_SetRunPmuRegulatorsConfig(config);
+    }
+    /* On targets start after upstream setup. Each target matches only one phase. */
+    for (uint32_t i = 0U; (i < 2U) && (status == kStatus_Success); i++)
+    {
+        if ((ldos[i] != NULL) && ldos[i]->enabled)
+        {
+            status = POWER_SetRunCguLdoConfig((power_regulator_t)(kPOWER_RegulatorLdoa + i), ldos[i]);
+        }
+    }
+    POWER_UnlockRunRegulatorCtrl();
+    return status;
+}
+
+/*!
+ * @brief Set Run voltage with regulator ownership held by the caller.
+ *
+ * DCDC analog, OVL, sensor and PWM compensation are initialized through PMU.
+ * On-chip voltage updates the PMU coarse field and clears fine adjustment. POWERCON
+ * PMU_MODE, DCDC_MODE and CORE_LVL are synchronized through the P-Channel.
+ * Other analog settings and Active fields are preserved. External hooks receive millivolts.
+ */
+static status_t POWER_SetRunVoltage(uint32_t voltageMv)
+{
+    uint32_t status = kStatus_Success;
+    uint32_t active = POWERCON_GetPmucfgActive(SYSCON__POWERCON_SOC_CTRL);
+    active = (active & ~POWERCON_SOC_CTRL_PMUCFG_ACTIVE_PMU_MODE_MASK) |
+             POWERCON_SOC_CTRL_PMUCFG_ACTIVE_PMU_MODE(kPMU_ModeHP) |
+             POWERCON_SOC_CTRL_PMUCFG_ACTIVE_HQREF_MASK;
+    if ((s_extRegHooks != NULL) && (s_extRegHooks->setCoreVoltage != NULL))
+    {
+        status = s_extRegHooks->setCoreVoltage(voltageMv);
+    }
+    else
+    {
+        uint8_t code = (voltageMv == 800U) ? 0U : (uint8_t)((voltageMv - 225U) / 25U);
+        PMU_SetDcdcVoltage(SYSCON__PMU, code, true);
+        active = (active & ~POWERCON_SOC_CTRL_PMUCFG_ACTIVE_CORE_LVL_MASK) |
+                 POWERCON_SOC_CTRL_PMUCFG_ACTIVE_CORE_LVL(code);
+        uint32_t pstate =
+            POWERCON_MAKE_ACTIVE_PSTATE(active, POWERCON_GetCsrccfgActive(SYSCON__POWERCON_SOC_CTRL));
+        if (pstate != POWERCON_GetActivePstate(SYSCON__POWERCON_SOC_CTRL))
+        {
+            status = POWERCON_UpdateActivePstate(SYSCON__POWERCON_SOC_CTRL, pstate);
+        }
+    }
+    return status;
+}
+
+/*!
+ * @brief Order voltage and body-bias steps around the synchronous clock callback.
+ *
+ * Targets are applied before Run performance upgrades or same-mode updates and
+ * after downgrades. The caller qualifies the target voltage for its Run clock
+ * and serializes the complete sequence. This entry owns each power phase and
+ * releases ownership only around the void CLOCK callback.
+ */
+static status_t POWER_EnterRunModeInternal(power_run_mode_t mode, uint32_t dcdcVoltageMv, power_clock_cb_t clockCb,
+                                           bool blocking)
+{
+    power_run_mode_t currentMode;
+    pmu_body_bias_mode_t targetBias;
+    bool voltageFirst;
+
+    if ((dcdcVoltageMv < 700U) || (dcdcVoltageMv > 975U))
+    {
+        return kStatus_OutOfRange;
+    }
+    if (((dcdcVoltageMv - 700U) % 25U) != 0U)
+    {
+        return kStatus_InvalidArgument;
+    }
+    status_t status = POWER_LockRunRegulatorCtrl(blocking);
+    if (status != kStatus_Success)
+    {
+        return status;
+    }
+    currentMode = POWER_GetCurrentRunMode();
+    voltageFirst = (mode <= currentMode) ? true : false;
+#if PMU_DRIVER_UPDATE_TRIM_VALUE
+    targetBias = (mode == kPOWER_RunModeLl) ? kPMU_BodyBiasZBB : s_initialBodyBiasMode;
+#else
+    targetBias = (mode == kPOWER_RunModeLl) ? kPMU_BodyBiasZBB : kPMU_BodyBiasFBBFull;
+#endif
+    if (!voltageFirst && (clockCb != NULL))
+    {
+        POWER_UnlockRunRegulatorCtrl();
+        clockCb();
+        status = POWER_LockRunRegulatorCtrl(blocking);
+        if (status != kStatus_Success)
+        {
+            return status;
+        }
+    }
+    status = POWER_SetRunVoltage(dcdcVoltageMv);
+    if (status == kStatus_Success)
+    {
+        status = PMU_ApplyBodyBiasModeBlocking(SYSCON__PMU, targetBias);
+    }
+    POWER_UnlockRunRegulatorCtrl();
+    if ((status == kStatus_Success) && voltageFirst && (clockCb != NULL))
+    {
+        clockCb();
+    }
+    return status;
+}
+
 /*******************************************************************************
  * Public API
  ******************************************************************************/
@@ -943,7 +1131,7 @@ void POWER_SetHandshakeRouting(const power_handshake_routing_config_t *config)
 }
 
 /*!
- * brief One-time hardware baseline setup: POWERCON/PDCON function clocks, body-bias trim,
+ * brief One-time hardware baseline setup: POWERCON/PDCON function clocks and original BB mode,
  *       standby gating baseline, active-mode clock sources, NPU/Media/Comm domain power-up,
  *       and MEMCON slice init. Call once at boot, before POWER_SetPolicy(). Not safe to call
  *       more than once (re-runs the one-time PDCON/MEMCON bring-up).
@@ -956,9 +1144,11 @@ void POWER_Init(void)
     /* 2. Enable PDCON function clock. */
     PDCON_EnableFunctionClock(SYSCON__PDCON, true);
 
-    /* Establish the FBBFull body-bias config once here; FBB apply paths read from s_fbbCfg.
-     * The OTP trim override inside is gated by PMU_DRIVER_UPDATE_TRIM_VALUE (fsl_pmu.h). */
-    POWER_InitBodyBiasConfig();
+#if PMU_DRIVER_UPDATE_TRIM_VALUE
+    status_t bodyBiasStatus = POWER_InitBodyBiasConfig();
+    assert(bodyBiasStatus == kStatus_Success);
+    (void)bodyBiasStatus;
+#endif
 
     /* 3. Standby gating baseline: XMC_STBY_MASK = 0x07 disables all CMC internal
      *    standby flows while active, so a bare application WFI stays a simple
@@ -1033,6 +1223,8 @@ void POWER_Init(void)
     (void)memset(s_irqWakeupMask, 0xFF, sizeof(s_irqWakeupMask));
     (void)memset(s_mainDmaWakeupMask, 0xFF, sizeof(s_mainDmaWakeupMask));
     (void)memset(s_wakeDmaWakeupMask, 0xFF, sizeof(s_wakeDmaWakeupMask));
+
+    s_runRegulatorCtrlLocked = 0UL;
 }
 
 /*!
@@ -1198,82 +1390,280 @@ void POWER_DisableRunRootClock(power_root_clock_t ss)
 }
 
 /*!
- * brief Enable a clock source during active mode via POWERCON P-Channel.
- *
- * Sets the bit in CSRCCFG_ACTIVE (1b=enables, 0b=disables clock source).
- * Requires POWERCON SOC P-Channel update (trigger + poll for completion).
+ * brief Request system power removal through PMIC_ON_REQ in non-PMIC mode.
  */
-void POWER_EnableRunClockSource(power_clock_source_t src)
+void POWER_RequestSystemPowerOff(void)
 {
-    POWERCON_EnableClockSourceInActiveMode(SYSCON__POWERCON_SOC_CTRL, (uint8_t)src);
-    /* CSRCCFG_ACTIVE is staged; the P-Channel trigger commits it to the PMU. The same
-       handshake re-applies the unchanged PMUCFG_ACTIVE, so PMU state is preserved. */
-    POWERCON_TriggerSocUpdate(SYSCON__POWERCON_SOC_CTRL);
-    while (!POWERCON_IsSocUpdateDone(SYSCON__POWERCON_SOC_CTRL))
+    VBAT__VBATCON->CTRL |= VBATCON_CTRL_TOSP_MASK;
+}
+
+/*!
+ * brief Try once to own all shared Run regulator control registers.
+ *
+ * Use the SDK local compare-and-set primitive and an acquire barrier. A held
+ * lock returns Busy; the primitive retries only failed exclusive stores. On
+ * RT2660 the primitive uses LDREX/STREX without changing PRIMASK or BASEPRI.
+ * The caller provides any required protection against preemption and releases
+ * only a successful acquisition.
+ */
+status_t POWER_TryLockRunRegulatorCtrl(void)
+{
+    if (!SDK_ATOMIC_LOCAL_COMPARE_AND_SET(&s_runRegulatorCtrlLocked, 0U, 1U))
     {
+        return kStatus_Busy;
+    }
+    __DMB();
+    return kStatus_Success;
+}
+
+/*!
+ * brief Release ownership acquired by this caller; leave global IRQ state unchanged.
+ *
+ * Publish prior register and memory writes before clearing the ownership flag.
+ * Only the owner writes zero, using one naturally aligned 32-bit store on CM85.
+ * An interrupt before that store sees Busy; one after it can acquire ownership.
+ * There is no later flag write that could erase the new owner's acquisition.
+ * This release is a store, not a read-modify-write, so it needs no exclusive loop.
+ * Finish protected bookkeeping before calling; restore IRQ policy afterwards.
+ */
+void POWER_UnlockRunRegulatorCtrl(void)
+{
+    __DMB();
+    s_runRegulatorCtrlLocked = 0U;
+}
+
+/*!
+ * brief Read coordinated Run state and effective LDO mode with ownership held.
+ *
+ * Read analog settings, sensor thresholds and protection routes from PMU,
+ * then complete mode and sensor-enable requests from POWERCON.
+ * Bypass and DCDC fine trim remain read-only observations needed to interpret
+ * the output connection and voltage; Power Set does not change either field.
+ */
+status_t POWER_GetRunSingleRegulatorConfig(power_regulator_t id, void *config)
+{
+    assert(config != NULL);
+
+    bool pmuHp = (POWERCON_GetPmuModeActive(SYSCON__POWERCON_SOC_CTRL) == kPMU_ModeHP) ? true : false;
+    switch (id)
+    {
+        case kPOWER_RegulatorDcdc:
+        {
+            pmu_dcdc_config_t *cfg = config;
+            PMU_GetDcdcOutputConfig(SYSCON__PMU, cfg);
+            cfg->mode =
+                (POWERCON_GetDcdcModeActive(SYSCON__POWERCON_SOC_CTRL) != 0U) ? kPMU_DcdcModePWM : kPMU_DcdcModePFM;
+            cfg->sensorEnable = POWERCON_GetSensorCoreActive(SYSCON__POWERCON_SOC_CTRL);
+            break;
+        }
+        case kPOWER_RegulatorLdo0V8:
+        {
+            pmu_ldo_vdd0v8_config_t *cfg = config;
+            PMU_GetLdoVdd0V8OutputConfig(SYSCON__PMU, cfg);
+            cfg->mode =
+                pmuHp ? kPMU_LdoModeHP
+                      : (pmu_ldo_mode_t)POWERCON_GetLdoVdd0V8ModeActive(SYSCON__POWERCON_SOC_CTRL);
+            cfg->sensorEnable = POWERCON_GetSensor0V8Active(SYSCON__POWERCON_SOC_CTRL);
+            break;
+        }
+        case kPOWER_RegulatorLdo1V8:
+        {
+            pmu_ldo_vdd1v8_config_t *cfg = config;
+            PMU_GetLdoVdd1V8OutputConfig(SYSCON__PMU, cfg);
+            cfg->mode =
+                pmuHp ? kPMU_LdoModeHP
+                      : (pmu_ldo_mode_t)POWERCON_GetLdoVdd1V8ModeActive(SYSCON__POWERCON_SOC_CTRL);
+            cfg->sensorEnable = POWERCON_GetSensor1V8Active(SYSCON__POWERCON_SOC_CTRL);
+            break;
+        }
+        case kPOWER_RegulatorLdoVdda:
+        {
+            pmu_ldo_vdda1v8_config_t *cfg = config;
+            PMU_GetLdoVdda1V8OutputConfig(SYSCON__PMU, cfg);
+            cfg->mode = pmuHp ? kPMU_LdoVdda1V8HP
+                              : (pmu_ldo_vdda1v8_mode_t)POWERCON_GetLdoVdda1V8ModeActive(SYSCON__POWERCON_SOC_CTRL);
+            cfg->sensorEnable = POWERCON_GetSensorVddaActive(SYSCON__POWERCON_SOC_CTRL);
+            break;
+        }
+        case kPOWER_RegulatorLdoa:
+        case kPOWER_RegulatorLdoq:
+        {
+            power_cgu_ldo_config_t *cfg = config;
+            uint32_t reg = SYSCON__CGUANA->CGUA_CTRL_REG;
+            uint32_t mask;
+            if (id == kPOWER_RegulatorLdoa)
+            {
+                cfg->voltSel = s_cguLdoVoltagesMv[(reg & CGUANA_CGUA_CTRL_REG_CGUA_LDOA0P8V_VOUT_SEL_MASK) >>
+                                                  CGUANA_CGUA_CTRL_REG_CGUA_LDOA0P8V_VOUT_SEL_SHIFT];
+                mask = CLOCK_CGUANA_FSM_LDOA;
+            }
+            else
+            {
+                cfg->voltSel = s_cguLdoVoltagesMv[(reg & CGUANA_CGUA_CTRL_REG_CGUA_LDOQ0P8V_VOUT_SEL_MASK) >>
+                                                  CGUANA_CGUA_CTRL_REG_CGUA_LDOQ0P8V_VOUT_SEL_SHIFT];
+                mask = CLOCK_CGUANA_FSM_LDOQ;
+            }
+            cfg->enabled =
+                ((POWERCON_GetCsrccfgActive(SYSCON__POWERCON_SOC_CTRL) & mask) != 0U) ? true : false;
+            break;
+        }
+        default:
+            return kStatus_InvalidArgument;
+    }
+    return kStatus_Success;
+}
+
+/*!
+ * brief Apply one caller-validated output config while caller ownership is held.
+ */
+status_t POWER_SetRunSingleRegulatorConfig(power_regulator_t id, const void *config)
+{
+    assert(config != NULL);
+
+    if (id >= kPOWER_RegulatorLdoa)
+    {
+        return POWER_SetRunCguLdoConfig(id, config);
+    }
+    else
+    {
+        power_run_regulators_config_t pmuConfig = {0};
+        switch (id)
+        {
+            case kPOWER_RegulatorDcdc:
+                pmuConfig.dcdc = config;
+                break;
+            case kPOWER_RegulatorLdo0V8:
+                pmuConfig.ldo0V8 = config;
+                break;
+            case kPOWER_RegulatorLdo1V8:
+                pmuConfig.ldo1V8 = config;
+                break;
+            default:
+                pmuConfig.ldoVdda = config;
+                break;
+        }
+        return POWER_SetRunPmuRegulatorsConfig(&pmuConfig);
     }
 }
 
 /*!
- * brief Disable a clock source during active mode via POWERCON P-Channel.
+ * brief Apply the caller-validated regulator batch using Blocking ownership.
+ */
+void POWER_SetRunRegulatorsConfig(const power_run_regulators_config_t *config)
+{
+    status_t status = POWER_SetRunRegulatorsConfigInternal(config, true);
+    assert(status == kStatus_Success);
+    (void)status;
+}
+
+/*!
+ * brief Try once for batch ownership, then apply the supplied configurations.
+ */
+status_t POWER_SetRunRegulatorsConfigNonBlocking(const power_run_regulators_config_t *config)
+{
+    return POWER_SetRunRegulatorsConfigInternal(config, false);
+}
+
+/*!
+ * brief Start a Run clock source and its LDO under one Blocking ownership interval.
  *
- * Clears the bit in CSRCCFG_ACTIVE (1b=enables, 0b=disables clock source).
- * Caller MUST ensure no active consumer uses this source before calling.
- * Requires POWERCON SOC P-Channel update (trigger + poll for completion).
+ * CLOCK owns oscillator/PLL analog setup; Power owns the shared supply and
+ * source requests. Complete both inside one lock pair. Run releases ownership
+ * before its CLOCK callback reaches this Blocking entry.
+ */
+void POWER_EnableRunClockSource(power_clock_source_t src)
+{
+    uint32_t ldo;
+    uint32_t mask;
+    uint32_t ready;
+    uint32_t requested;
+
+    status_t status = POWER_LockRunRegulatorCtrl(true);
+    if (status != kStatus_Success)
+    {
+        assert(false);
+        return;
+    }
+    /* Step 1: request the supply without interpreting or changing its voltage/boost. */
+    ldo = (src == kPOWER_ClockSource_SXOSC) ? CLOCK_CGUANA_FSM_LDOQ : CLOCK_CGUANA_FSM_LDOA;
+    if (((POWERCON_GetCsrccfgActive(SYSCON__POWERCON_SOC_CTRL) & ldo) == 0U) ||
+        ((SYSCON__CGUANA->CGUAD_CTRL_STS & ldo) == 0U))
+    {
+        if (!POWERCON_GetHqrefActive(SYSCON__POWERCON_SOC_CTRL))
+        {
+            status = POWERCON_UpdateHqrefActive(SYSCON__POWERCON_SOC_CTRL, true);
+        }
+        if (status == kStatus_Success)
+        {
+            status = POWER_EnableRunCguLdoRequest(ldo);
+        }
+    }
+
+    /* FRO12M_WAKE has a request bit but no independent ready indication. */
+    if (status == kStatus_Success)
+    {
+        mask = 1UL << (uint32_t)src;
+        uint32_t sources = POWERCON_GetCsrccfgActive(SYSCON__POWERCON_SOC_CTRL);
+        if ((sources & mask) == 0U)
+        {
+            status = POWERCON_UpdateCsrccfgActive(SYSCON__POWERCON_SOC_CTRL, sources | mask);
+        }
+        if (status == kStatus_Success)
+        {
+            ready = mask & CGUANA_CGUAD_CTRL_STS_CGUAD_FSM_RDY_MASK;
+            requested = CGUANA_CGUAD_CTRL_REG_CGUAD_FSM_SW_ON_REQ(mask);
+            if (((ready != 0U) && ((SYSCON__CGUANA->CGUAD_CTRL_STS & ready) != ready)) ||
+                ((ready == 0U) && ((SYSCON__CGUANA->CGUAD_CTRL_REG & requested) == 0U)))
+            {
+                POWER_StartCguFsm(mask, true);
+            }
+        }
+    }
+    POWER_UnlockRunRegulatorCtrl();
+    assert(status == kStatus_Success);
+}
+
+/*!
+ * brief Stop a Run source while retaining its LDO request, using Blocking ownership.
  */
 void POWER_DisableRunClockSource(power_clock_source_t src)
 {
-    POWERCON_DisableClockSourceInActiveMode(SYSCON__POWERCON_SOC_CTRL, (uint8_t)src);
-    /* CSRCCFG_ACTIVE is staged; the P-Channel trigger commits it to the PMU. The same
-       handshake re-applies the unchanged PMUCFG_ACTIVE, so PMU state is preserved. */
-    POWERCON_TriggerSocUpdate(SYSCON__POWERCON_SOC_CTRL);
-    while (!POWERCON_IsSocUpdateDone(SYSCON__POWERCON_SOC_CTRL))
+    uint32_t mask;
+    uint32_t ready;
+
+    /* Releasing a clock source never releases its LDO. The supply owner must
+     * request LDO disable explicitly after the last source consumer stops.
+     */
+    status_t status = POWER_LockRunRegulatorCtrl(true);
+    if (status != kStatus_Success)
     {
+        assert(false);
+        return;
     }
+    mask = 1UL << (uint32_t)src;
+    uint32_t sources = POWERCON_GetCsrccfgActive(SYSCON__POWERCON_SOC_CTRL);
+    if ((sources & mask) != 0U)
+    {
+        status = POWERCON_UpdateCsrccfgActive(SYSCON__POWERCON_SOC_CTRL, sources & ~mask);
+    }
+    if (status == kStatus_Success)
+    {
+        if ((SYSCON__CGUANA->CGUAD_CTRL_REG & CGUANA_CGUAD_CTRL_REG_CGUAD_FSM_SW_OFF_REQ(mask)) == 0U)
+        {
+            POWER_StartCguFsm(mask, false);
+        }
+        ready = mask & CGUANA_CGUAD_CTRL_STS_CGUAD_FSM_RDY_MASK;
+        while ((SYSCON__CGUANA->CGUAD_CTRL_STS & ready) != 0U)
+        {
+        }
+    }
+    POWER_UnlockRunRegulatorCtrl();
+    assert(status == kStatus_Success);
 }
 
-void POWER_SetRunRegulatorsConfig(const power_run_regulators_config_t *config)
-{
-    assert(config != NULL);
-
-    /* Configure each PMU regulator block via the PMU driver layer. */
-    PMU_ConfigDcdc(SYSCON__PMU, &config->dcdc);
-    PMU_ConfigLdoVdd0V8(SYSCON__PMU, &config->ldo0V8);
-    PMU_ConfigLdoVdd1V8(SYSCON__PMU, &config->ldo1V8);
-    PMU_ConfigLdoVdda1V8(SYSCON__PMU, &config->ldoVdda);
-    PMU_ConfigVddPmu(SYSCON__PMU, &config->vddPmu);
-
-    /* Assemble the PMUCFG_ACTIVE word: sensor enables, HQREF, mode selections, core level. */
-    power_pmu_state_t pmucfgActive = {0};
-    /* Voltage sensor enables: one bit per regulator rail. */
-    pmucfgActive.sensorCore = config->dcdc.sensorEnable ? 1U : 0U;
-    pmucfgActive.sensor0V8  = config->ldo0V8.sensorEnable ? 1U : 0U;
-    pmucfgActive.sensor1V8  = config->ldo1V8.sensorEnable ? 1U : 0U;
-    pmucfgActive.sensorVdda = config->ldoVdda.sensorEnable ? 1U : 0U;
-    pmucfgActive.sensorPmu  = config->vddPmu.sensorEnable ? 1U : 0U;
-    pmucfgActive.hqref      = 1U; /* High-quality reference always enabled in run modes. */
-    /* DCDC operating mode: 1 = PWM, 0 = PFM. */
-    pmucfgActive.dcdcMode = (config->dcdc.mode == kPMU_DcdcModePWM) ? 1U : 0U;
-    /* LDO operating modes: HP=0, LP=1, bypass=2. */
-    pmucfgActive.ldo0V8Mode     = (uint32_t)config->ldo0V8.mode;
-    pmucfgActive.ldo1V8Mode     = (uint32_t)config->ldo1V8.mode;
-    pmucfgActive.ldoVdda1V8Mode = (uint32_t)config->ldoVdda.mode;
-    pmucfgActive.dcdcOffPmuRet  = 0U; /* Keep DCDC active during PMU retention. */
-    pmucfgActive.coreLvl        = (uint32_t)config->dcdc.voutAdj & 0x1FU;
-    /* Preserve current pmuMode (HP/LP run mode is not changed by this function). */
-    {
-        power_pmu_state_t curPmuState;
-        curPmuState.word     = SYSCON__POWERCON_SOC_CTRL->PMUCFG_ACTIVE;
-        pmucfgActive.pmuMode = curPmuState.pmuMode;
-    }
-
-    POWERCON_SetPmucfgActive(SYSCON__POWERCON_SOC_CTRL, pmucfgActive.word);
-    POWERCON_TriggerSocUpdate(SYSCON__POWERCON_SOC_CTRL);
-    while (!POWERCON_IsSocUpdateDone(SYSCON__POWERCON_SOC_CTRL))
-    {
-    }
-}
-
+/*!
+ * brief Assert or deassert the PMIC standby request while the chip is in Run mode.
+ */
 void POWER_EnableRunPmicStandbyRequest(bool enable)
 {
     /* Assert or deassert the PMIC standby request in the active PMIC config register. */
@@ -1298,104 +1688,52 @@ power_run_mode_t POWER_GetCurrentRunMode(void)
     }
     else
     {
-        mode = kPOWER_RunModeLp;
+        mode = kPOWER_RunModeLl;
     }
 
     return mode;
 }
 
 /*!
- * brief Enters HP run mode (VDD_CORE=0.9 V, DCDC PWM, FBB).
- *
- * Determines ordering from the current run mode (detected via the CPU core frequency):
- * if currently LP (ZBB), voltage is raised first, then clockCb is called.
- * If currently FBB (HP/NP), an intermediate ZBB step is applied first (PMU spec §1.7),
- * then clockCb is called, then FBB is re-applied.
- *
- * VDD_CORE is an increase into HP, so the DCDC voltage is raised (PMU_ConfigDcdc) before the
- * clock callback speeds the core up, in both ordering branches.
+ * brief Switch to HP Run with a caller-selected DCDC voltage; previously 900 mV.
  */
-void POWER_EnterHpRun(power_clock_cb_t clockCb)
+void POWER_EnterHpRun(uint32_t dcdcVoltageMv, power_clock_cb_t clockCb)
 {
-    bool fromLp = (POWER_GetCurrentRunMode() == kPOWER_RunModeLp);
-
-    /* Increase into HP: raise the DCDC voltage before the core clock speeds up. */
-    POWER_ApplyRunModePmuState(0U, POWER_PMUCFG_CORELEVEL_090V);
-
-    /* Body bias: only switch when leaving LP (ZBB); HP/NP already share s_fbbCfg. */
-    if (fromLp)
-    {
-        POWER_ApplyRunModeBodyBias(true);
-    }
-
-    if (clockCb != NULL)
-    {
-        clockCb();
-    }
+    POWER_EnterRunMode(kPOWER_RunModeHp, dcdcVoltageMv, clockCb);
 }
 
 /*!
- * brief Enters Normal run mode (VDD_CORE=0.8 V, DCDC PWM, FBB).
+ * brief Switch to Normal Run with a caller-selected DCDC voltage; previously 800 mV.
  */
-void POWER_EnterNormalRun(power_clock_cb_t clockCb)
+void POWER_EnterNormalRun(uint32_t dcdcVoltageMv, power_clock_cb_t clockCb)
 {
-    bool fromLp = (POWER_GetCurrentRunMode() == kPOWER_RunModeLp);
-
-    if (fromLp)
-    {
-        /* LP -> NP: raise voltage (level unchanged, DCDC apply for consistency), switch to FBB,
-         * then run clockCb. */
-        POWER_ApplyRunModePmuState(0U, POWER_PMUCFG_CORELEVEL_080V);
-        POWER_ApplyRunModeBodyBias(true);
-        if (clockCb != NULL)
-        {
-            clockCb();
-        }
-    }
-    else
-    {
-        /* HP/NP -> NP: body bias already FBB. Reduce clocks first, then lower voltage. */
-        if (clockCb != NULL)
-        {
-            clockCb();
-        }
-        POWER_ApplyRunModePmuState(0U, POWER_PMUCFG_CORELEVEL_080V);
-    }
+    POWER_EnterRunMode(kPOWER_RunModeNormal, dcdcVoltageMv, clockCb);
 }
 
 /*!
- * brief Enters LP run mode (VDD_CORE=0.8 V, DCDC PWM, ZBB).
+ * brief Switch to Low Leakage Run with a caller-selected DCDC voltage; previously 800 mV.
  */
-void POWER_EnterLpRun(power_clock_cb_t clockCb)
+void POWER_EnterLlRun(uint32_t dcdcVoltageMv, power_clock_cb_t clockCb)
 {
-    /* HP/NP -> LP: reduce clocks first, switch to ZBB, then lower voltage. */
-    if (clockCb != NULL)
-    {
-        clockCb();
-    }
-    POWER_ApplyRunModeBodyBias(false);
-    POWER_ApplyRunModePmuState(0U, POWER_PMUCFG_CORELEVEL_080V);
+    POWER_EnterRunMode(kPOWER_RunModeLl, dcdcVoltageMv, clockCb);
 }
 
 /*!
- * brief Unified run-mode entry: dispatches to POWER_EnterHpRun/NormalRun/LpRun.
+ * brief Unified run-mode entry point.
  */
-void POWER_EnterRunMode(power_run_mode_t runMode, power_clock_cb_t clockCb)
+void POWER_EnterRunMode(power_run_mode_t runMode, uint32_t dcdcVoltageMv, power_clock_cb_t clockCb)
 {
-    switch (runMode)
-    {
-        case kPOWER_RunModeHp:
-            POWER_EnterHpRun(clockCb);
-            break;
-        case kPOWER_RunModeNormal:
-            POWER_EnterNormalRun(clockCb);
-            break;
-        case kPOWER_RunModeLp:
-            POWER_EnterLpRun(clockCb);
-            break;
-        default:
-            break;
-    }
+    status_t status = POWER_EnterRunModeInternal(runMode, dcdcVoltageMv, clockCb, true);
+    assert(status == kStatus_Success);
+    (void)status;
+}
+
+/*!
+ * brief Enter a Run mode using one ownership attempt per complete power step.
+ */
+status_t POWER_EnterRunModeNonBlocking(power_run_mode_t runMode, uint32_t dcdcVoltageMv, power_clock_cb_t clockCb)
+{
+    return POWER_EnterRunModeInternal(runMode, dcdcVoltageMv, clockCb, false);
 }
 
 /*!
@@ -1781,4 +2119,20 @@ status_t POWER_EnterLowPowerMode(power_low_power_mode_t lowPowerMode, const void
         default:
             return kStatus_InvalidArgument;
     }
+}
+
+/*!
+ * brief Set the low-power mode for a memory region.
+ *
+ * param mem  Target memory region.
+ * param mode  Low-power mode to set.
+ *
+ * retval kStatus_Success         Operation completed successfully.
+ * retval kStatus_InvalidArgument Invalid memory region or power mode.
+ */
+status_t POWER_SetMemoryLowPowerMode(power_memory_t mem, memcon_power_mode_t mode)
+{
+    POWER_SetMemBlockSleepMode(mem, mode);
+
+    return kStatus_Success;
 }

@@ -21,8 +21,8 @@
 
 /*! @name Driver version */
 /*! @{ */
-/*! @brief PMU driver version 2.0.0. */
-#define FSL_PMU_DRIVER_VERSION (MAKE_VERSION(2, 0, 0))
+/*! @brief PMU driver version 2.1.0. */
+#define FSL_PMU_DRIVER_VERSION (MAKE_VERSION(2, 1, 0))
 /*! @} */
 
 /*! @brief Body bias update polling timeout (iterations).
@@ -46,6 +46,9 @@
  *  config->nwellVolSel/pwellVolSel, for parts/boards where SW is meant to supply
  *  the trim. Override via Kconfig (CONFIG_PMU_DRIVER_UPDATE_TRIM_VALUE) or a direct
  *  preprocessor definition.
+ *  When enabled, POWER_Init() caches mode_sel from the fuse. When disabled, Power
+ *  directly requests FBB Full or ZBB at runtime without a fuse-mode cache.
+ *  Power's mode-only updates never write well trim, regardless of this option.
  */
 #ifndef PMU_DRIVER_UPDATE_TRIM_VALUE
 #ifdef CONFIG_PMU_DRIVER_UPDATE_TRIM_VALUE
@@ -288,6 +291,7 @@ typedef struct _pmu_ldo_vdd1v8_config
     pmu_ldo_volt_sel_t voltSel;   /*!< Output voltage trim in HP mode. */
     pmu_ldo_volt_sel_t lpVoltSel; /*!< Output voltage trim in LP mode. */
     bool               bypassEn;  /*!< true = enable bypass path. */
+    bool limitDisable;            /*!< true = disable current limit. */
 
     bool                         sensorEnable;     /*!< true = enable output voltage monitor. */
     pmu_sensor_upper_thres_1v8_t sensorUpperThres; /*!< Over-voltage sensor threshold. */
@@ -538,9 +542,35 @@ pmu_boot_error_reason_t PMU_GetBootErrorReason(PMU_Type *base);
 void PMU_ConfigDcdc(PMU_Type *base, const pmu_dcdc_config_t *config);
 
 /*!
+ * @brief Update DCDC output voltage without changing static regulator settings.
+ *
+ * Updates the coarse adjustment and optionally clears fine adjustment in one
+ * register write. Current limits, bypass, protection, sensor thresholds, IRQ/reset
+ * routes and PWM compensation remain unchanged. This does not request a POWERCON
+ * state update. The caller serializes access with other PMU register writers.
+ *
+ * @param base PMU peripheral base address. Must not be NULL.
+ * @param voutAdj Coarse DAC code, 0..31. Zero selects 800 mV; nonzero N selects 225 + 25 * N mV.
+ * @param clearFine true clears fine adjustment to zero; false preserves it.
+ */
+void PMU_SetDcdcVoltage(PMU_Type *base, uint8_t voutAdj, bool clearFine);
+
+/*!
+ * @brief Read DCDC analog settings, sensor thresholds and protection routes.
+ *
+ * Fills all members except mode and sensorEnable, which remain unchanged because
+ * operating-mode and sensor requests belong to POWERCON. Does not infer the
+ * operating mode from the analog IPK setting. PWM compensation is separate.
+ * @param base PMU peripheral base address. Must not be NULL.
+ * @param config Destination configuration. Must not be NULL.
+ */
+void PMU_GetDcdcOutputConfig(PMU_Type *base, pmu_dcdc_config_t *config);
+
+/*!
  * @brief Write the DCDC PWM loop compensation configuration.
  *
- * Call only when the DCDC is operating in PWM mode (@ref kPMU_DcdcModePWM).
+ * Program these fields during initialization, before the first PWM request.
+ * This function configures compensation; it does not switch the operating mode.
  *
  * @param base    PMU peripheral base address.
  * @param config  Pointer to PWM loop configuration. Must not be NULL.
@@ -563,12 +593,48 @@ void PMU_ConfigDcdcPwmMode(PMU_Type *base, const pmu_dcdc_pwm_config_t *config);
 void PMU_ConfigLdoVdd0V8(PMU_Type *base, const pmu_ldo_vdd0v8_config_t *config);
 
 /*!
+ * @brief Read VDD_0V8 analog settings, sensor thresholds and protection routes.
+ *
+ * Fills all members except mode and sensorEnable, which belong to POWERCON and
+ * remain unchanged.
+ * @param base PMU peripheral base address. Must not be NULL.
+ * @param config Destination configuration. Must not be NULL.
+ */
+void PMU_GetLdoVdd0V8OutputConfig(PMU_Type *base, pmu_ldo_vdd0v8_config_t *config);
+
+/*!
+ * @brief Update VDD_0V8 voltage banks without changing static regulator settings.
+ * @param base PMU peripheral base address. Must not be NULL.
+ * @param voltSel HP voltage selection.
+ * @param lpVoltSel LP voltage selection.
+ */
+void PMU_SetLdoVdd0V8Voltage(PMU_Type *base, pmu_ldo_volt_sel_t voltSel, pmu_ldo_volt_sel_t lpVoltSel);
+
+/*!
  * @brief Configure LDO_VDD_1V8 (I/O supply LDO).
  *
  * @param base    PMU peripheral base address.
  * @param config  Pointer to LDO_VDD_1V8 configuration. Must not be NULL.
  */
 void PMU_ConfigLdoVdd1V8(PMU_Type *base, const pmu_ldo_vdd1v8_config_t *config);
+
+/*!
+ * @brief Read VDD_1V8 analog settings, sensor thresholds and protection routes.
+ *
+ * Fills all members except mode and sensorEnable, which belong to POWERCON and
+ * remain unchanged.
+ * @param base PMU peripheral base address. Must not be NULL.
+ * @param config Destination configuration. Must not be NULL.
+ */
+void PMU_GetLdoVdd1V8OutputConfig(PMU_Type *base, pmu_ldo_vdd1v8_config_t *config);
+
+/*!
+ * @brief Update VDD_1V8 voltage banks without changing static regulator settings.
+ * @param base PMU peripheral base address. Must not be NULL.
+ * @param voltSel HP voltage selection.
+ * @param lpVoltSel LP voltage selection.
+ */
+void PMU_SetLdoVdd1V8Voltage(PMU_Type *base, pmu_ldo_volt_sel_t voltSel, pmu_ldo_volt_sel_t lpVoltSel);
 
 /*!
  * @brief Configure LDO_VDDA_1V8 (analog supply LDO).
@@ -578,7 +644,22 @@ void PMU_ConfigLdoVdd1V8(PMU_Type *base, const pmu_ldo_vdd1v8_config_t *config);
  */
 void PMU_ConfigLdoVdda1V8(PMU_Type *base, const pmu_ldo_vdda1v8_config_t *config);
 
+/*!
+ * @brief Read VDDA_1V8 analog settings, sensor thresholds and protection routes.
+ *
+ * Fills all members except mode and sensorEnable, which belong to POWERCON and
+ * remain unchanged.
+ * @param base PMU peripheral base address. Must not be NULL.
+ * @param config Destination configuration. Must not be NULL.
+ */
+void PMU_GetLdoVdda1V8OutputConfig(PMU_Type *base, pmu_ldo_vdda1v8_config_t *config);
 
+/*!
+ * @brief Update VDDA_1V8 voltage without changing static regulator settings.
+ * @param base PMU peripheral base address. Must not be NULL.
+ * @param voltSel Voltage selection.
+ */
+void PMU_SetLdoVdda1V8Voltage(PMU_Type *base, pmu_ldo_volt_sel_t voltSel);
 /*! @} */
 
 /*!
@@ -654,6 +735,24 @@ void PMU_ConfigBodyBias(PMU_Type *base, const pmu_body_bias_config_t *config);
  * @retval kStatus_Timeout  Update or stable-state polling timed out if timeout is configured.
  */
 status_t PMU_ApplyBodyBiasBlocking(PMU_Type *base);
+
+/*!
+ * @brief Apply a body bias mode without changing trim or clock settings.
+ *
+ * Updates only MODE_SEL, then uses PMU_ApplyBodyBiasBlocking() to clear old status
+ * and wait for the new update. Interrupt-enable settings remain unchanged.
+ * ROM-applied well trims and all other body-bias configuration fields remain
+ * unchanged regardless of PMU_DRIVER_UPDATE_TRIM_VALUE.
+ * The caller serializes access with other PMU register writers and prevents an
+ * ISR from clearing DONE/ERROR while the blocking update polls those flags.
+ *
+ * @param base PMU peripheral base address. Must not be NULL.
+ * @param mode Body bias mode.
+ * @retval kStatus_Success Body bias update completed.
+ * @retval kStatus_Fail Body bias FSM reported an error.
+ * @retval kStatus_Timeout Update or stable-state polling timed out if configured.
+ */
+status_t PMU_ApplyBodyBiasModeBlocking(PMU_Type *base, pmu_body_bias_mode_t mode);
 
 /*!
  * @brief Trigger the body bias FSM without waiting for completion.
