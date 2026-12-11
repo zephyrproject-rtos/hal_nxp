@@ -181,14 +181,24 @@ typedef struct _enet_rx_bd_snapshot
     uint16_t control;
     uint32_t buffer;
 #ifdef ENET_ENHANCEDBUFFERDESCRIPTOR_MODE
+    uint16_t controlExtend0;
     uint16_t controlExtend1;
     uint32_t timestamp;
 #endif /* ENET_ENHANCEDBUFFERDESCRIPTOR_MODE */
 } enet_rx_bd_snapshot_t;
 
+#ifdef ENET_ENHANCEDBUFFERDESCRIPTOR_MODE
+/* ENET_GetRxBdSnapshot() reads controlExtend0 and controlExtend1 with one 32-bit load at offset 8. */
+MCUX_BUILD_ASSERT(offsetof(enet_rx_bd_struct_t, controlExtend0) == 8U, "controlExtend0 must be at offset 8");
+MCUX_BUILD_ASSERT(offsetof(enet_rx_bd_struct_t, controlExtend1) == 10U, "controlExtend1 must be at offset 10");
+#endif /* ENET_ENHANCEDBUFFERDESCRIPTOR_MODE */
+
 static inline void ENET_GetRxBdSnapshot(volatile enet_rx_bd_struct_t *bd, enet_rx_bd_snapshot_t *snapshot)
 {
     uint16_t controlFirst;
+#ifdef ENET_ENHANCEDBUFFERDESCRIPTOR_MODE
+    uint32_t controlExtend;
+#endif /* ENET_ENHANCEDBUFFERDESCRIPTOR_MODE */
 
     do
     {
@@ -197,7 +207,12 @@ static inline void ENET_GetRxBdSnapshot(volatile enet_rx_bd_struct_t *bd, enet_r
         snapshot->length = bd->length;
         snapshot->buffer = bd->buffer;
 #ifdef ENET_ENHANCEDBUFFERDESCRIPTOR_MODE
-        snapshot->controlExtend1 = bd->controlExtend1;
+        /* controlExtend0 (low half) and controlExtend1 (high half) share the aligned 32-bit word at offset 8 of
+         * the BD. One load reads both, so the accelerator flags in controlExtend0 cost no more than the
+         * controlExtend1 load alone. */
+        controlExtend            = *(volatile uint32_t *)(volatile void *)&bd->controlExtend0;
+        snapshot->controlExtend0 = (uint16_t)controlExtend;
+        snapshot->controlExtend1 = (uint16_t)(controlExtend >> 16U);
         snapshot->timestamp      = bd->timestamp;
 #endif /* ENET_ENHANCEDBUFFERDESCRIPTOR_MODE */
         __DMB();
@@ -2442,7 +2457,20 @@ status_t ENET_GetRxFrame(ENET_Type *base, enet_handle_t *handle, enet_rx_frame_s
                     }
                 }
 #ifdef ENET_ENHANCEDBUFFERDESCRIPTOR_MODE
-                rxFrame->rxAttribute.timestamp = snapshot.timestamp;
+                rxFrame->rxAttribute.timestamp       = snapshot.timestamp;
+                rxFrame->rxAttribute.controlExtend0  = snapshot.controlExtend0;
+                rxFrame->rxAttribute.payloadCheckSum = 0U;
+                /* Only the sum of an IPv4 fragment helps the application: it is the plain sum of the IP
+                 * payload, and the protocol checksum of the datagram is the sum over all its fragments. Read it
+                 * only then, so that other frames do not pay one more read of the non-cacheable BD. The BD
+                 * still belongs to software here (it is released below), and the barrier in the snapshot
+                 * orders this read after the read of the control field that found it filled. */
+                if ((snapshot.controlExtend0 &
+                     (ENET_BUFFDESCRIPTOR_RX_IPV4_MASK | ENET_BUFFDESCRIPTOR_RX_IPHEADCHECKSUM_MASK)) ==
+                    ENET_BUFFDESCRIPTOR_RX_IPV4_MASK)
+                {
+                    rxFrame->rxAttribute.payloadCheckSum = rxBdRing->rxBdBase[rxBdRing->rxGenIdx].payloadCheckSum;
+                }
 #endif /* ENET_ENHANCEDBUFFERDESCRIPTOR_MODE */
             }
             else
