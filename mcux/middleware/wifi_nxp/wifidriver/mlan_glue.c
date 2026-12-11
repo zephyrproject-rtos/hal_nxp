@@ -6936,7 +6936,8 @@ int wifi_handle_fw_event(struct bus_message *msg)
             break;
         case EVENT_IN_BAND_RESET:
             wevt_d("Event 0xad received\r\n");
-#if CONFIG_WIFI_RECOVERY
+#if !defined(RW610) && CONFIG_WIFI_RECOVERY
+            wifi_recovery_enable = true;
             wlan_reset_async();
 #endif
             break;

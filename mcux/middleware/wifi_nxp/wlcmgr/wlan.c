@@ -11001,6 +11001,7 @@ static void wlcmgr_mon_task(void * data)
                     CONNECTION_EVENT(WLAN_REASON_FW_HANG, NULL);
                     wlan_reset(CLI_RESET_WIFI);
                     wifi_recovery_cnt ++;
+                    CONNECTION_EVENT(WLAN_REASON_FW_RESET, NULL);
                     break;
 #endif
                 default:

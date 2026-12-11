@@ -612,9 +612,8 @@ resend:
         }
 #endif
 #if CONFIG_WIFI_RECOVERY
-#ifdef RW610
         wifi_recovery_enable = true;
-#else
+#ifndef RW610
         wlan_reset_async();
 #endif /* RW610 */
 #else
