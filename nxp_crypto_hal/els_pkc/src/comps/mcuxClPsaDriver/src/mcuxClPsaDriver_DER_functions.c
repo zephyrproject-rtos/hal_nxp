@@ -208,15 +208,18 @@ MCUX_CSSL_ANALYSIS_STOP_PATTERN_DESCRIPTIVE_IDENTIFIER()
 {
     uint8_t *ptr = *p;
     uint32_t ptrLen = 1u;
+    /* DER INTEGERs are signed: a leading 0x00 is needed when the most significant bit is set */
+    const uint32_t pad = ((key->keyEntryLength > 0u) && ((key->pKeyEntryData[0] & 0x80u) != 0u)) ? 1u : 0u;
+    const uint32_t derLen = key->keyEntryLength + pad;
 
     //check tag
     *ptr = 0x02u;
-    if(key->keyEntryLength > 0x7Fu) //long form
+    if(derLen > 0x7Fu) //long form
     {
-        uint8_t h3_byte = (uint8_t)(((key->keyEntryLength) & 0xFF000000u) >> 24u);
-        uint8_t h2_byte = (uint8_t)(((key->keyEntryLength) & 0xFF0000u) >> 16u);
-        uint8_t h1_byte = (uint8_t)(((key->keyEntryLength) & 0xFF00u) >> 8u);
-        uint8_t h0_byte = (uint8_t)((key->keyEntryLength) & 0xFFu);
+        uint8_t h3_byte = (uint8_t)(((derLen) & 0xFF000000u) >> 24u);
+        uint8_t h2_byte = (uint8_t)(((derLen) & 0xFF0000u) >> 16u);
+        uint8_t h1_byte = (uint8_t)(((derLen) & 0xFF00u) >> 8u);
+        uint8_t h0_byte = (uint8_t)((derLen) & 0xFFu);
         if(h3_byte != 0u)
         {
             ptr[1u] = 0x84u;
@@ -250,11 +253,16 @@ MCUX_CSSL_ANALYSIS_STOP_PATTERN_DESCRIPTIVE_IDENTIFIER()
     }
     else                           //short from
     {
-        ptr[1] = (uint8_t)key->keyEntryLength;
+        ptr[1] = (uint8_t)derLen;
         ptrLen = 2u;
     }
 
     *p = ptr + ptrLen;
+    if (pad != 0u)
+    {
+        **p = 0x00u;
+        *p += 1u;
+    }
     MCUX_CSSL_FP_FUNCTION_CALL_VOID_BEGIN(token, mcuxClMemory_copy(
                                                   *p,
                                                   key->pKeyEntryData,

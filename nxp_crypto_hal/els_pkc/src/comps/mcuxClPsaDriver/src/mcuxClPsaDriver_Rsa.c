@@ -36,6 +36,7 @@
 #include <mcuxClToolchain.h>
 #include <mcuxClKey.h>
 #include <mcuxClMemory_Copy.h>
+#include <mcuxClMemory_Copy_Reversed.h>
 #include <mcuxClPsaDriver.h>
 #include <mcuxClPkc_Types.h>
 #include <internal/mcuxClPkc_Macros.h>
@@ -106,34 +107,34 @@ static psa_status_t mcuxClPsaDriver_psa_driver_wrapper_computeRsa_D(
     pSession->pkcWa.used += (2u * (pkcByteLenPrime + MCUXCLPKC_WORDSIZE) + pkcByteLenKey) / (sizeof(uint32_t));
     MCUX_CSSL_ANALYSIS_STOP_SUPPRESS_INTEGER_WRAP()
     //copy parameter to pkc address firstly
-    MCUX_CSSL_FP_FUNCTION_CALL_VOID_BEGIN(token, mcuxClMemory_copy (pPkcBufferE,
+    MCUX_CSSL_FP_FUNCTION_CALL_VOID_BEGIN(token, mcuxClMemory_copy_reversed (pPkcBufferE,
                                                                      pRsaPubKey->pExp1->pKeyEntryData,
                                                                      pRsaPubKey->pExp1->keyEntryLength,
                                                                      pRsaPubKey->pExp1->keyEntryLength));
 
-    if (MCUX_CSSL_FP_FUNCTION_CALLED(mcuxClMemory_copy) != token)
+    if (MCUX_CSSL_FP_FUNCTION_CALLED(mcuxClMemory_copy_reversed) != token)
     {
         return PSA_ERROR_GENERIC_ERROR;
     }
 
     MCUX_CSSL_FP_FUNCTION_CALL_VOID_END();
-    MCUX_CSSL_FP_FUNCTION_CALL_VOID_BEGIN(token, mcuxClMemory_copy (pPkcBufferP,
+    MCUX_CSSL_FP_FUNCTION_CALL_VOID_BEGIN(token, mcuxClMemory_copy_reversed (pPkcBufferP,
                                                                      pRsaCrtKey->pMod1->pKeyEntryData,
                                                                      pRsaCrtKey->pMod1->keyEntryLength,
                                                                      pRsaCrtKey->pMod1->keyEntryLength));
 
-    if (MCUX_CSSL_FP_FUNCTION_CALLED(mcuxClMemory_copy) != token)
+    if (MCUX_CSSL_FP_FUNCTION_CALLED(mcuxClMemory_copy_reversed) != token)
     {
         return PSA_ERROR_GENERIC_ERROR;
     }
 
     MCUX_CSSL_FP_FUNCTION_CALL_VOID_END();
-    MCUX_CSSL_FP_FUNCTION_CALL_VOID_BEGIN(token, mcuxClMemory_copy (pPkcBufferQ,
+    MCUX_CSSL_FP_FUNCTION_CALL_VOID_BEGIN(token, mcuxClMemory_copy_reversed (pPkcBufferQ,
                                                                      pRsaCrtKey->pMod2->pKeyEntryData,
                                                                      pRsaCrtKey->pMod2->keyEntryLength,
                                                                      pRsaCrtKey->pMod2->keyEntryLength));
 
-    if (MCUX_CSSL_FP_FUNCTION_CALLED(mcuxClMemory_copy) != token)
+    if (MCUX_CSSL_FP_FUNCTION_CALLED(mcuxClMemory_copy_reversed) != token)
     {
         return PSA_ERROR_GENERIC_ERROR;
     }
@@ -173,12 +174,12 @@ static psa_status_t mcuxClPsaDriver_psa_driver_wrapper_computeRsa_D(
     }
     MCUX_CSSL_FP_FUNCTION_CALL_END();
 
-    MCUX_CSSL_FP_FUNCTION_CALL_VOID_BEGIN(token, mcuxClMemory_copy (dKey.pKeyEntryData,
+    MCUX_CSSL_FP_FUNCTION_CALL_VOID_BEGIN(token, mcuxClMemory_copy_reversed (dKey.pKeyEntryData,
                                                                      d.pKeyEntryData,
                                                                      d.keyEntryLength,
                                                                      d.keyEntryLength));
 
-    if (MCUX_CSSL_FP_FUNCTION_CALLED(mcuxClMemory_copy) != token)
+    if (MCUX_CSSL_FP_FUNCTION_CALLED(mcuxClMemory_copy_reversed) != token)
     {
         return PSA_ERROR_GENERIC_ERROR;
     }
