@@ -25,6 +25,7 @@ if(CONFIG_MCUX_COMPONENT_middleware.multicore.mcmgr.imxrt700)
     mcux_add_source(
             SOURCES src/mcmgr_internal_core_api_imxrt700.c
                     src/mcmgr_mu_internal.c
+                    inc/mcmgr_mu_internal.h
     )
 
     mcux_add_include(
@@ -40,6 +41,7 @@ if(CONFIG_MCUX_COMPONENT_middleware.multicore.mcmgr.imxrt1160)
     mcux_add_source(
             SOURCES src/mcmgr_internal_core_api_imxrt1160.c
                     src/mcmgr_mu_internal.c
+                    inc/mcmgr_mu_internal.h
     )
 
     mcux_add_include(
@@ -55,6 +57,7 @@ if (CONFIG_MCUX_COMPONENT_middleware.multicore.mcmgr.imxrt1170)
     mcux_add_source(
             SOURCES src/mcmgr_internal_core_api_imxrt1170.c
                     src/mcmgr_mu_internal.c
+                    inc/mcmgr_mu_internal.h
     )
 
     mcux_add_include(
@@ -70,6 +73,7 @@ if(CONFIG_MCUX_COMPONENT_middleware.multicore.mcmgr.imxrt1180)
     mcux_add_source(
             SOURCES src/mcmgr_internal_core_api_imxrt1180.c
                     src/mcmgr_mu_internal.c
+                    inc/mcmgr_mu_internal.h
     )
 
     mcux_add_include(
@@ -85,6 +89,7 @@ if(CONFIG_MCUX_COMPONENT_middleware.multicore.mcmgr.k32l3a6)
     mcux_add_source(
             SOURCES src/mcmgr_internal_core_api_k32l3a6.c
                     src/mcmgr_mu_internal.c
+                    inc/mcmgr_mu_internal.h
     )
 
     mcux_add_include(
@@ -134,6 +139,7 @@ if(CONFIG_MCUX_COMPONENT_middleware.multicore.mcmgr.kw43b43)
     mcux_add_source(
             SOURCES src/mcmgr_internal_core_api_kw43b43.c
                     src/mcmgr_mu_internal.c
+                    inc/mcmgr_mu_internal.h
     )
 
     mcux_add_include(
@@ -149,6 +155,7 @@ if(CONFIG_MCUX_COMPONENT_middleware.multicore.mcmgr.mcxw70)
     mcux_add_source(
             SOURCES src/mcmgr_internal_core_api_mcxw70.c
                     src/mcmgr_mu_internal.c
+                    inc/mcmgr_mu_internal.h
     )
 
     mcux_add_include(
@@ -206,6 +213,7 @@ if(CONFIG_MCUX_COMPONENT_middleware.multicore.mcmgr.mcxl20)
     mcux_add_source(
             SOURCES src/mcmgr_internal_core_api_mcxl20.c
                     src/mcmgr_mu_internal.c
+                    inc/mcmgr_mu_internal.h
             )
 
             mcux_add_include(
@@ -221,6 +229,7 @@ if(CONFIG_MCUX_COMPONENT_middleware.multicore.mcmgr.mcxe32b)
     mcux_add_source(
             SOURCES src/mcmgr_internal_core_api_mcxe32b.c
                     src/mcmgr_mu_internal.c
+                    inc/mcmgr_mu_internal.h
     )
 
     mcux_add_include(

@@ -30,8 +30,6 @@ static mcmgr_status_t mcmgr_platform_init_internal_early(mcmgr_core_t coreNum);
 
 static mcmgr_status_t mcmgr_platform_init_internal_early(mcmgr_core_t coreNum)
 {
-    mcmgr_status_t status = kStatus_MCMGR_Error;
-
     (void)coreNum;
 
     mcmgr_imu_remote_active_req();
@@ -53,9 +51,9 @@ static mcmgr_status_t mcmgr_platform_init_internal_early(mcmgr_core_t coreNum)
 
     /* Trigger core up event here, core is starting! */
 #if (defined(MCMGR_BUILD_FOR_CORE_0))
-    status = mcmgr_trigger_event_internal(kMCMGR_Core1, kMCMGR_RemoteCoreUpEvent, 0U, false);
+    mcmgr_status_t status = mcmgr_trigger_event_internal(kMCMGR_Core1, kMCMGR_RemoteCoreUpEvent, 0U, false);
 #else
-    status = mcmgr_trigger_event_internal(kMCMGR_Core0, kMCMGR_RemoteCoreUpEvent, 0U, false);
+    mcmgr_status_t status = mcmgr_trigger_event_internal(kMCMGR_Core0, kMCMGR_RemoteCoreUpEvent, 0U, false);
 #endif
 
     mcmgr_imu_remote_active_rel();

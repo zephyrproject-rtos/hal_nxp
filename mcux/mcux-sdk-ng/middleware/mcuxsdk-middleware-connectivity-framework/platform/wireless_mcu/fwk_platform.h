@@ -37,7 +37,10 @@
 #define PLATFORM_TM_INSTANCE 0U
 #endif
 #ifndef PLATFORM_TM_CLK_FREQ
-#if !(defined(FPGA_TARGET) && (FPGA_TARGET != 0))
+#if (defined(FPGA_TARGET) && (FPGA_TARGET != 0))
+/* FPGA timer source runs at 16 MHz */
+#define PLATFORM_TM_CLK_FREQ 16000000U
+#else
 #define PLATFORM_TM_CLK_FREQ 32768U
 #endif
 #endif
@@ -247,12 +250,23 @@ uint8_t PLATFORM_GetXtal32MhzTrim(bool_t regRead);
 void PLATFORM_SetXtal32MhzTrim(uint8_t trimValue, bool_t saveToHwParams);
 
 /*!
- * \brief Update 32MHz trim value with the one stored in HW parameters.
+ * \brief Update 32MHz trim value with the one stored in HW parameters or CFPA region.
  *
- * \ note Does nothing if gPlatformUseHwParameter_d is not enabled.
+ * \note Does nothing if  DEVMGR_Get32MHzTrim returns any status other than success.
  *
  */
-void PLATFORM_LoadHwParams(void);
+void PLATFORM_Xtal32MHzInit(void);
+
+/*!
+ * \brief PLATFORM_LoadHwParams deprecated replaced by PLATFORM_Xtal32MHzInit.
+ *
+ * \note kept for backward compatibility.
+ *
+ */
+static inline void PLATFORM_LoadHwParams(void)
+{
+    PLATFORM_Xtal32MHzInit();
+}
 
 /*!
  * \brief  Initialize Timer Manager
@@ -290,6 +304,19 @@ void PLATFORM_DisableControllerLowPower(void);
 void PLATFORM_RemoteActiveReq(void);
 
 /*!
+ * \brief  Request Radio domain to be active without mutex protection
+ *
+ *  Same as PLATFORM_RemoteActiveReq() but without mutex lock/unlock.
+ *  This variant must only be called when the caller already guarantees mutual exclusion,
+ *  such as from a critical section with interrupts masked.
+ *
+ * \warning Calling this function without holding a critical section or equivalent
+ *          mutual exclusion leads to undefined behavior on shared state (active_request_nb).
+ *
+ */
+void PLATFORM_RemoteActiveReqUnsafe(void);
+
+/*!
  * \brief  Release Radio domain from being active
  *
  *  On return from this function, the Radio domain and all its HW ressources can not be accessed
@@ -298,6 +325,19 @@ void PLATFORM_RemoteActiveReq(void);
  *
  */
 void PLATFORM_RemoteActiveRel(void);
+
+/*!
+ * \brief  Release Radio domain from being active without mutex protection
+ *
+ *  Same as PLATFORM_RemoteActiveRel() but without mutex lock/unlock.
+ *  This variant must only be called when the caller already guarantees mutual exclusion,
+ *  such as from a critical section with interrupts masked.
+ *
+ * \warning Calling this function without holding a critical section or equivalent
+ *          mutual exclusion leads to undefined behavior on shared state (active_request_nb).
+ *
+ */
+void PLATFORM_RemoteActiveRelUnsafe(void);
 
 /*!
  * \brief Get the reset cause, the reason why the chip is awake

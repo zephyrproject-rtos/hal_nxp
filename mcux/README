@@ -12,11 +12,11 @@ Origin:
 
    NXP MCUXpresso SDK Connectivity Framework
    https://github.com/nxp-mcuxpresso/mcux-sdk-middleware-connectivity-framework
-   BRANCH: release/26.09.00
+   SHA: cacf42dd0d26391e8400db06098a670589cf38c3
 
    NXP MCUXpresso SDK Bluetooth Controller
    https://github.com/nxp-mcuxpresso/mcuxsdk-middleware-bluetooth-controller
-   BRANCH: release/26.09.00
+   SHA: d0fb2e486c65748fd54f1aa0e75d6e0abcb70432
 
    NXP MCUXpresso SDK Multicore middleware
    https://github.com/nxp-mcuxpresso/mcuxsdk-middleware-multicore
@@ -24,11 +24,11 @@ Origin:
 
    NXP MCUXpresso SDK Multicore Manager middleware
    https://github.com/nxp-mcuxpresso/mcux-mcmgr
-   SHA: 7ab6fbaf6a252ae91efd6b09d5092f3b0c59f1e3
+   SHA: 1d0fadf770f6a5d79bfb4721bae258eea6b3754d
 
    RPMsg Component
    https://github.com/nxp-mcuxpresso/rpmsg-lite
-   SHA: 44dc877be860e6f1ec3ad78b9524ca9b1bef8f32
+   SHA: 40e7219b911c4740322bd03168900cf14205c959
 
    NXP MCUXpresso SDK secure subsystem
    https://github.com/nxp-mcuxpresso/mcux-secure-subsystem

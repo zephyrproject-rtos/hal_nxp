@@ -64,8 +64,6 @@ mcmgr_status_t mcmgr_start_core_internal(mcmgr_core_t coreNum, void *bootAddress
 
 mcmgr_status_t mcmgr_get_startup_data_internal(mcmgr_core_t coreNum, uint32_t *startupData)
 {
-    mcmgr_status_t status = kStatus_MCMGR_Error;
-
     if (coreNum != kMCMGR_Core1)
     {
         return kStatus_MCMGR_Error;
@@ -77,14 +75,12 @@ mcmgr_status_t mcmgr_get_startup_data_internal(mcmgr_core_t coreNum, uint32_t *s
 
     mcmgr_imu_remote_active_req();
 
-    if (s_mcmgrCoresContext[coreNum].state >= kMCMGR_RunningCoreState)
+    mcmgr_status_t status = (s_mcmgrCoresContext[coreNum].state >= kMCMGR_RunningCoreState)
+                                ? kStatus_MCMGR_Success
+                                : kStatus_MCMGR_NotReady;
+    if (status == kStatus_MCMGR_Success)
     {
         *startupData = s_mcmgrCoresContext[coreNum].startupData;
-        status       = kStatus_MCMGR_Success;
-    }
-    else
-    {
-        status = kStatus_MCMGR_NotReady;
     }
 
     mcmgr_imu_remote_active_rel();
@@ -118,7 +114,6 @@ mcmgr_status_t mcmgr_trigger_event_internal(mcmgr_core_t coreNum, mcmgr_event_ty
     uint32_t remoteData = (((uint32_t)type) << 16U) | (uint32_t)eventData;
 
     int32_t ret;
-    mcmgr_status_t status = kStatus_MCMGR_Error;
 
     mcmgr_imu_remote_active_req();
 
@@ -131,14 +126,7 @@ mcmgr_status_t mcmgr_trigger_event_internal(mcmgr_core_t coreNum, mcmgr_event_ty
 
     mcmgr_imu_remote_active_rel();
 
-    if (ret > 0)
-    {
-        status = kStatus_MCMGR_Success;
-    }
-    else
-    {
-        status = kStatus_MCMGR_Error;
-    }
+    mcmgr_status_t status = (ret > 0) ? kStatus_MCMGR_Success : kStatus_MCMGR_Error;
 
     return status;
 }
