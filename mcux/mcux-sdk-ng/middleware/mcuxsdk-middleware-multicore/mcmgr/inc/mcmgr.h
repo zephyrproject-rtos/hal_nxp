@@ -307,13 +307,15 @@ mcmgr_status_t MCMGR_RegisterEvent(mcmgr_event_type_t type, mcmgr_event_callback
  * @brief Trigger event handler
  *
  * This function triggers an event handler
- * on the remote core.
+ * on the remote core. It waits until the previously sent data has been consumed.
+ * On MU-based platforms, it also waits until every event queued by MCMGR_TriggerEventForce() before this call
+ * has been sent, so this event cannot overtake them.
  *
  * @param[in] coreNum Enum of core to be triggered.
  * @param[in] type Type of the event.
  * @param[in] eventData Data to send to remote core.
  *
- * @return kStatus_MCMGR_Success on success, kStatus_MCMGR_Error on failure,
+ * @return kStatus_MCMGR_Success on success, kStatus_MCMGR_Error on failure (including MCMGR_BUSY_POLL_COUNT expiry),
  *         or kStatus_MCMGR_NotReady if MCMGR_Init() has not been called successfully.
  */
 mcmgr_status_t MCMGR_TriggerEvent(mcmgr_core_t coreNum, mcmgr_event_type_t type, uint16_t eventData);
@@ -322,7 +324,20 @@ mcmgr_status_t MCMGR_TriggerEvent(mcmgr_core_t coreNum, mcmgr_event_type_t type,
  * @brief Trigger event handler, force version
  *
  * This function triggers an event handler
- * on the remote core, force version that does not check the consumption of previously sent data.
+ * on the remote core, force version that does not wait for the consumption of previously sent data.
+ * It can be called from interrupt context.
+ * On MU-based platforms, an event that cannot be written because the previously sent data has not been
+ * consumed yet is queued and sent from the MU TX empty interrupt, in the order of the calls, instead of
+ * overwriting the previous data:
+ * - kMCMGR_RemoteRPMsgEvent (RPMsg-Lite doorbell): a doorbell identical to one the remote core has not read yet,
+ *   still in the MU register or waiting, is merged into it, so a stream of identical doorbells never waits.
+ *   Up to MCMGR_MU_RPMSG_DOORBELL_SLOTS distinct doorbells can wait.
+ * - Any other event: never merged. Up to MCMGR_MU_FORCED_QUEUE_SIZE events can wait; when the queue is full,
+ *   kStatus_MCMGR_Error is returned and the event is not sent.
+ * Both sizes are set per platform and can be changed through Kconfig or a compiler definition.
+ *
+ * @note MCMGR_TriggerEvent() and MCMGR_TriggerEventForce() do not confirm that the remote core has
+ *       received the event. Use an application-level acknowledgment when delivery must be confirmed.
  *
  * @param[in] coreNum Enum of core to be triggered.
  * @param[in] type Type of the event.

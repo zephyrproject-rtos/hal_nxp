@@ -38,8 +38,14 @@
  * ADC on a channel*/
 #define gSensorsAdcCalibrationDurationInMs_c 4U
 
-/* Platform does not require a power-domain wakeup sequence prior to access */
-#define gPlatformRequiresPowerDomainWakeup 0
+/* Platform requires a power-domain wakeup sequence prior to access */
+#define gPlatformRequiresPowerDomainWakeup 1
+
+/* KW43/MCXW70 does not require the host to notify the NBU when entering power
+ * down: the NBU does not use the low-power flag mechanism on this platform.
+ * The PLATFORM_ActiveReq/Rel wakeup sequence is still used elsewhere, but
+ * PLATFORM_SetLowPowerFlag() must not be called here. */
+#define gPlatformRequiresPowerDownFlag_d 0
 
 /*
  * KW43/MCXW70 CM33 core has the DSP extension (__DSP_PRESENT), which allows the use of the NXP UltraFast EC P256
@@ -57,6 +63,11 @@
 #if !defined(gPlatformUseHwParameter_d)
 #define gPlatformUseHwParameter_d 1
 #endif
+
+#if !defined(gPlatformUseDevMgr_d)
+#define gPlatformUseDevMgr_d 1
+#endif
+
 /*
  * gHwParamsProdDataMainFlashMode_c HWParameters PROD_DATA remain at top of main flash,
  * where the linker script defines PROD_DATA_BASE_ADDR.
@@ -164,6 +175,23 @@
 #endif
 
 /*********************************************************************
+ *   Flash verify writes after OTA programming.
+ *
+ * Disabled (0) for the whole KW43/MCXW70 family because the K4 flash
+ * driver operates in asynchronous mode: HAL_FlashProgram only enqueues
+ * the write and returns before data is physically committed to flash.
+ * An immediate read-back would return stale (pre-write) data and wrongly
+ * report a verify failure.
+ *
+ * This setting covers both internal-flash and external-flash OTA paths.
+ * Verify writes can be re-enabled for external-flash OTA build by defining
+ * gOtaVerifyWrite_d to 1 before this header is included
+ *********************************************************************/
+#ifndef gOtaVerifyWrite_d
+#define gOtaVerifyWrite_d 0
+#endif
+
+/*********************************************************************
  *   NVS Sector size is necessarily a multiple of physical flash sector size.
  *
  *  Defaults to 1 because 8kB is already pretty large. cannot exceed 8 sectors.
@@ -184,6 +212,17 @@
 
 /* Use the RNG HAL API from the SDK */
 #define gRngUseRngAdapter_c 1
+
+/* Enable RNG auto reseed using system workqueue */
+#ifndef gRngEnableAutoReseed_d
+#define gRngEnableAutoReseed_d 1
+#endif
+
+#if (defined(FPGA_TARGET) && (FPGA_TARGET != 0))
+/* FPGA target has no functional TRNG; force the RNG adapter off the TRNG path */
+#undef FSL_FEATURE_SOC_TRNG_COUNT
+#define FSL_FEATURE_SOC_TRNG_COUNT 0
+#endif
 
 /*********************************************************************
  *        SecLib
@@ -241,19 +280,34 @@
 #define gPlatformShutdownEccRamInLowPower 1
 #endif
 
+/* On KW43/MCXW70 the 256KB SRAM is statically split by the connectivity linker
+ * scripts between core0 (host) and core1 (NBU). Only the core0-owned banks may
+ * be powered off in low power:
+ *   IDX 0 SRAM0_0 (32K, ECC) - core0
+ *   IDX 1 SRAM0_1 (32K, ECC) - core0
+ *   IDX 2 SRAM1_0 (32K, no ECC) - core0
+ *   IDX 3 SRAM1_1 (32K, no ECC) - core0
+ *   IDX 4 SRAM2   (64K, no ECC) - core0 heap + shared + core1 -> must be retained
+ *   IDX 5 SRAM3   (64K, no ECC) - core1 -> must be retained
+ * The selectable range therefore never includes SRAM2 (IDX 4) or SRAM3 (IDX 5). */
 #if defined(gPlatformShutdownEccRamInLowPower) && (gPlatformShutdownEccRamInLowPower > 0)
-/* In this configuration, all RAM banks can be shutdown during low power if not used
- * The ECC RAM banks can be selectively reinitialized with MEM_ReinitRamBank API
- * This API is also used by the Memory Manager Light */
+/* In this configuration, all core0 RAM banks can be shutdown during low power if
+ * not used. The ECC RAM banks can be selectively reinitialized with the
+ * MEM_ReinitRamBank API. This API is also used by the Memory Manager Light */
 #define PLATFORM_SELECT_RAM_RET_START_IDX 0U
-#define PLATFORM_SELECT_RAM_RET_END_IDX   7U
+#define PLATFORM_SELECT_RAM_RET_END_IDX   3U
 #else
-/* STCM3 and STCM4 only are non-ECC RAM banks
+/* SRAM1_0 (IDX 2) and SRAM1_1 (IDX 3) are the only core0-owned non-ECC banks that
+ * are selectable for shutdown (SRAM2/SRAM3 are also non-ECC but are always retained)
  * NOTE: the following values should be aligned with PLATFORM_BANK_IS_ECC definition
  */
-#define PLATFORM_SELECT_RAM_RET_START_IDX 5U
-#define PLATFORM_SELECT_RAM_RET_END_IDX   6U
+#define PLATFORM_SELECT_RAM_RET_START_IDX 2U
+#define PLATFORM_SELECT_RAM_RET_END_IDX   3U
 #endif /* gPlatformShutdownEccRamInLowPower */
+
+#if (PLATFORM_SELECT_RAM_RET_END_IDX >= PLATFORM_SRAM2_IDX)
+#error "Selectable RAM retention window must not include SRAM2/SRAM3 (shared/core1 banks must stay retained)"
+#endif
 
 /* Disable LDO force mode on the platform */
 #ifndef gPlatformEnableLdoForce
@@ -286,6 +340,10 @@
 /* On KW43 better to perform the cleaning of the OTA storage at initialization in order to introduce
  * less perturbation to the NBU Link Layer during OTA transfer */
 #define gOtaEraseWholePartitionOnInit_d 0 /* to be set to 1 if OTA storage cleaning is required */
+
+/* Address which can trigger a dummy interrupt on NBU. Used in PLATFORM_RemoteActiveReq() to ensure code is executed on
+ * NBU when trying to access to its power domain. In some corner cases NBU could become irresponsive if the NBU power domain was woken up without executing any code on the core  */
+#define gPlatformNbuWakeUpInterruptAddr (BTRTU1_BASE + 0x10U)
 
 /*********************************************************************
  *        Configuration check
