@@ -428,6 +428,12 @@ static mlan_status wlan_ret_802_11_snmp_mib(IN pmlan_private pmpriv,
         }
     }
 
+    if (oid == User_band_config_i)
+    {
+        ul_temp = wlan_le16_to_cpu(*((t_u16 *)(void *)(psmib->value)));
+        PRINTM(MINFO, "SNMP_RESP: user defined bandcfg =0x%x\n", ul_temp);
+    }
+
     if (pioctl_buf != NULL)
     {
         /* Indicate ioctl complete */

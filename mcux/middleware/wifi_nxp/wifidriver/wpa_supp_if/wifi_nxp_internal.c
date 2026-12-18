@@ -257,13 +257,30 @@ int wifi_setup_ht_cap(t_u16 *ht_capab, t_u8 *pmcs_set, t_u8 *a_mpdu_params, t_u8
     return WM_SUCCESS;
 }
 
-static void wifi_setup_channel_flag(void *channels, int num_chan, region_chan_t *region, t_u8 band)
+static void wifi_setup_channel_flag(mlan_private *pmpriv, void *channels, int num_chan, region_chan_t *region, t_u8 band)
 {
     int i;
     int set_idx                             = 0;
     int get_idx                             = 0;
+    t_u16 bw_band                           = (band == BAND_2GHZ) ? BAND_G : BAND_A;
+    t_u16 unsupported_bw_flags              = 0;
     const chan_freq_power_t *pchans_get     = region->pcfp;
     struct wifi_nxp_event_channel *pchans_set = (struct wifi_nxp_event_channel *)channels;
+
+    if (wlan_bandwidth_supported(pmpriv, bw_band, BANDWIDTH_40MHZ) == MFALSE)
+    {
+        unsupported_bw_flags |= WIFI_NXP_CHAN_FLAG_FREQUENCY_ATTR_NO_HT40_MINUS;
+        unsupported_bw_flags |= WIFI_NXP_CHAN_FLAG_FREQUENCY_ATTR_NO_HT40_PLUS;
+    }
+    if ((wlan_bandwidth_supported(pmpriv, bw_band, BANDWIDTH_80MHZ) == MFALSE) &&
+        (wlan_bandwidth_supported(pmpriv, bw_band, BANDWIDTH_80P80MHZ) == MFALSE))
+    {
+        unsupported_bw_flags |= WIFI_NXP_CHAN_FLAG_FREQUENCY_ATTR_NO_80MHZ;
+    }
+    if (wlan_bandwidth_supported(pmpriv, bw_band, BANDWIDTH_160MHZ) == MFALSE)
+    {
+        unsupported_bw_flags |= WIFI_NXP_CHAN_FLAG_FREQUENCY_ATTR_NO_160MHZ;
+    }
 
     for (i = 0; i < MAX(num_chan, region->num_cfp); i++)
     {
@@ -281,14 +298,12 @@ static void wifi_setup_channel_flag(void *channels, int num_chan, region_chan_t 
             pchans_set[set_idx].center_frequency = pchans_get[get_idx].freq;
             pchans_set[set_idx].ch_valid = 1;
             pchans_set[set_idx].wifi_nxp_max_power = pchans_get[get_idx].max_tx_power;
-            pchans_set[set_idx].wifi_nxp_flags &= (~WIFI_NXP_CHAN_FLAG_FREQUENCY_DISABLED);
-
-            if (band == BAND_2GHZ)
-            {
-                pchans_set[set_idx].wifi_nxp_flags |= WIFI_NXP_CHAN_FLAG_FREQUENCY_ATTR_NO_80MHZ;
-            }
-
-            pchans_set[set_idx].wifi_nxp_flags |= WIFI_NXP_CHAN_FLAG_FREQUENCY_ATTR_NO_160MHZ;
+            pchans_set[set_idx].wifi_nxp_flags &= ~(WIFI_NXP_CHAN_FLAG_FREQUENCY_DISABLED |
+                                                    WIFI_NXP_CHAN_FLAG_FREQUENCY_ATTR_NO_HT40_MINUS |
+                                                    WIFI_NXP_CHAN_FLAG_FREQUENCY_ATTR_NO_HT40_PLUS |
+                                                    WIFI_NXP_CHAN_FLAG_FREQUENCY_ATTR_NO_80MHZ |
+                                                    WIFI_NXP_CHAN_FLAG_FREQUENCY_ATTR_NO_160MHZ);
+            pchans_set[set_idx].wifi_nxp_flags |= unsupported_bw_flags;
 
             /* set passive scan or radar detect flag */
             if (pchans_get[get_idx].passive_scan_or_radar_detect == MTRUE)
@@ -303,9 +318,9 @@ static void wifi_setup_channel_flag(void *channels, int num_chan, region_chan_t 
     }
 }
 
-void wifi_setup_channel_info(void *channels, int num_channels, t_u8 band)
+void wifi_setup_channel_info(mlan_private *pmpriv, void *channels, int num_channels, t_u8 band)
 {
-    mlan_adapter *pmadapter = (mlan_adapter *)mlan_adap;
+    mlan_adapter *pmadapter = pmpriv->adapter;
     region_chan_t *region   = NULL;
 
     if (band == BAND_2GHZ)
@@ -317,7 +332,7 @@ void wifi_setup_channel_info(void *channels, int num_channels, t_u8 band)
         else
             return;
 
-        wifi_setup_channel_flag(channels, num_channels, region, band);
+        wifi_setup_channel_flag(pmpriv, channels, num_channels, region, band);
     }
     else if (band == BAND_5GHZ)
     {
@@ -328,7 +343,7 @@ void wifi_setup_channel_info(void *channels, int num_channels, t_u8 band)
         else
             return;
 
-        wifi_setup_channel_flag(channels, num_channels, region, band);
+        wifi_setup_channel_flag(pmpriv, channels, num_channels, region, band);
     }
     else
     {

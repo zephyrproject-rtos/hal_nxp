@@ -6759,12 +6759,24 @@ static void wlcm_process_bg_scan_report(void)
 
 static void wlcm_process_get_hw_spec_event(void)
 {
+    mlan_private *pmpriv = mlan_adap->priv[0];
+
 #if CONFIG_WMM
     (void)wifi_wmm_init();
 #endif
 
     /* Set Tx Power Limits in Wi-Fi firmware */
     (void)wlan_set_wwsm_txpwrlimit();
+
+    /* Synchronize the initial band policy before reporting initialization success. */
+    if ((pmpriv->config_bands != 0U) &&
+        (wlan_prepare_cmd(pmpriv, HostCmd_CMD_802_11_SNMP_MIB, HostCmd_ACT_GEN_SET,
+                          (t_u32)User_band_config_i, NULL, &pmpriv->config_bands) != MLAN_STATUS_SUCCESS))
+    {
+        wlcm_e("Failed to set initial band configuration");
+        CONNECTION_EVENT(WLAN_REASON_INITIALIZATION_FAILED, NULL);
+        return;
+    }
     CONNECTION_EVENT(WLAN_REASON_INITIALIZED, NULL);
 }
 

@@ -4116,18 +4116,19 @@ typedef MLAN_PACK_START struct _HostCmd_DS_802_11_HS_CFG_ENH
 /** SNMP_MIB_INDEX */
 typedef enum _SNMP_MIB_INDEX
 {
-    OpRateSet_i     = 1,
-    DtimPeriod_i    = 3,
-    RtsThresh_i     = 5,
-    ShortRetryLim_i = 6,
-    LongRetryLim_i  = 7,
-    FragThresh_i    = 8,
-    Dot11D_i        = 9,
-    Dot11H_i        = 10,
-    WwsMode_i       = 17,
-    Thermal_i       = 34,
-    ECSAEnable_i    = 42,
-    StopDeauth_i    = 44,
+    OpRateSet_i        = 1,
+    DtimPeriod_i       = 3,
+    RtsThresh_i        = 5,
+    ShortRetryLim_i    = 6,
+    LongRetryLim_i     = 7,
+    FragThresh_i       = 8,
+    Dot11D_i           = 9,
+    Dot11H_i           = 10,
+    WwsMode_i          = 17,
+    Thermal_i          = 34,
+    ECSAEnable_i       = 42,
+    StopDeauth_i       = 44,
+    User_band_config_i = 49,
 } SNMP_MIB_INDEX;
 
 #if CONFIG_TURBO_MODE
