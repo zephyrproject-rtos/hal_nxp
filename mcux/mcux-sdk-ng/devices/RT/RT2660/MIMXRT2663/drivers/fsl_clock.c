@@ -5,6 +5,7 @@
  * SPDX-License-Identifier: BSD-3-Clause
  */
 #include "fsl_clock.h"
+#include "fsl_power.h"
 #include "PERI_CCM.h"
 #include "PERI_CGUANA.h"
 #include "fsl_modcon.h"
@@ -788,55 +789,6 @@ void CLOCK_SetClockGateMode(clock_ip_name_t name, clock_gate_value_t mode, uint8
 
 static const uint32_t s_cguanaRefFreq[4] = {19200000U, 24000000U, 32000000U, 40000000U};
 
-/* 
- * Turn on one or more FSM-controlled resources and wait until they are ready.
- * fsmBits: one or more CLOCK_CGUANA_FSM_xxx bits (must NOT include FRO12M_WAKE). 
- *      0    LDOA 0.8 V
- *      1    FRO192M
- *      2    FRO12M
- *      3    MAINPLL
- *      4    COREPLL
- *      5    SYSPLL
- *      6    LDOQ 0.8 V
- *      7    SXOSC
- *      8    FRO12M_LP
- */
-static void CGUANA_FsmOn(uint32_t fsmBits)
-{
-#if 1
-    /* Original path: drive the CGUANA FSM directly via CGUAD_CTRL_REG. */
-    uint32_t reg = SYSCON__CGUANA->CGUAD_CTRL_REG;
-    reg &= ~CGUANA_CGUAD_CTRL_REG_CGUAD_FSM_SW_OFF_REQ(fsmBits);
-    reg |= CGUANA_CGUAD_CTRL_REG_CGUAD_FSM_SW_ON_REQ(fsmBits);
-    SYSCON__CGUANA->CGUAD_CTRL_REG = reg;
-    /* Wait for all requested RDY bits (FRO12M_WAKE bit8 has no RDY) */
-    uint32_t rdyMask = fsmBits & CGUANA_CGUAD_CTRL_STS_CGUAD_FSM_RDY_MASK;
-    while ((SYSCON__CGUANA->CGUAD_CTRL_STS & rdyMask) != rdyMask) {}
-#else
-    /* Alternative path: use POWERCON P_TRIG */
-    uint32_t csrc = SYSCON__POWERCON_SOC_CTRL->CSRCCFG_ACTIVE;
-    csrc |= (fsmBits & POWERCON_SOC_CTRL_CSRCCFG_ACTIVE_CFG_ACTIVE_MASK);
-    SYSCON__POWERCON_SOC_CTRL->CSRCCFG_ACTIVE = csrc;
-    /* Fire the P-Channel handshake to PMU/CGUANA. */
-    SYSCON__POWERCON_SOC_CTRL->SOC_CTRL_STATUS |= POWERCON_SOC_CTRL_SOC_CTRL_STATUS_P_TRG_MASK;
-    /* Wait for the P-Channel update to complete (P_OVER). */
-    while ((SYSCON__POWERCON_SOC_CTRL->SOC_CTRL_STATUS &
-            POWERCON_SOC_CTRL_SOC_CTRL_STATUS_P_OVER_MASK) == 0U) {}
-    /* Wait for all requested RDY bits (FRO12M_WAKE bit8 has no RDY). */
-    uint32_t rdyMask = fsmBits & CGUANA_CGUAD_CTRL_STS_CGUAD_FSM_RDY_MASK;
-    while ((SYSCON__CGUANA->CGUAD_CTRL_STS & rdyMask) != rdyMask) {}
-#endif
-}
-
-/* Turn off one or more FSM-controlled resources. */
-static void CGUANA_FsmOff(uint32_t fsmBits)
-{
-    uint32_t reg = SYSCON__CGUANA->CGUAD_CTRL_REG;
-    reg &= ~CGUANA_CGUAD_CTRL_REG_CGUAD_FSM_SW_ON_REQ(fsmBits);
-    reg |= CGUANA_CGUAD_CTRL_REG_CGUAD_FSM_SW_OFF_REQ(fsmBits);
-    SYSCON__CGUANA->CGUAD_CTRL_REG = reg;
-}
-
 void CLOCK_SetCmsPllRefSource(clock_pll_ref_src_t src)
 {
     uint32_t reg = SYSCON__CGUANA->CGUA_CTRL_REG;
@@ -984,36 +936,36 @@ void CLOCK_InitSxosc(const clock_cguana_sxosc_config_t *config)
         CGUANA_CGUA_SXOSC_CTRL_REG_SXOSC_XTAL2_CAP_TRIM(config->xtal2CapTrim)   |
         CGUANA_CGUA_SXOSC_CTRL_REG_SXOSC_DET_TRIM(config->detTrim)              |
         (config->clkDiv2En ? CGUANA_CGUA_SXOSC_CTRL_REG_SXOSC_CLK_DIV2_EN_MASK : 0U);
-    CGUANA_FsmOn(CLOCK_CGUANA_FSM_SXOSC);
+    POWER_EnableRunClockSource(kPOWER_ClockSource_SXOSC);
     /* Update g_xtalFreq: apply divide-by-2 when clkDiv2En is set. */
     g_xtalFreq = config->clkDiv2En ? (config->freqHz / 2U) : config->freqHz;
 }
 
 void CLOCK_DeinitSxosc(void)
 {
-    CGUANA_FsmOff(CLOCK_CGUANA_FSM_SXOSC);
+    POWER_DisableRunClockSource(kPOWER_ClockSource_SXOSC);
 }
 
 void CLOCK_InitFro192M(const clock_cguana_fro192m_config_t *config)
 {
     assert(config != NULL);
-    CGUANA_FsmOn(CLOCK_CGUANA_FSM_FRO192M);
+    POWER_EnableRunClockSource(kPOWER_ClockSource_FRO192M);
 }
 
 void CLOCK_DeinitFro192M(void)
 {
-    CGUANA_FsmOff(CLOCK_CGUANA_FSM_FRO192M);
+    POWER_DisableRunClockSource(kPOWER_ClockSource_FRO192M);
 }
 
 void CLOCK_InitFro12M(const clock_cguana_fro12m_config_t *config)
 {
     assert(config != NULL);
-    CGUANA_FsmOn(CLOCK_CGUANA_FSM_FRO12M);
+    POWER_EnableRunClockSource(kPOWER_ClockSource_FRO12M);
 }
 
 void CLOCK_DeinitFro12M(void)
 {
-    CGUANA_FsmOff(CLOCK_CGUANA_FSM_FRO12M);
+    POWER_DisableRunClockSource(kPOWER_ClockSource_FRO12M);
 }
 
 void CLOCK_InitCorePll(const clock_cguana_core_pll_config_t *config)
@@ -1026,12 +978,12 @@ void CLOCK_InitCorePll(const clock_cguana_core_pll_config_t *config)
         CGUANA_CGUA_COREPLL_PLL2_REG_COREPLL_LOOPDIV_NINT(config->loopDivNint)      |
         (config->postDivBy2 ? CGUANA_CGUA_COREPLL_PLL2_REG_COREPLL_POSTDIV_DIVRATIO_MASK : 0U);
 
-    CGUANA_FsmOn(CLOCK_CGUANA_FSM_COREPLL);
+    POWER_EnableRunClockSource(kPOWER_ClockSource_COREPLL);
 }
 
 void CLOCK_DeinitCorePll(void)
 {
-    CGUANA_FsmOff(CLOCK_CGUANA_FSM_COREPLL);
+    POWER_DisableRunClockSource(kPOWER_ClockSource_COREPLL);
 }
 
 uint32_t CLOCK_GetCorePllFreq(void)
@@ -1056,12 +1008,12 @@ void CLOCK_InitMainPll(const clock_cguana_frac_pll_config_t *config)
         &SYSCON__CGUANA->CGUA_MAINPLL_PLL3_REG,
         &SYSCON__CGUANA->CGUA_MAINPLL_PLL4_REG,
         config);
-    CGUANA_FsmOn(CLOCK_CGUANA_FSM_MAINPLL);
+    POWER_EnableRunClockSource(kPOWER_ClockSource_MAINPLL);
 }
 
 void CLOCK_DeinitMainPll(void)
 {
-    CGUANA_FsmOff(CLOCK_CGUANA_FSM_MAINPLL);
+    POWER_DisableRunClockSource(kPOWER_ClockSource_MAINPLL);
 }
 
 uint32_t CLOCK_GetMainPllVcoFreq(void)
@@ -1086,12 +1038,12 @@ void CLOCK_InitSysPll(const clock_cguana_frac_pll_config_t *config)
         &SYSCON__CGUANA->CGUA_SYSPLL_PLL3_REG,
         &SYSCON__CGUANA->CGUA_SYSPLL_PLL4_REG,
         config);
-    CGUANA_FsmOn(CLOCK_CGUANA_FSM_SYSPLL);
+    POWER_EnableRunClockSource(kPOWER_ClockSource_SYSPLL);
 }
 
 void CLOCK_DeinitSysPll(void)
 {
-    CGUANA_FsmOff(CLOCK_CGUANA_FSM_SYSPLL);
+    POWER_DisableRunClockSource(kPOWER_ClockSource_SYSPLL);
 }
 
 uint32_t CLOCK_GetSysPllVcoFreq(void)
