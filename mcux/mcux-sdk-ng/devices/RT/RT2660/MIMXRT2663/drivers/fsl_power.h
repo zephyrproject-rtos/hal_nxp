@@ -25,9 +25,26 @@
 
 /*! @name Driver version */
 /*@{*/
-/*! @brief power driver version 2.0.0. */
-#define FSL_POWER_DRIVER_VERSION (MAKE_VERSION(2, 0, 0))
+/*! @brief power driver version 2.2.0. */
+#define FSL_POWER_DRIVER_VERSION (MAKE_VERSION(2, 2, 0))
 /*@}*/
+
+/*! @brief The output does not support the requested operation. */
+enum
+{
+    kStatus_POWER_RegulatorUnsupported = MAKE_STATUS(kStatusGroup_POWER, 91),
+};
+
+/*! @brief Logical output identity; no caller-provided peripheral address. */
+typedef enum _power_regulator
+{
+    kPOWER_RegulatorDcdc,    /*!< On chip DCDC(VDD_CORE) regulator. */
+    kPOWER_RegulatorLdo0V8,  /*!< On chip LDO_0V8 regulator. */
+    kPOWER_RegulatorLdo1V8,  /*!< On chip LDO_1V8 regulator. */
+    kPOWER_RegulatorLdoVdda, /*!< On chip LDO_VDDA regulator. */
+    kPOWER_RegulatorLdoa,    /*!< On chip LDOA regulator. */
+    kPOWER_RegulatorLdoq,    /*!< On chip LDOQ regulator. */
+} power_regulator_t;
 
 /*!
  * @brief PMU analog state - word-sized bitfield union that overlays
@@ -113,11 +130,9 @@ typedef struct _power_handshake_routing_config
 
 /*! @name Run-mode VDD_CORE DCDC set-point codes.
  *
- * These are on-chip DCDC VOUT_ADJ codes (VOUT = 0.225 V + N x 0.025 V). `POWER_EnterHpRun`/
- * `EnterNormalRun`/`EnterLpRun` pass one of these to `power_ext_regulator_hooks_t::setCoreVoltage`
- * when a board has registered external-regulator hooks, so a board-owned translation function can
- * map the code to whatever units its PMIC API needs (e.g. millivolts). Public so board code can
- * reference the codes by name instead of hardcoding raw values.
+ * These are on-chip DCDC VOUT_ADJ codes (zero = 0.8 V, otherwise 0.225 V + N x 0.025 V).
+ * Run entry points accept millivolts and encode on-chip PMU/POWERCON targets internally.
+ * External regulator hooks receive millivolts directly; these codes are not hook arguments.
  * @{
  */
 #define POWER_PMUCFG_CORELEVEL_090V 0x1BU /*!< 0.9 V (VOUT_ADJ=27) - HP run mode. */
@@ -146,12 +161,10 @@ typedef enum _power_low_power_mode
  */
 typedef struct _power_ext_regulator_hooks
 {
-    /*!< Run-mode VDD_CORE voltage set. `voutAdjCode` is one of the `POWER_PMUCFG_CORELEVEL_*`
-     *   codes above, NOT a millivolt value - the board's implementation must translate it (e.g.
-     *   to whatever units its PMIC's voltage-set API expects) rather than assign a PMIC driver
-     *   function directly. Return `kStatus_Success`, or a failure status that `fsl_power` can
-     *   assert on. */
-    status_t (*setCoreVoltage)(uint8_t voutAdjCode);
+    /*!< Run-mode VDD_CORE voltage set. `voltageMv` is the requested voltage in integer millivolts.
+     *   The board validates its PMIC's range and representable steps, then returns success or
+     *   an explicit failure status. No on-chip DAC code is passed to this hook. */
+    status_t (*setCoreVoltage)(uint32_t voltageMv);
     /*!< Low-power entry. `mode` identifies which `POWER_Enter*()` call is in progress. The
      *   board's implementation is responsible for whatever its PMIC needs at this transition
      *   (e.g. selecting a PMIC standby profile, reconfiguring other rails), and must write a
@@ -576,15 +589,42 @@ typedef enum _power_wakeup_source
 } power_wakeup_source_t;
 
 /*!
+ * @brief CGU analog LDO configuration, shared by LDOA and LDOQ.
+ *
+ * voltSel is the base VOUT_SEL target in millivolts: 700, 750, 800, 825, 850, 900,
+ * 950 or 1000. The driver converts this selection to the CGUA encoding internally.
+ * Existing BIAS_SEL boost and bypass settings are not controlled by this structure
+ * and remain unchanged by Set. The base selection is not a measurement of the
+ * boosted or bypassed output. enabled is the dedicated Active request; clock
+ * consumers can keep the FSM ready without it.
+ */
+typedef struct _power_cgu_ldo_config
+{
+    uint16_t voltSel; /*!< Base VOUT_SEL target in millivolts, excluding boost. */
+    bool enabled;     /*!< Request the rail in Active. */
+} power_cgu_ldo_config_t;
+
+/*!
  * @brief Run-mode regulator configuration bundle.
+ *
+ * Each member is optional: NULL preserves that output or monitor. A non-NULL
+ * member points to a complete configuration, so an explicit disabled request
+ * differs from omission. Static analog, sensor thresholds and protection actions
+ * belong to PMU initialization. Power Set uses each output's dynamic members
+ * described by POWER_SetRunSingleRegulatorConfig; vddPmu uses only sensorEnable.
+ * An all-NULL bundle performs no hardware operation.
+ * Initialize omitted members to NULL. The caller owns the pointed-to objects
+ * and keeps them unchanged and valid until this synchronous call returns.
  */
 typedef struct _power_run_regulators_config
 {
-    pmu_dcdc_config_t dcdc;
-    pmu_ldo_vdd0v8_config_t ldo0V8;
-    pmu_ldo_vdd1v8_config_t ldo1V8;
-    pmu_ldo_vdda1v8_config_t ldoVdda;
-    pmu_vdd_pmu_config_t vddPmu;
+    const pmu_dcdc_config_t *dcdc;           /*!< Optional DCDC target. */
+    const pmu_ldo_vdd0v8_config_t *ldo0V8;   /*!< Optional LDO_VDD_0V8 target. */
+    const pmu_ldo_vdd1v8_config_t *ldo1V8;   /*!< Optional LDO_VDD_1V8 target. */
+    const pmu_ldo_vdda1v8_config_t *ldoVdda; /*!< Optional LDO_VDDA_1V8 target. */
+    const pmu_vdd_pmu_config_t *vddPmu;      /*!< Optional VDD_PMU sensor gate target. */
+    const power_cgu_ldo_config_t *ldoa0V8;   /*!< Optional LDOA target. */
+    const power_cgu_ldo_config_t *ldoq0V8;   /*!< Optional LDOQ target. */
 } power_run_regulators_config_t;
 
 /*!
@@ -653,7 +693,7 @@ typedef enum _power_memory
  * @brief RT2660 subsystem root clock identifier.
  *
  * Each value is the bit index within POWERCON_SOC_CTRL.RCGCFG_ACTIVE.
- * Polarity: clearing a bit enables the root clock; setting it disables (gates) it.
+ * A set bit enables the root clock. A cleared bit gates it.
  * Note: NPU has no separate RCGCFG_ACTIVE bit. The NPU lives inside the Compute
  * subsystem (CMPT_SS) and is gated by the COMPUTE_SS root clock (bit 0), shared
  * with CM85. Clock and power are not 1:1: bit 0 clocks both CM85 (PD_CPU) and
@@ -675,18 +715,16 @@ typedef enum _power_root_clock
  * @brief RT2660 clock source identifier.
  *
  * Each value is the bit index within POWERCON_SOC_CTRL.CSRCCFG_ACTIVE.
- * Polarity: 0b = disable, 1b = enable (active-high, unlike RCGCFG_ACTIVE).
+ * A set bit requests the clock source.
  * Modifying CSRCCFG_ACTIVE requires a P-Channel trigger (POWERCON_TriggerSocUpdate).
  */
 typedef enum _power_clock_source
 {
-    kPOWER_ClockSource_LDOA_0V8  = 0U, /*!< LDOA 0.8 V supply enable - bit 0 */
     kPOWER_ClockSource_FRO192M   = 1U, /*!< Internal 192 MHz FRO - bit 1 */
     kPOWER_ClockSource_FRO12M    = 2U, /*!< Internal 12 MHz FRO - bit 2 */
     kPOWER_ClockSource_MAINPLL   = 3U, /*!< Main PLL - bit 3 */
     kPOWER_ClockSource_COREPLL   = 4U, /*!< Core PLL - bit 4 */
     kPOWER_ClockSource_SYSPLL    = 5U, /*!< System PLL - bit 5 */
-    kPOWER_ClockSource_LDOQ_0V8  = 6U, /*!< LDOQ 0.8 V supply enable - bit 6 */
     kPOWER_ClockSource_SXOSC     = 7U, /*!< External crystal oscillator - bit 7 */
     kPOWER_ClockSource_FRO12M_LP = 8U, /*!< Low-power 12 MHz FRO (wake) - bit 8 */
 } power_clock_source_t;
@@ -703,9 +741,9 @@ typedef void (*power_clock_cb_t)(void);
  */
 typedef enum _power_run_mode
 {
-    kPOWER_RunModeHp     = 0U, /*!< Over Drive Run    (~1 GHz,  FBB, 0.9 V). */
-    kPOWER_RunModeNormal = 1U, /*!< Normal Drive Run  (~800 MHz, FBB, 0.8 V). */
-    kPOWER_RunModeLp     = 2U, /*!< Low Performance Run (~600 MHz, ZBB, 0.8 V). */
+    kPOWER_RunModeHp     = 0U, /*!< Over Drive Run (~1 GHz, FBB, recommended 0.9 V). */
+    kPOWER_RunModeNormal = 1U, /*!< Normal Drive Run (~800 MHz, recommended 0.8 V). */
+    kPOWER_RunModeLl     = 2U, /*!< Low Leakage Run (~600 MHz, ZBB, recommended 0.8 V). */
 } power_run_mode_t;
 
 /*!
@@ -729,7 +767,7 @@ typedef enum _power_domain
  *
  * Wakeup sources are configured separately via POWER_EnableWakeupSource().
  * PD_MAIN, PD_WAKE, PD_BAT always ON.  PMU stays in HP mode (same voltage as
- * the preceding run mode, FBB disabled for Sleep entry).
+ * the preceding run mode; Sleep does not change body bias).
  *
  * Fields marked [EXPERIMENTAL] may be removed or renamed in a future release.
  */
@@ -969,12 +1007,19 @@ extern "C" {
  */
 
 /*!
- * @brief One-time hardware baseline setup: POWERCON/PDCON function clocks, body-bias trim,
+ * @brief One-time hardware baseline setup: POWERCON/PDCON function clocks and original body-bias mode,
  *        standby gating baseline, active-mode clock sources, NPU/Media/Comm domain power-up,
  *        and MEMCON slice init.
  *
- * Call once at boot, before POWER_SetPolicy(). Not safe to call more than once (re-runs the
- * one-time PDCON/MEMCON bring-up).
+ * Call once at boot, before POWER_SetPolicy(), Run transitions or deep standby entry.
+ * With PMU_DRIVER_UPDATE_TRIM_VALUE enabled, cache ANA_CFG12/13 mode_sel using
+ * TRIM_SEL; the fuse shadow must be loaded and fuse-read errors are asserted.
+ * Otherwise no mode cache or fuse initializer is used; Run entry directly selects
+ * FBB Full for HP/Normal and ZBB for Low Leakage.
+ * Run and standby changes do not overwrite a cached fuse mode or ROM-applied well trims.
+ * Successful initialization is a precondition for
+ * subsequent Run transitions and deep standby entry; no initialization status is retained.
+ * Not safe to call more than once (re-runs the one-time PDCON/MEMCON bring-up).
  */
 void POWER_Init(void);
 
@@ -989,22 +1034,10 @@ void POWER_Init(void);
 void POWER_GetDefaultPolicyConfig(power_policy_config_t *config);
 
 /*!
- * @brief Applies the power management policy: active/low-power baseline for
- *        POWERCON, PDCON, and MEMCON, plus the NPU/Media/Comm domain and
- *        active-mode clock source state.
+ * @brief Applies CMC and SSC step settings and optional handshake routing.
  *
- * Enables POWERCON, PDCON, and MEMCON function clocks; applies SoC handshake
- * routing (NULL = POR defaults, non-NULL = *config->handshakeRouting); configures
- * CMC/SSC step modes and CSSI; sets the standby-gating baseline (XMC_STBY_MASK);
- * initialises PDCON domain trigger config; enables active-mode clock sources 0-8;
- * brings the NPU/Media/Comm domains to kPDCON_EventNoneOrActive if not already
- * there (idempotent); initialises all MEMCON slices to their default active
- * states; initialises SW wakeup masks to all-masked.
- *
- * Safe to call more than once (e.g. to apply a different handshakeRouting later).
- * No ordering constraint relative to BOARD_InitBootClocks() -- the domain-enable
- * step runs before the MEMCON slice writes internally, so a MEMCON slice is
- * never touched before its hosting domain (NPU/Media/Comm) is powered active.
+ * Call after POWER_Init(). A NULL handshakeRouting leaves the current routing
+ * unchanged. Updating the policy does not repeat domain or memory initialization.
  *
  * @param config  Pointer to policy configuration. Must not be NULL.
  *                Call POWER_GetDefaultPolicyConfig() first to populate defaults,
@@ -1015,7 +1048,7 @@ void POWER_SetPolicy(const power_policy_config_t *config);
 /*!
  * @brief Register (or clear) board-supplied external-regulator hooks.
  *
- * When a non-NULL @p hooks is registered, `POWER_EnterHpRun`/`EnterNormalRun`/`EnterLpRun` call
+ * When a non-NULL @p hooks is registered, `POWER_EnterHpRun`/`EnterNormalRun`/`EnterLlRun` call
  * `hooks->setCoreVoltage()` instead of programming the on-chip DCDC, and `POWER_EnterDeepSleep`/
  * `EnterPowerDown`/`EnterDeepPowerDown` call `hooks->setStandbyTarget()` for their low-power entry.
  * Pass NULL to fall back to the on-chip DCDC path (the default). Call before the first
@@ -1133,8 +1166,7 @@ status_t POWER_SetMemoryRunMode(power_memory_t mem, memcon_power_mode_t mode);
 /*!
  * @brief Enable a subsystem root clock during active mode.
  *
- * RMW clears the corresponding bit in POWERCON_SOC_CTRL.RCGCFG_ACTIVE.
- * RCGCFG_ACTIVE uses active-low polarity: 0b=enables, 1b=disables.
+ * RMW sets the corresponding bit in POWERCON_SOC_CTRL.RCGCFG_ACTIVE.
  * Direct register write - no P-Channel trigger required.
  *
  * @param ss  Subsystem root clock identifier.
@@ -1144,7 +1176,7 @@ void POWER_EnableRunRootClock(power_root_clock_t ss);
 /*!
  * @brief Disable a subsystem root clock during active mode.
  *
- * RMW sets the corresponding bit in POWERCON_SOC_CTRL.RCGCFG_ACTIVE.
+ * RMW clears the corresponding bit in POWERCON_SOC_CTRL.RCGCFG_ACTIVE.
  * Caller MUST ensure no active consumer depends on this root clock.
  * Direct register write - no P-Channel trigger required.
  *
@@ -1153,30 +1185,45 @@ void POWER_EnableRunRootClock(power_root_clock_t ss);
 void POWER_DisableRunRootClock(power_root_clock_t ss);
 
 /*!
- * @brief Enable a clock source during active mode via POWERCON P-Channel.
+ * @brief Start a Run clock source and its LDO under one Blocking ownership interval.
  *
- * Sets the corresponding bit in CSRCCFG_ACTIVE (1b=enables, 0b=disables).
- * Read-modify-write, then trigger SOC P-Channel update and poll for completion.
- * Active-high polarity - opposite of RCGCFG_ACTIVE.
- *
- * @param src  Clock source bit index (@ref power_clock_source_t).
+ * POWER_Init() must have enabled the controller function clocks before use.
+ * Called by SDK CLOCK after source analog setup. Require VDDA HP. First enable
+ * HQREF and request its supplying LDO, preserving VOUT_SEL and BIAS_SEL, including
+ * configured boost. Complete LDO startup and its dedicated Active request before
+ * transferring the source request and starting its FSM if needed. Both steps
+ * share one ownership interval. Supply activation does not use regulator Get/Set.
+ * FRO12M_LP has no independent ready indication. Audio and Video PLL reference
+ * gates are controlled by SDK CLOCK and have no Power clock-source identifiers.
+ * Preserve voltage trims, other consumers and PMU Active settings. Wait without
+ * a timeout; do not call while owning the regulator-control lock or from an ISR
+ * that may have preempted its owner. The caller controls global IRQ policy.
+ * @param src Logical clock source from power_clock_source_t.
  */
 void POWER_EnableRunClockSource(power_clock_source_t src);
 
 /*!
- * @brief Disable a clock source during active mode via POWERCON P-Channel.
+ * @brief Stop a Run source while retaining its LDO request, using Blocking ownership.
  *
- * Clears the corresponding bit in CSRCCFG_ACTIVE (1b=enables, 0b=disables).
- * Caller MUST ensure no active consumer uses this source.
- * Do NOT call while the CMC FSM is active.
- *
- * @param src  Clock source bit index (@ref power_clock_source_t).
+ * The caller first quiesces every user of this clock. Release the source Active
+ * request and send source OFF. No LDO OFF
+ * is sent. Its owner must explicitly release the LDO after consumers stop.
+ * Use Single Set or batch for LDO disable.
+ * Do not call while already owning the regulator-control lock.
+ * @param src Logical clock source from power_clock_source_t.
  */
 void POWER_DisableRunClockSource(power_clock_source_t src);
 
 /*!
- * @brief Apply PMU regulator config and synchronize PMUCFG_ACTIVE through
- *        POWERCON P-channel handshake.
+ * @brief Apply the complete regulator batch using Blocking ownership.
+ *
+ * Preserve the legacy void signature. The caller provides valid configurations
+ * and satisfies the hardware prerequisites. Wait for one owner, apply non-NULL
+ * members and complete their transfers, then release once. No whole-batch
+ * validation or rollback is provided. See the NonBlocking entry for status.
+ * The bundle pointer must be non-NULL; this caller precondition is asserted.
+ * An empty bundle with all members NULL is valid and preserves every output.
+ * @param config Optional output and VDD_PMU monitor targets; bundle must be non-NULL.
  */
 void POWER_SetRunRegulatorsConfig(const power_run_regulators_config_t *config);
 
@@ -1192,39 +1239,177 @@ void POWER_SetRunRegulatorsConfig(const power_run_regulators_config_t *config);
 void POWER_EnableRunPmicStandbyRequest(bool enable);
 
 /*!
- * @brief Switch to HP run mode (VDD_CORE=0.9 V, FBB, CM85 up to 1 GHz).
+ * @brief Request system power removal through PMIC_ON_REQ in non-PMIC mode.
  *
- * Determines the current run mode from hardware body-bias state, applies the
- * correct voltage/clock ordering (raises voltage before calling @p clockCb when
- * coming from a lower-voltage mode), then applies HP regulator settings and FBB.
+ * Sets only VBATCON CTRL[TOSP], preserving the other CTRL fields. The caller
+ * must configure wake sources and finish system shutdown preparation first.
+ * This is the final power-off request, not a reversible regulator disable.
+ * VDD_PMU can disappear before this function returns; a return does not confirm
+ * that power has been removed. This function does not execute a DPD sequence.
  *
+ */
+void POWER_RequestSystemPowerOff(void);
+
+/*!
+ * @brief Try once to own all shared Run regulator control registers.
+ *
+ * Does not mask global interrupts or wait for another owner. On this single-core
+ * CM85 target, the SDK local compare-and-set uses exclusive word accesses.
+ * It retries interrupted exclusive stores, not ownership contention. Hold it
+ * across Get, target construction, Set, completion and caller bookkeeping.
+ * The caller also owns interrupt and scheduler policy. A Zephyr caller that
+ * requires a non-preemptible sequence establishes it before TryLock and
+ * restores that policy only after Unlock. Neither API changes IRQ state.
+ * @retval kStatus_Success Ownership acquired.
+ * @retval kStatus_Busy Ownership was unavailable.
+ */
+status_t POWER_TryLockRunRegulatorCtrl(void);
+
+/*!
+ * @brief Release ownership acquired by this caller; leave global IRQ state unchanged.
+ *
+ * A release barrier precedes one naturally aligned 32-bit store to the local
+ * ownership flag. Complete protected register access and bookkeeping first.
+ * This is not a read-modify-write; no exclusive loop or IRQ masking is needed.
+ */
+void POWER_UnlockRunRegulatorCtrl(void);
+
+/*!
+ * @brief Read one output's coordinated Run state with ownership held.
+ *
+ * POWER_Init() and a valid Run controller/supply configuration are caller preconditions.
+ * ID-to-type mapping: Dcdc -> pmu_dcdc_config_t; Ldo0V8 ->
+ * pmu_ldo_vdd0v8_config_t; Ldo1V8 -> pmu_ldo_vdd1v8_config_t; LdoVdda ->
+ * pmu_ldo_vdda1v8_config_t; Ldoa/Ldoq -> power_cgu_ldo_config_t.
+ * The caller supplies a correctly typed, aligned object of sufficient size.
+ * A void pointer cannot identify a mismatched object type. Get fills every member
+ * of the selected configuration. PMU analog settings, limiter, sensor thresholds
+ * and IRQ/reset routes are read from PMU; mode and sensorEnable come from POWERCON.
+ * Set still updates only dynamic members. Initialize static settings through PMU
+ * APIs; PWM compensation is separate and is not read by this interface.
+ * Bypass and DCDC fine trim are read-only observations used to interpret
+ * connection and voltage.
+ * DCDC mode comes from POWERCON Active; coarse/fine voltage fields are read from
+ * the PMU analog register, not inferred from the POWERCON request.
+ * Main LDO mode reports the effective mode: global PMU_HP overrides stored
+ * LP/Off fields and is returned as HP. Writing this result back can therefore
+ * normalize a previously overridden per-output field to HP.
+ * CGU enabled is the dedicated Active request. Get does not report readiness;
+ * Set performs any required startup and waits until the requested rail is ready.
+ * CGU voltSel is the base VOUT_SEL selection, even when BIAS_SEL boost is enabled.
+ * Get does not report boost, bypass policy or actual output voltage.
+ * @param id Output identity.
+ * @param config Destination object selected by id. Must not be NULL.
+ * @retval kStatus_Success Configuration read.
+ * @retval kStatus_InvalidArgument Invalid output identity.
+ */
+status_t POWER_GetRunSingleRegulatorConfig(power_regulator_t id, void *config);
+
+/*!
+ * @brief Apply one output's dynamic configuration with ownership held.
+ *
+ * Uses the same ID-to-type mapping as Get. The caller preserves dynamic fields it does
+ * not intend to change, normally by Get/modify/Set under one ownership interval.
+ * The controller must have been initialized by POWER_Init().
+ * The caller provides valid field encodings and satisfies sensor, PMU mode,
+ * body-bias, protection and upstream-supply prerequisites. CGU trim changes
+ * require a quiescent rail. Apply the configuration directly; no whole-target
+ * validation or rollback is performed. Preserve unrelated outputs and Standby.
+ * Wait for P_OVER and any required FSM completion. P_OVER uses POWERCON_PSTATE_UPDATE_TIMEOUT;
+ * a timeout does not cancel the transfer. Resolve the controller before retrying.
+ * This function neither
+ * acquires nor releases ownership. CGU has no bypass control.
+ * DCDC analog/PWM/threshold/protection settings must first be programmed with
+ * PMU_ConfigDcdc and the separate PMU_ConfigDcdcPwmMode. This Set uses
+ * only DCDC mode, coarse voutAdj and sensorEnable. Initialize the fine adjustment
+ * to zero for exact 25 mV targets. The PMU coarse field and POWERCON request are
+ * updated together; fine adjustment is preserved. Main LDOs use mode, voltSel, lpVoltSel where present,
+ * and sensorEnable; PMU_ConfigLdo* initializes their limiter, bypass, thresholds
+ * and actions separately. Static members are not rewritten by Power Set.
+ * Initialize sensor actions even for an initially Off output so later enable
+ * needs only its sensor gate. CGU voltSel is base millivolts, converted internally;
+ * existing BIAS_SEL and bypass bits are preserved.
+ * @param id Output identity.
+ * @param config Const object selected by id, with its dynamic members initialized. Must not be NULL.
+ * @retval kStatus_Success Target completed.
+ * @retval kStatus_InvalidArgument Unsupported CGU millivolts.
+ * @retval kStatus_Timeout POWERCON completion polling budget expired.
+ */
+status_t POWER_SetRunSingleRegulatorConfig(power_regulator_t id, const void *config);
+
+/*!
+ * @brief Try once for complete batch ownership, then synchronously finish the batch.
+ *
+ * All supplied targets participate in one ownership interval. The caller
+ * provides valid configurations and hardware prerequisites after POWER_Init(). Apply explicitly
+ * disabled CGU LDOs, PMU voltage trims and Active requests, then enabled CGU LDOs;
+ * wait for their transfers without dropping ownership. NULL members preserve their outputs. An all-NULL
+ * bundle performs no hardware operation. Invalid configurations are outside
+ * the contract; there is no whole-batch validation or rollback. Initialize the
+ * VDD_PMU monitor thresholds/actions with PMU_ConfigVddPmu before using its gate.
+ * The bundle pointer must be non-NULL; this caller precondition is asserted.
+ * There is no NULL-pointer error return. NULL members of a valid bundle omit targets.
+ * @param config Optional output and VDD_PMU monitor targets; bundle must be non-NULL.
+ * @retval kStatus_Success Batch completed or all members are NULL.
+ * @retval kStatus_Busy Ownership unavailable.
+ * @retval kStatus_InvalidArgument Unsupported CGU millivolt target.
+ * @retval kStatus_Timeout POWERCON completion polling budget expired; transfer is not cancelled.
+ */
+status_t POWER_SetRunRegulatorsConfigNonBlocking(const power_run_regulators_config_t *config);
+
+/*!
+ * @brief Switch to HP Run with a caller-selected DCDC voltage; recommended target 900 mV.
+ *
+ * Run performance upgrades and same-mode updates apply voltage, then body bias,
+ * before the clock callback; downgrades change clocks, then voltage, then body bias.
+ * The voltage setter encodes the PMU coarse adjustment and clears fine adjustment, then
+ * synchronizes POWERCON. Protection and monitoring settings remain unchanged.
+ * The external-regulator path passes millivolts directly to the board hook without
+ * reading or changing on-chip DAC voltage fields. The caller qualifies the target voltage.
+ * When PMU_DRIVER_UPDATE_TRIM_VALUE is enabled, restore mode_sel cached by POWER_Init()
+ * (zero is valid ZBB). Otherwise directly request FBB Full without a mode cache.
+ * Runtime changes never overwrite the fuse cache or re-read the fuse.
+ * Apply the selected body-bias target once, including zero. ROM-applied well trims
+ * remain unchanged, including legitimate zero trims. Uses Blocking power steps.
+ *
+ * @param dcdcVoltageMv DCDC target, 700..975 mV inclusive in 25 mV steps.
+ *        The caller qualifies voltage against its clock, load and protection policy.
  * @param clockCb  Callback invoked at the point in the sequence where CCM
  *                 frequencies should be changed to HP values.  May be NULL.
  */
-void POWER_EnterHpRun(power_clock_cb_t clockCb);
+void POWER_EnterHpRun(uint32_t dcdcVoltageMv, power_clock_cb_t clockCb);
 
 /*!
- * @brief Switch to Normal run mode (VDD_CORE=0.8 V, FBB, CM85 up to 800 MHz).
+ * @brief Switch to Normal Run with a caller-selected DCDC voltage; recommended target 800 mV.
  *
+ * Use the body-bias policy in POWER_EnterHpRun(), preserving ROM trim.
+ *
+ * @param dcdcVoltageMv DCDC target, 700..975 mV inclusive in 25 mV steps.
+ *        The caller qualifies voltage against its clock, load and protection policy.
  * @param clockCb  Callback invoked at the point where CCM frequencies should
  *                 be changed to Normal run values.  May be NULL.
  */
-void POWER_EnterNormalRun(power_clock_cb_t clockCb);
+void POWER_EnterNormalRun(uint32_t dcdcVoltageMv, power_clock_cb_t clockCb);
 
 /*!
- * @brief Switch to LP run mode (VDD_CORE=0.8 V, ZBB, CM85 up to 600 MHz).
+ * @brief Switch to Low Leakage Run (ZBB) with a caller-selected DCDC voltage; recommended target 800 mV.
  *
+ * Set the hardware BB mode to zero without changing a cached fuse mode.
+ * Later HP/Normal transitions use the body-bias policy in POWER_EnterHpRun().
+ *
+ * @param dcdcVoltageMv DCDC target, 700..975 mV inclusive in 25 mV steps.
+ *        The caller qualifies voltage against its clock, load and protection policy.
  * @param clockCb  Callback invoked at the point where CCM frequencies should
- *                 be changed to LP values.  May be NULL.
+ *                 be changed to Low Leakage Run values.  May be NULL.
  */
-void POWER_EnterLpRun(power_clock_cb_t clockCb);
+void POWER_EnterLlRun(uint32_t dcdcVoltageMv, power_clock_cb_t clockCb);
 
 /*!
  * @brief Get the current active run mode.
  *
  * Classifies the run mode from the CPU core clock frequency
- * (`CLOCK_GetRootClockFreq(kCLOCK_Root_CGU_MAIN_ROOTCLK)`): >= 900 MHz -> HP,
- * >= 700 MHz -> Normal, otherwise -> LP.  Thresholds carry margin because
+ * (`CLOCK_GetRootClockFreq(kCLOCK_Root_CMPT_cpu_clk)`): >= 900 MHz -> HP,
+ * >= 700 MHz -> Normal, otherwise -> Low Leakage. Thresholds carry margin because
  * Normal Run is typically ~792 MHz rather than an exact 800 MHz.
  *
  * Reflects the instantaneous core frequency, so query it from a settled
@@ -1238,15 +1423,54 @@ power_run_mode_t POWER_GetCurrentRunMode(void);
 /*!
  * @brief Unified run-mode entry point.
  *
- * Dispatches to POWER_EnterHpRun() / POWER_EnterNormalRun() / POWER_EnterLpRun()
- * based on @p runMode, so a caller can select the target run mode with data
- * instead of a 3-way switch over the three POWER_Enter*Run() functions.
+ * The Run entry owns the power phases, releasing ownership only around the
+ * synchronous void clock callback. Without a callback, one ownership interval
+ * covers the complete sequence. The caller serializes the full V/f sequence
+ * across the callback. Failed power operations assert in debug builds; use
+ * NonBlocking for status reporting. The caller configures and qualifies clocks.
+ * POWER_Init() and the required Run supply configuration are preconditions.
  *
  * @param runMode  Target run mode.
+ * @param dcdcVoltageMv DCDC target, 700..975 mV inclusive in 25 mV steps.
+ *        The caller qualifies voltage against its clock, load and protection policy.
  * @param clockCb  Callback invoked at the point in the sequence where CCM
  *                 frequencies should be changed to @p runMode's values.  May be NULL.
  */
-void POWER_EnterRunMode(power_run_mode_t runMode, power_clock_cb_t clockCb);
+void POWER_EnterRunMode(power_run_mode_t runMode, uint32_t dcdcVoltageMv, power_clock_cb_t clockCb);
+
+/*!
+ * @brief Enter a Run mode using one ownership attempt per power phase.
+ *
+ * Only ownership acquisition is nonblocking. POWERCON completion uses
+ * POWERCON_PSTATE_UPDATE_TIMEOUT; CGU still waits for readiness, and body-bias updates honor
+ * PMU_BB_UPDATE_TIMEOUT when configured.
+ * Release ownership before calling the existing void clockCb;
+ * the callback may call SDK CLOCK, whose Power source operations remain Blocking.
+ * Reacquire only when a post-callback power phase is needed. With NULL, retain
+ * ownership throughout. The caller serializes the complete voltage/body-bias/clock
+ * sequence and qualifies the resulting clocks; no end-of-sequence readback is done.
+ * A later Busy result does not undo an earlier completed power step or callback.
+ * On-chip voltage updates both PMU and POWERCON fields.
+ * External targets are passed directly to the board setter, whose status reports
+ * voltage completion; on-chip DAC fields are not used to infer or confirm PMIC voltage.
+ * For both regulator paths, current and target Run modes determine ordering:
+ * upgrades/same-mode updates apply voltage, then body bias, then clocks;
+ * downgrades apply clocks, then voltage, then body bias.
+ * HP/Normal use the cached fuse mode when PMU_DRIVER_UPDATE_TRIM_VALUE is enabled,
+ * otherwise FBB Full directly. Low Leakage always requests ZBB. Neither path uses
+ * well trim or the current mode to infer the target, and all modes preserve ROM trim.
+ * @param runMode Target HP, Normal or Low Leakage Run mode.
+ * @param dcdcVoltageMv DCDC target, 700..975 mV inclusive in 25 mV steps.
+ *        The caller qualifies voltage against its clock, load and protection policy.
+ * @param clockCb Optional synchronous void clock callback.
+ * @retval kStatus_Success Sequence completed.
+ * @retval kStatus_Busy Ownership unavailable.
+ * @retval kStatus_OutOfRange Voltage outside 700..975 mV.
+ * @retval kStatus_InvalidArgument Voltage not on the 25 mV grid.
+ * @retval kStatus_Fail Body-bias update or board voltage hook failed.
+ * @retval kStatus_Timeout POWERCON or configured body-bias polling budget expired.
+ */
+status_t POWER_EnterRunModeNonBlocking(power_run_mode_t runMode, uint32_t dcdcVoltageMv, power_clock_cb_t clockCb);
 
 /*! @} */
 
@@ -1316,10 +1540,16 @@ status_t POWER_EnterSleep(const power_sleep_config_t *config);
  *       (setM85TcmMode = kMEMCON_PowerModeRetention).  If TCM was powered off the
  *       wakeup path is a PoR reboot and this function never returns.
  *
+ * Save the current body-bias mode and MAIN TCM force-alive bit before switching
+ * to ZBB. Restore them on wakeup and on aborted entry. Well trims are preserved.
+ * A timeout may leave a bias update in progress. Neither failure status guarantees
+ * that Run bias has been restored.
+ *
  * @param config  Pointer to deep sleep configuration.
  * @retval kStatus_Success         Wakeup occurred normally.
  * @retval kStatus_InvalidArgument config is NULL.
- * @retval kStatus_Fail            CSSI denied LP entry (bypass=false only).
+ * @retval kStatus_Fail            CSSI or PMIC rejected entry, or body bias was not ready or failed.
+ * @retval kStatus_Timeout         Body-bias update or restoration did not complete.
  */
 status_t POWER_EnterDeepSleep(const power_deep_sleep_config_t *config);
 
@@ -1327,13 +1557,13 @@ status_t POWER_EnterDeepSleep(const power_deep_sleep_config_t *config);
  * @brief Enter Power Down mode.
  *
  * On successful entry the CPU does not return: wakeup triggers a fast PoR.
- * Returns @ref kStatus_Fail before executing WFI if the CSSI/ELS LP handshake
- * denies entry (only possible when bypass is disabled via
- * @ref POWER_SetCssiLpHandshakeBypass). In the default (bypass=true) state
- * this function always proceeds to WFI.
+ * A failed PMIC standby hook restores the preceding Run policy's body
+ * bias (or ZBB for Low Leakage) before returning its failure. Body-bias update/restoration
+ * errors are propagated. Successful PoR wakeup reloads the ROM configuration.
  *
  * @param config  Pointer to power down configuration.  Must not be NULL.
- * @retval kStatus_Fail  CSSI denied LP entry (bypass=false only).
+ * @retval kStatus_Fail CSSI or body-bias update/restoration failed.
+ * @retval kStatus_Timeout Body-bias update timed out when configured.
  */
 status_t POWER_EnterPowerDown(const power_down_config_t *config);
 
@@ -1343,12 +1573,13 @@ status_t POWER_EnterPowerDown(const power_down_config_t *config);
  * On successful entry the CPU does not return: wakeup via PMIC restoring
  * VDD_PMU triggers a PoR.  Configure VBATCON wakeup latches directly before
  * calling this function.
- * Returns @ref kStatus_Fail before executing WFI if the CSSI/ELS LP handshake
- * denies entry (only possible when bypass is disabled via
- * @ref POWER_SetCssiLpHandshakeBypass).
+ * A failed PMIC standby hook restores the preceding Run policy's body
+ * bias (or ZBB for Low Leakage) before returning its failure. Body-bias update/restoration
+ * errors are propagated. Successful PoR wakeup reloads the ROM configuration.
  *
  * @param config  Pointer to deep power down configuration.  Must not be NULL.
- * @retval kStatus_Fail  CSSI denied LP entry (bypass=false only).
+ * @retval kStatus_Fail CSSI or body-bias update/restoration failed.
+ * @retval kStatus_Timeout Body-bias update timed out when configured.
  */
 status_t POWER_EnterDeepPowerDown(const power_deep_power_down_config_t *config);
 
@@ -1371,6 +1602,15 @@ status_t POWER_EnterDeepPowerDown(const power_deep_power_down_config_t *config);
  */
 status_t POWER_EnterLowPowerMode(power_low_power_mode_t lowPowerMode, const void *lpModeConfig);
 
+/*!
+ * @brief Set the low-power mode for a memory region.
+ *
+ * @param mem  Target memory region.
+ * @param mode  Low-power mode to set.
+ * @retval kStatus_Success         Operation completed successfully.
+ * @retval kStatus_InvalidArgument Invalid memory region or power mode.
+ */
+status_t POWER_SetMemoryLowPowerMode(power_memory_t mem, memcon_power_mode_t mode);
 /*! @} */
 
 #if defined(__cplusplus)
