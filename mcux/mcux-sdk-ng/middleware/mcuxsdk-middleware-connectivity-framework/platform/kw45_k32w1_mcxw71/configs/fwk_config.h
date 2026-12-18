@@ -27,6 +27,10 @@
 /* Platform requires a power-domain wakeup sequence prior to access */
 #define gPlatformRequiresPowerDomainWakeup 1
 
+/* Platform requires the host to notify the NBU that it is entering power down
+ * (via PLATFORM_SetLowPowerFlag()) */
+#define gPlatformRequiresPowerDownFlag_d 1
+
 /* Defines the calibration duration of the ADC, it will block the task during this time in milisec before trigger the
  * ADC on a channel*/
 #define gSensorsAdcCalibrationDurationInMs_c 4U
@@ -47,6 +51,11 @@
 #if !defined(gPlatformUseHwParameter_d)
 #define gPlatformUseHwParameter_d 1
 #endif
+
+#if !defined(gPlatformUseDevMgr_d)
+#define gPlatformUseDevMgr_d 1
+#endif
+
 /*
  * gHwParamsProdDataMainFlashMode_c HWParameters PROD_DATA remain at top of main flash,
  * where the linker script defines PROD_DATA_BASE_ADDR.

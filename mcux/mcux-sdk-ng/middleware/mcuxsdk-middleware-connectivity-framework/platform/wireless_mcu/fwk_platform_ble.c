@@ -18,6 +18,9 @@
 #include "fwk_platform_ble.h"
 #include "fwk_platform_ics.h"
 #include "fwk_debug.h"
+#if defined(gPlatformUseDevMgr_d) && (gPlatformUseDevMgr_d != 0)
+#include "fwk_devmgr.h"
+#endif
 
 #if defined(gPlatformHciUseWorkqueueRxProcessing_d) && (gPlatformHciUseWorkqueueRxProcessing_d > 0)
 #include "fwk_workq.h"
@@ -41,15 +44,21 @@
 /* Check if __st is negative,  if true, apply 4 bits shift and add new __error_code,
     assert in debug and break
    Shall be called in a do while(0) bracket */
-#define CHECK_AND_RAISE_ERROR(__st, __error_code)                                                                 \
-    {                                                                                                             \
-        if ((__st) < 0)                                                                                           \
-        {                                                                                                         \
-            assert(false);                                                                                        \
-            uint32_t _encoded = (((uint32_t)(-(__st)) << 4) | (uint32_t)(-(__error_code))) & (uint32_t)INT32_MAX; \
-            (__st)            = -(int)_encoded;                                                                   \
-            break;                                                                                                \
-        }                                                                                                         \
+#define CHECK_AND_RAISE_ERROR(__st, __error_code)                                                \
+    {                                                                                            \
+        if ((__st) < 0)                                                                          \
+        {                                                                                        \
+            assert(false);                                                                       \
+            /* Compute magnitudes via 64-bit negation so a possible INT_MIN status cannot        \
+             * overflow the sign negation. Mask the status magnitude to 27 bits before the 4-bit \
+             * shift so ((_st_mag << 4) | _err_mag) can never exceed INT32_MAX, which keeps      \
+             * (int)_encoded non-negative and the returned -(int)_encoded from underflowing. */  \
+            uint32_t _st_mag  = (uint32_t)(-((int64_t)(__st))) & 0x07FFFFFFUL;                   \
+            uint32_t _err_mag = (uint32_t)(-((int64_t)(__error_code))) & 0x0FUL;                 \
+            uint32_t _encoded = ((_st_mag << 4) | _err_mag) & (uint32_t)INT32_MAX;               \
+            (__st)            = -(int)_encoded;                                                  \
+            break;                                                                               \
+        }                                                                                        \
     }
 
 /* Raise error with status update , shift previous status by 4 bits and OR with new error code.
@@ -193,10 +202,8 @@ int PLATFORM_InitBle(void)
         CHECK_AND_RAISE_ERROR(status, -9);
 #endif
 
-#if defined(gPlatformUseHwParameter_d) && (gPlatformUseHwParameter_d > 0)
-        /* Update 32MHz trim value with the one stored in HW parameters */
-        PLATFORM_LoadHwParams();
-#endif
+        /* Update 32MHz trim value with the one stored in HW parameters or CFPA */
+        PLATFORM_Xtal32MHzInit();
 
 #if defined(gPlatformSetBleMaxTxPowerAtInit_d) && (gPlatformSetBleMaxTxPowerAtInit_d > 0)
         PLATFORM_SetBleMaxTxPower((int8_t)gAppMaxTxPowerDbm_c);
@@ -349,6 +356,19 @@ void PLATFORM_SetBleMaxTxPower(int8_t max_tx_power)
     (void)max_tx_power;
 #endif
 }
+
+#if defined(gPlatformUseDevMgr_d) && (gPlatformUseDevMgr_d != 0)
+/*!
+ * \brief PLATFORM_GetBDAddr deprecated replaced by DEVMGR_GetBdAddress.
+ *
+ * \note kept for backward compatibility.
+ *
+ */
+void PLATFORM_GetBDAddr(uint8_t *bleDeviceAddress)
+{
+    (void)DEVMGR_GetBdAddress(bleDeviceAddress, NULL);
+}
+#endif
 
 /* -------------------------------------------------------------------------- */
 /*                              Private functions                             */

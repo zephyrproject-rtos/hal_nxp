@@ -123,6 +123,23 @@ uint64_t PLATFORM_GetMaxTimeStamp(void)
 #endif /* TIMER_PORT_TYPE_CTIMER */
 }
 
+uint64_t PLATFORM_GetTimeStampDeltaUs(uint64_t timestamp0, uint64_t timestamp1)
+{
+    uint64_t duration_us;
+
+    if (timestamp1 >= timestamp0)
+    {
+        duration_us = timestamp1 - timestamp0;
+    }
+    else
+    {
+        /* Counter wrapped: PLATFORM_GetMaxTimeStamp() is the last valid counter value */
+        duration_us = PLATFORM_GetMaxTimeStamp() - timestamp0 + timestamp1 + 1U;
+    }
+    /* No FRO6M ratio correction on this platform */
+    return duration_us;
+}
+
 void PLATFORM_Delay(uint64_t delayUs)
 {
     SDK_DelayAtLeastUs((uint32_t)delayUs, SystemCoreClock);
@@ -210,4 +227,22 @@ int PLATFORM_ReinitCrypto(void)
 int PLATFORM_ResetCrypto(void)
 {
     return PLATFORM_ReinitCrypto();
+}
+
+/* Application callback used to report errors returned by platform functions. */
+PLATFORM_ErrorCallback_t pfPlatformErrorCallback = NULL;
+
+void PLATFORM_RegisterErrorCallback(PLATFORM_ErrorCallback_t cb)
+{
+    pfPlatformErrorCallback = cb;
+}
+
+void PLATFORM_GetResetCause(PLATFORM_ResetStatus_t *reset_status)
+{
+    if (reset_status != NULL)
+    {
+        /* Low power / RAMOFF wakeup detection is not available on this device yet,
+         * so every reset is reported as a regular device reset. */
+        *reset_status = PLATFORM_DeviceReset;
+    }
 }
