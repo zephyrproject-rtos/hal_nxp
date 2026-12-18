@@ -1431,6 +1431,9 @@
 	/omit-if-no-ref/ iomuxc_pdm_clk_mqs_left_mqs1_left: IOMUXC_PDM_CLK_MQS_LEFT_MQS1_LEFT {
 		pinmux = <0x443c020c 1 0x0 0 0x443c043c>;
 	};
+	/omit-if-no-ref/ iomuxc_pdm_clk_pdm_clk_pdm_clk: IOMUXC_PDM_CLK_PDM_CLK_PDM_CLK {
+		pinmux = <0x443c020c 0 0x0 0 0x443c043c>;
+	};
 	/omit-if-no-ref/ iomuxc_sai1_rxd0_gpio_io_gpio1_io_14: IOMUXC_SAI1_RXD0_GPIO_IO_GPIO1_IO_14 {
 		pinmux = <0x443c0224 5 0x0 0 0x443c0454>;
 	};
