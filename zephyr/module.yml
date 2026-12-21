@@ -30,53 +30,53 @@ blobs:
 
 #For RW61x
   - path: rw61x/rw61x_sb_ble_15d4_combo_a2.bin
-    sha256: 2efac0d771e371377d57159c40f0909c7ecc6f6b950ce69ed2a3e02ac7eb686a
+    sha256: eca34a3a2c05885c3159dc6ca827bf181c6d0c6671d3df5c24176bbf5645a8b8
     type: img
     version: '1.0'
     license-path: zephyr/blobs/license/LA_OPT_NXP_Software_License.txt
-    url: https://github.com/NXP/wifi_nb_fw/raw/nxp-v4.4.3/rw61x/rw61x_sb_ble_15d4_combo_a2.bin
+    url: https://github.com/NXP/wifi_nb_fw/raw/nxp-v4.5.0/rw61x/rw61x_sb_ble_15d4_combo_a2.bin
     description: "BLE and 15.4 combo firmware for RW612 A2 boards"
-    doc-url: https://github.com/NXP/wifi_nb_fw/blob/nxp-v4.4.3/readme.txt
+    doc-url: https://github.com/NXP/wifi_nb_fw/blob/nxp-v4.5.0/readme.txt
   - path: rw61x/rw61x_sb_ble_15d4_combo_a2_compressed.bin
-    sha256: 66e96dadd8aa9429c1e4ae99fbc128623065eda0fa88c34f697cd6e26ba58b16
+    sha256: 2ff333a8e9db987ea6eeb9ca106f73ee170f59d2f0902a2f4b674bb6b325a745
     type: img
     version: '1.0'
     license-path: zephyr/blobs/license/LA_OPT_NXP_Software_License.txt
-    url: https://github.com/NXP/wifi_nb_fw/raw/nxp-v4.4.3/rw61x/rw61x_sb_ble_15d4_combo_a2_compressed.bin
+    url: https://github.com/NXP/wifi_nb_fw/raw/nxp-v4.5.0/rw61x/rw61x_sb_ble_15d4_combo_a2_compressed.bin
     description: "BLE and 15.4 combo firmware for RW612 A2 boards"
-    doc-url: https://github.com/NXP/wifi_nb_fw/blob/nxp-v4.4.3/readme.txt
+    doc-url: https://github.com/NXP/wifi_nb_fw/blob/nxp-v4.5.0/readme.txt
   - path: rw61x/rw61x_sb_ble_a2.bin
-    sha256: 5482324fd26ee61529316e99ac44f6ad8b73f6f108f4c6d3f24388785aa18797
+    sha256: 8b59771457ee802ca24d3ea9dca9b6aabd1583f3617111befc88f3d1227f71a3
     type: img
     version: '1.0'
     license-path: zephyr/blobs/license/LA_OPT_NXP_Software_License.txt
-    url: https://github.com/NXP/wifi_nb_fw/raw/nxp-v4.4.3/rw61x/rw61x_sb_ble_a2.bin
+    url: https://github.com/NXP/wifi_nb_fw/raw/nxp-v4.5.0/rw61x/rw61x_sb_ble_a2.bin
     description: "BLE firmware for RW612 A2 boards"
-    doc-url: https://github.com/NXP/wifi_nb_fw/blob/nxp-v4.4.3/readme.txt
+    doc-url: https://github.com/NXP/wifi_nb_fw/blob/nxp-v4.5.0/readme.txt
   - path: rw61x/rw61x_sb_ble_a2_compressed.bin
-    sha256: ee6a0a2c92c8058ec42c1fd02a415af8cacd5eca4343800322d2f3303e43dec7
+    sha256: a97650cee08f32dec9e30b98341913a4e341a059d968c4db35deb6ed51ec5595
     type: img
     version: '1.0'
     license-path: zephyr/blobs/license/LA_OPT_NXP_Software_License.txt
-    url: https://github.com/NXP/wifi_nb_fw/raw/nxp-v4.4.3/rw61x/rw61x_sb_ble_a2_compressed.bin
+    url: https://github.com/NXP/wifi_nb_fw/raw/nxp-v4.5.0/rw61x/rw61x_sb_ble_a2_compressed.bin
     description: "BLE firmware for RW612 A2 boards"
-    doc-url: https://github.com/NXP/wifi_nb_fw/blob/nxp-v4.4.3/readme.txt
+    doc-url: https://github.com/NXP/wifi_nb_fw/blob/nxp-v4.5.0/readme.txt
   - path: rw61x/rw61x_sb_wifi_a2.bin
-    sha256: deaf82a348d11cf92bff1fcf9aa080c6db82e5ff3b6a78528262dc16899d2980
+    sha256: 8804c6a76e033c64ff0c5c7aa187aea2d22838123dcc98173055406a42bb958c
     type: img
     version: '1.0'
     license-path: zephyr/blobs/license/LA_OPT_NXP_Software_License.txt
-    url: https://github.com/NXP/wifi_nb_fw/raw/nxp-v4.4.3/rw61x/rw61x_sb_wifi_a2.bin
+    url: https://github.com/NXP/wifi_nb_fw/raw/nxp-v4.5.0/rw61x/rw61x_sb_wifi_a2.bin
     description: "WiFi firmware for RW612 A2 boards"
-    doc-url: https://github.com/NXP/wifi_nb_fw/blob/nxp-v4.4.3/readme.txt
+    doc-url: https://github.com/NXP/wifi_nb_fw/blob/nxp-v4.5.0/readme.txt
   - path: rw61x/rw61x_sb_wifi_a2_compressed.bin
-    sha256: d35688c7ff6ee370e856f5c9bd134d4cc18db9382193e358a5311b8361de1b6f
+    sha256: 5f39c416fb97a68016024824c6d31aa3be63c7737f7364b0b1c1c50fa0a5387b
     type: img
     version: '1.0'
     license-path: zephyr/blobs/license/LA_OPT_NXP_Software_License.txt
-    url: https://github.com/NXP/wifi_nb_fw/raw/nxp-v4.4.3/rw61x/rw61x_sb_wifi_a2_compressed.bin
+    url: https://github.com/NXP/wifi_nb_fw/raw/nxp-v4.5.0/rw61x/rw61x_sb_wifi_a2_compressed.bin
     description: "WiFi firmware for RW612 A2 boards"
-    doc-url: https://github.com/NXP/wifi_nb_fw/blob/nxp-v4.4.3/readme.txt
+    doc-url: https://github.com/NXP/wifi_nb_fw/blob/nxp-v4.5.0/readme.txt
   - path: rw61x/libieee/libieee-802.15.4_MAC_intf.a
     sha256: 5d6256eb95c8817a62600a0bfe2e2afb156af260e2dff5e61ffa802a8f635180
     type: lib
@@ -182,29 +182,29 @@ blobs:
 
 #For IW612
   - path: nw61x/sd_w61x.bin.se
-    sha256: 1563a4bc7c295da16db40821da034c99a4a99159d40cbb8099a71239ebb3c29a
+    sha256: b841d220c2def63c5414a50b09c95caf443d1194564e41215020f8aa98fe00ea
     type: img
     version: '1.0'
     license-path: zephyr/blobs/license/LA_OPT_NXP_Software_License.txt
-    url: https://github.com/NXP/wifi_nb_fw/raw/refs/tags/nxp-v4.4.3/nw61x/sd_w61x.bin.se
+    url: https://github.com/NXP/wifi_nb_fw/raw/refs/tags/nxp-v4.5.0/nw61x/sd_w61x.bin.se
     description: "Wi-Fi firmware for NW61x A1 boards"
-    doc-url: https://github.com/NXP/wifi_nb_fw/blob/nxp-v4.4.3/readme.txt
+    doc-url: https://github.com/NXP/wifi_nb_fw/blob/nxp-v4.5.0/readme.txt
   - path: nw61x/uartspi_n61x.bin.se
-    sha256: a53925d81761b82d8e4cba9e6f100d1d71454bca6c76c6cfa319c082d7b479cd
+    sha256: 712fb8820f3f53fca04c845674f91b29372daebc8bce949f73c541084c2245fa
     type: img
     version: '1.0'
     license-path: zephyr/blobs/license/LA_OPT_NXP_Software_License.txt
-    url: https://github.com/NXP/wifi_nb_fw/raw/refs/tags/nxp-v4.4.3/nw61x/uartspi_n61x.bin.se
+    url: https://github.com/NXP/wifi_nb_fw/raw/refs/tags/nxp-v4.5.0/nw61x/uartspi_n61x.bin.se
     description: "BT firmware for NW61x A1 boards"
-    doc-url: https://github.com/NXP/wifi_nb_fw/blob/nxp-v4.4.3/readme.txt
+    doc-url: https://github.com/NXP/wifi_nb_fw/blob/nxp-v4.5.0/readme.txt
   - path: nw61x/sduart_nw61x.bin.se
-    sha256: e740929459db8bdc438a441cd71f2ad56f6e2223cb263b7003a2c292b2dcabc9
+    sha256: f8780d1e754c102b6ff21f9178a19857a7db069521d951498ef7bb40c35031e4
     type: img
     version: '1.0'
     license-path: zephyr/blobs/license/LA_OPT_NXP_Software_License.txt
-    url: https://github.com/NXP/wifi_nb_fw/raw/refs/tags/nxp-v4.4.3/nw61x/sduart_nw61x.bin.se
+    url: https://github.com/NXP/wifi_nb_fw/raw/refs/tags/nxp-v4.5.0/nw61x/sduart_nw61x.bin.se
     description: "Combo firmware for NW61x A1 boards"
-    doc-url: https://github.com/NXP/wifi_nb_fw/blob/nxp-v4.4.3/readme.txt
+    doc-url: https://github.com/NXP/wifi_nb_fw/blob/nxp-v4.5.0/readme.txt
 
 #For IW611 Ezurio NX611
   - path: nw61x/ezurio/sd_w61x.bin.se
@@ -231,95 +231,95 @@ blobs:
 
 #For IW416
   - path: IW416/sdIW416_wlan.bin
-    sha256: bf99334d4a338a2c5574bcceecdfc2693d7d77583dd4cd2779227e02078fc1d0
+    sha256: 2059e70c2199c8b1e225a6abeecb2ad8074eb1664aefa7f030c92c13b18f8127
     type: img
     version: '1.0'
     license-path: zephyr/blobs/license/LA_OPT_NXP_Software_License.txt
-    url: https://github.com/NXP/wifi_nb_fw/raw/refs/tags/nxp-v4.4.3/IW416/sdIW416_wlan.bin
+    url: https://github.com/NXP/wifi_nb_fw/raw/refs/tags/nxp-v4.5.0/IW416/sdIW416_wlan.bin
     description: "Wi-Fi firmware for IW416 boards"
-    doc-url: https://github.com/NXP/wifi_nb_fw/blob/nxp-v4.4.3/readme.txt
+    doc-url: https://github.com/NXP/wifi_nb_fw/blob/nxp-v4.5.0/readme.txt
   - path: IW416/uartIW416_bt.bin
-    sha256: 8d6b9b8545527067268e9233fd2fef9789613ddcfe9a5ccc4231c7d212da535a
+    sha256: d0bd9b6e3b1fa3584e483d67948a1628b958e74c291b9730022f9c23be1d868f
     type: img
     version: '1.0'
     license-path: zephyr/blobs/license/LA_OPT_NXP_Software_License.txt
-    url: https://github.com/NXP/wifi_nb_fw/raw/refs/tags/nxp-v4.4.3/IW416/uartIW416_bt.bin
+    url: https://github.com/NXP/wifi_nb_fw/raw/refs/tags/nxp-v4.5.0/IW416/uartIW416_bt.bin
     description: "BT firmware for IW416 boards"
-    doc-url: https://github.com/NXP/wifi_nb_fw/blob/nxp-v4.4.3/readme.txt
+    doc-url: https://github.com/NXP/wifi_nb_fw/blob/nxp-v4.5.0/readme.txt
   - path: IW416/sduartIW416_wlan_bt.bin
-    sha256: 8436022e3f612bac2987500f7b615ebd89eaee7e5a1de7145caef5cbdde36553
+    sha256: a09929da06fffd914e14479ca0e91a5011a59fba606c83973ae6f3dbed2747f0
     type: img
     version: '1.0'
     license-path: zephyr/blobs/license/LA_OPT_NXP_Software_License.txt
-    url: https://github.com/NXP/wifi_nb_fw/raw/refs/tags/nxp-v4.4.3/IW416/sduartIW416_wlan_bt.bin
+    url: https://github.com/NXP/wifi_nb_fw/raw/refs/tags/nxp-v4.5.0/IW416/sduartIW416_wlan_bt.bin
     description: "Combo firmware for IW416 boards"
-    doc-url: https://github.com/NXP/wifi_nb_fw/blob/nxp-v4.4.3/readme.txt
+    doc-url: https://github.com/NXP/wifi_nb_fw/blob/nxp-v4.5.0/readme.txt
 
 #For IW610
   - path: IW610/sd_iw610.bin.se
-    sha256: 181dee5ded8f0651d39c0144eb8b5ae9c12773772637b885f953f66619b5c018
+    sha256: b8be913dcf811d1b50c389b2c98fe0faf8a68a15e55bd978efcaa404f0089a77
     type: img
     version: '1.0'
     license-path: zephyr/blobs/license/LA_OPT_NXP_Software_License.txt
-    url: https://github.com/NXP/wifi_nb_fw/raw/nxp-v4.4.3/IW610/sd_iw610.bin.se
+    url: https://github.com/NXP/wifi_nb_fw/raw/nxp-v4.5.0/IW610/sd_iw610.bin.se
     description: "Wi-Fi firmware for IW610 boards"
-    doc-url: https://github.com/NXP/wifi_nb_fw/blob/nxp-v4.4.3/readme.txt
+    doc-url: https://github.com/NXP/wifi_nb_fw/blob/nxp-v4.5.0/readme.txt
   - path: IW610/sd_iw610_compressed.bin.se
-    sha256: f36b3c59e632450288f87858de70ee696d5d97e4da584ad343ea6d2f2f0621aa
+    sha256: 278b016dcf4062fdd552d3dea66ce5048a31ef20588a748b5ed38c4afdae8ac2
     type: img
     version: '1.0'
     license-path: zephyr/blobs/license/LA_OPT_NXP_Software_License.txt
-    url: https://github.com/NXP/wifi_nb_fw/raw/nxp-v4.4.3/IW610/sd_iw610_compressed.bin.se
+    url: https://github.com/NXP/wifi_nb_fw/raw/nxp-v4.5.0/IW610/sd_iw610_compressed.bin.se
     description: "Wi-Fi firmware for IW610 boards"
-    doc-url: https://github.com/NXP/wifi_nb_fw/blob/nxp-v4.4.3/readme.txt
+    doc-url: https://github.com/NXP/wifi_nb_fw/blob/nxp-v4.5.0/readme.txt
   - path: IW610/uart_iw610_bt.bin.se
-    sha256: 5c2e8e603c7e3221c1c38a00f9d4c7f3347668fb96a17e115a02d5e8d17e4a36
+    sha256: c0029e9710cc3b684b4c41d7857405695a2ab457992e02f1d9acdbe499b3178d
     type: img
     version: '1.0'
     license-path: zephyr/blobs/license/LA_OPT_NXP_Software_License.txt
-    url: https://github.com/NXP/wifi_nb_fw/raw/nxp-v4.4.3/IW610/uart_iw610_bt.bin.se
+    url: https://github.com/NXP/wifi_nb_fw/raw/nxp-v4.5.0/IW610/uart_iw610_bt.bin.se
     description: "BT firmware for IW610 boards"
-    doc-url: https://github.com/NXP/wifi_nb_fw/blob/nxp-v4.4.3/readme.txt
+    doc-url: https://github.com/NXP/wifi_nb_fw/blob/nxp-v4.5.0/readme.txt
   - path: IW610/uart_iw610_bt_compressed.bin.se
-    sha256: 7f721b073f307557bb6c83a8a8a4309e5cb2335d6b2ff9ef8eade3a34e27d057
+    sha256: 50c849e5de7b8de7a744a5fdadc6c89187fbfde79d74c0bd56091f39c788bbc5
     type: img
     version: '1.0'
     license-path: zephyr/blobs/license/LA_OPT_NXP_Software_License.txt
-    url: https://github.com/NXP/wifi_nb_fw/raw/nxp-v4.4.3/IW610/uart_iw610_bt_compressed.bin.se
+    url: https://github.com/NXP/wifi_nb_fw/raw/nxp-v4.5.0/IW610/uart_iw610_bt_compressed.bin.se
     description: "BT firmware for IW610 boards"
-    doc-url: https://github.com/NXP/wifi_nb_fw/blob/nxp-v4.4.3/readme.txt
+    doc-url: https://github.com/NXP/wifi_nb_fw/blob/nxp-v4.5.0/readme.txt
   - path: IW610/sduart_iw610.bin.se
-    sha256: e3d1a112cfaec247bd4267395b545eb39bacb52905a6e8e8c89e52ddff03deca
+    sha256: 7603ca8ccfc8ec1548769cba317e63a1c957db5eaad9cd0b06807b6c1d0fd49d
     type: img
     version: '1.0'
     license-path: zephyr/blobs/license/LA_OPT_NXP_Software_License.txt
-    url: https://github.com/NXP/wifi_nb_fw/raw/nxp-v4.4.3/IW610/sduart_iw610.bin.se
+    url: https://github.com/NXP/wifi_nb_fw/raw/nxp-v4.5.0/IW610/sduart_iw610.bin.se
     description: "Combo firmware for IW610 boards"
-    doc-url: https://github.com/NXP/wifi_nb_fw/blob/nxp-v4.4.3/readme.txt
+    doc-url: https://github.com/NXP/wifi_nb_fw/blob/nxp-v4.5.0/readme.txt
   - path: IW610/sduart_iw610_compressed.bin.se
-    sha256: e7d6a9b42e39313976563de8a20368491978490f8b10cda2ced886081d5993c4
+    sha256: 29b8577e28a2d9279b75d1a763d38b9a2280bed86676ddd41bdbda0c1f0bcbf6
     type: img
     version: '1.0'
     license-path: zephyr/blobs/license/LA_OPT_NXP_Software_License.txt
-    url: https://github.com/NXP/wifi_nb_fw/raw/nxp-v4.4.3/IW610/sduart_iw610_compressed.bin.se
+    url: https://github.com/NXP/wifi_nb_fw/raw/nxp-v4.5.0/IW610/sduart_iw610_compressed.bin.se
     description: "Combo firmware for IW610 boards"
-    doc-url: https://github.com/NXP/wifi_nb_fw/blob/nxp-v4.4.3/readme.txt
+    doc-url: https://github.com/NXP/wifi_nb_fw/blob/nxp-v4.5.0/readme.txt
   - path: IW610/uartspi_iw610.bin.se
-    sha256: 4bf9e06fd7a16640707e055c5c8a2add9be71d817a864ffff57bd1cd49510f39
+    sha256: 1c7c5d23ab78f61c8a822b86bb2fd04fef7dff7dc0612bab555f7e86107968b4
     type: img
     version: '1.0'
     license-path: zephyr/blobs/license/LA_OPT_NXP_Software_License.txt
-    url: https://github.com/NXP/wifi_nb_fw/raw/nxp-v4.4.3/IW610/uartspi_iw610.bin.se
+    url: https://github.com/NXP/wifi_nb_fw/raw/nxp-v4.5.0/IW610/uartspi_iw610.bin.se
     description: "Wi-Fi firmware for IW610 boards (SPI interface)"
-    doc-url: https://github.com/NXP/wifi_nb_fw/blob/nxp-v4.4.3/readme.txt
+    doc-url: https://github.com/NXP/wifi_nb_fw/blob/nxp-v4.5.0/readme.txt
   - path: IW610/uartspi_iw610_compressed.bin.se
-    sha256: 98f09525f0be7cfa2eeeb50d811e0d2ad2f5def0f6ca555d2bfbb230865f2a82
+    sha256: f326843942c20e09b755ca4da729a6057fd9aef01634891835269c62dab70a17
     type: img
     version: '1.0'
     license-path: zephyr/blobs/license/LA_OPT_NXP_Software_License.txt
-    url: https://github.com/NXP/wifi_nb_fw/raw/nxp-v4.4.3/IW610/uartspi_iw610_compressed.bin.se
+    url: https://github.com/NXP/wifi_nb_fw/raw/nxp-v4.5.0/IW610/uartspi_iw610_compressed.bin.se
     description: "Wi-Fi firmware for IW610 boards (SPI interface)"
-    doc-url: https://github.com/NXP/wifi_nb_fw/blob/nxp-v4.4.3/readme.txt
+    doc-url: https://github.com/NXP/wifi_nb_fw/blob/nxp-v4.5.0/readme.txt
 
 #For imx-boot-firmware
   - path: imx-boot-firmware/imx95-evk-boot-firmware-6.12.34-2.1.0.bin
