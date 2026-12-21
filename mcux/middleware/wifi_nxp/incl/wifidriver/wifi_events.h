@@ -39,6 +39,8 @@ enum wifi_event
     WIFI_EVENT_SCAN_START,
     /** Scan Result */
     WIFI_EVENT_SCAN_RESULT,
+    /** Schedule Scan Result */
+    WIFI_EVENT_SCHED_SCAN_RESULT,
     /** Survey Result Get */
     WIFI_EVENT_SURVEY_RESULT_GET,
     /** Get hardware spec */

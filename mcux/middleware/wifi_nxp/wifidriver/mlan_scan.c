@@ -777,11 +777,28 @@ static mlan_status wlan_scan_channel_list(IN mlan_private *pmpriv,
 #if CONFIG_BG_SCAN
     if (pmpriv->roaming_configured)
     {
-        pmpriv->roaming_configured = MFALSE;
         /* Cancel bg scan */
         ret = wifi_stop_bgscan();
         if (ret)
             return MLAN_STATUS_FAILURE;
+
+        pmpriv->roaming_configured = MFALSE;
+
+#if CONFIG_WPA_SUPP
+        if (pmpriv->sched_scanning)
+        {
+            pmpriv->sched_scanning   = MFALSE;
+            pmpriv->bg_scan_start    = MFALSE;
+            pmpriv->bg_scan_reported = MFALSE;
+
+            /* Explicit cancellation does not generate a FW stopped event. */
+            if (wm_wifi.if_priv && wm_wifi.supp_if_callbk_fns &&
+                wm_wifi.supp_if_callbk_fns->sched_scan_stopped_callbk_fn)
+            {
+                wm_wifi.supp_if_callbk_fns->sched_scan_stopped_callbk_fn(wm_wifi.if_priv);
+            }
+        }
+#endif
     }
 #endif
 

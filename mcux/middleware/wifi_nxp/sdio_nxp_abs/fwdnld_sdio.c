@@ -205,6 +205,7 @@ static fwdnld_intf_ret_t sdio_fwdnld_check_reload(fwdnld_intf_t *intf, uint8_t f
 {
     t_u32 poll_num = 10;
     int32_t ret;
+    fwdnld_intf_ret_t status = FWDNLD_INTF_SUCCESS;
 
     /* Check if firmware is already running */
     ret = wlan_sdio_check_fw_status(poll_num);
@@ -223,16 +224,26 @@ static fwdnld_intf_ret_t sdio_fwdnld_check_reload(fwdnld_intf_t *intf, uint8_t f
         else
         {
             PRINTF("WLAN FW already running! Skip FW download\r\n");
-            PRINTF("FW download skipped because fly wire is not connected from MCU to Wi-Fi SoC\r\n");
-            return FWDNLD_INTF_SKIP;
+            PRINTF("Please check the OOB reset configuration and wiring\r\n");
+            status = FWDNLD_INTF_SKIP;
         }
     }
-    else if (fw_reload == FW_RELOAD_NO_EMULATION)
+
+    /*
+     * Restore the SDIO interface after OOB reset, including when
+     * firmware download is skipped to reuse the resident firmware.
+     */
+    if (fw_reload == FW_RELOAD_NO_EMULATION)
     {
         ret = wlan_sdio_probe();
+        if (ret != FWDNLD_INTF_SUCCESS)
+        {
+            sdio_io_e("SDIO probe failed");
+            return FWDNLD_INTF_FAIL;
+        }
     }
 
-    return FWDNLD_INTF_SUCCESS;
+    return status;
 }
 #endif
 

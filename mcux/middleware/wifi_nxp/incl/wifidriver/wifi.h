@@ -1413,6 +1413,8 @@ int wifi_set_rf_xtal(const uint8_t xtal_cal);
 
 int wifi_get_rf_xtal(uint8_t *extension, uint8_t *xtal_cal);
 
+int wifi_get_rf_disable_11ax(void);
+
 int wifi_set_rf_bandwidth(const uint8_t bandwidth);
 
 int wifi_get_rf_bandwidth(uint8_t *bandwidth);

@@ -4116,18 +4116,19 @@ typedef MLAN_PACK_START struct _HostCmd_DS_802_11_HS_CFG_ENH
 /** SNMP_MIB_INDEX */
 typedef enum _SNMP_MIB_INDEX
 {
-    OpRateSet_i     = 1,
-    DtimPeriod_i    = 3,
-    RtsThresh_i     = 5,
-    ShortRetryLim_i = 6,
-    LongRetryLim_i  = 7,
-    FragThresh_i    = 8,
-    Dot11D_i        = 9,
-    Dot11H_i        = 10,
-    WwsMode_i       = 17,
-    Thermal_i       = 34,
-    ECSAEnable_i    = 42,
-    StopDeauth_i    = 44,
+    OpRateSet_i        = 1,
+    DtimPeriod_i       = 3,
+    RtsThresh_i        = 5,
+    ShortRetryLim_i    = 6,
+    LongRetryLim_i     = 7,
+    FragThresh_i       = 8,
+    Dot11D_i           = 9,
+    Dot11H_i           = 10,
+    WwsMode_i          = 17,
+    Thermal_i          = 34,
+    ECSAEnable_i       = 42,
+    StopDeauth_i       = 44,
+    User_band_config_i = 49,
 } SNMP_MIB_INDEX;
 
 #if CONFIG_TURBO_MODE
@@ -6794,6 +6795,7 @@ typedef MLAN_PACK_START struct _MrvlIEtypes_action_chan_switch_t
 #define MFG_CMD_WRITE_PATCH_BLOCK_OTP    0x1093
 #define MFG_CMD_RX_MAC_FILTER        0x102F
 #define MFG_CMD_RFXTAL_CTRL          0x1037
+#define MFG_CMD_OTP_FEATURE_CTRL     0x1300
 
 typedef MLAN_PACK_START struct _HostCmd_DS_MFG_CMD_GENERIC_CFG
 {

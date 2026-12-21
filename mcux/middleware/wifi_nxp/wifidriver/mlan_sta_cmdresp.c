@@ -316,6 +316,7 @@ mlan_status wlan_ret_mfg(pmlan_private pmpriv, HostCmd_DS_COMMAND *resp, void *p
         case MFG_CMD_RFPWR:
         case MFG_CMD_WRITE_PATCH_BLOCK_OTP:
         case MFG_CMD_RFXTAL_CTRL:
+        case MFG_CMD_OTP_FEATURE_CTRL:
         case MFG_CMD_RX_MAC_FILTER:
             break;
         default:
@@ -426,6 +427,12 @@ static mlan_status wlan_ret_802_11_snmp_mib(IN pmlan_private pmpriv,
             pmpriv->adapter->state_11h.is_master_radar_det_active = (ul_temp & MASTER_RADAR_DET_MASK) ? MTRUE : MFALSE;
             pmpriv->adapter->state_11h.is_slave_radar_det_active  = (ul_temp & SLAVE_RADAR_DET_MASK) ? MTRUE : MFALSE;
         }
+    }
+
+    if (oid == User_band_config_i)
+    {
+        ul_temp = wlan_le16_to_cpu(*((t_u16 *)(void *)(psmib->value)));
+        PRINTM(MINFO, "SNMP_RESP: user defined bandcfg =0x%x\n", ul_temp);
     }
 
     if (pioctl_buf != NULL)

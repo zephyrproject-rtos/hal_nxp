@@ -335,6 +335,7 @@ static mlan_status wlan_cmd_mfg(pmlan_private pmpriv, HostCmd_DS_COMMAND *cmd, t
         case MFG_CMD_RADIO_MODE_CFG:
         case MFG_CMD_WRITE_PATCH_BLOCK_OTP:
         case MFG_CMD_RFXTAL_CTRL:
+        case MFG_CMD_OTP_FEATURE_CTRL:
             break;
         default:
             ret = MLAN_STATUS_FAILURE;
@@ -500,6 +501,17 @@ static mlan_status wlan_cmd_802_11_snmp_mib(
                 psnmp_mib->query_type                  = wlan_cpu_to_le16(HostCmd_ACT_GEN_SET);
                 psnmp_mib->buf_size                    = wlan_cpu_to_le16(sizeof(t_u16));
                 ul_temp                                = *(t_u32 *)pdata_buf;
+                *((t_u16 *)(void *)(psnmp_mib->value)) = wlan_cpu_to_le16((t_u16)ul_temp);
+                cmd->size += (t_u16)sizeof(t_u16);
+            }
+            break;
+        case User_band_config_i:
+            psnmp_mib->oid = wlan_cpu_to_le16((t_u16)User_band_config_i);
+            if (cmd_action == HostCmd_ACT_GEN_SET)
+            {
+                psnmp_mib->query_type                 = wlan_cpu_to_le16(HostCmd_ACT_GEN_SET);
+                psnmp_mib->buf_size                   = wlan_cpu_to_le16(sizeof(t_u16));
+                ul_temp                              = *(t_u16 *)pdata_buf;
                 *((t_u16 *)(void *)(psnmp_mib->value)) = wlan_cpu_to_le16((t_u16)ul_temp);
                 cmd->size += (t_u16)sizeof(t_u16);
             }

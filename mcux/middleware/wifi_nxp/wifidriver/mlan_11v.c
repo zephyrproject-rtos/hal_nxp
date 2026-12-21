@@ -347,6 +347,7 @@ int wlan_send_mgmt_bss_trans_query(mlan_private *pmpriv, t_u8 query_reason)
     wlan_mgmt_pkt *pmgmt_pkt_hdr = MNULL;
     t_u8 *pos                    = MNULL;
     int meas_pkt_len             = 0;
+    int ret                      = (int)MLAN_STATUS_SUCCESS;
 
     if (pmpriv->bss_index != (t_u8)MLAN_BSS_ROLE_STA || pmpriv->media_connected != MTRUE)
     {
@@ -379,15 +380,23 @@ int wlan_send_mgmt_bss_trans_query(mlan_private *pmpriv, t_u8 query_reason)
 
     meas_pkt_len           = pos - (t_u8 *)pmgmt_pkt_hdr;
     pkt_len                = (t_u16)meas_pkt_len;
+    if (pkt_len < (t_u16)sizeof(pmgmt_pkt_hdr->frm_len))
+    {
+        wifi_e("Invalid packet length");
+        ret = (int)MLAN_STATUS_FAILURE;
+        goto cleanup;
+    }
     pmgmt_pkt_hdr->frm_len = pkt_len - (t_u16)sizeof(pmgmt_pkt_hdr->frm_len);
 
     (void)wifi_inject_frame(WLAN_BSS_TYPE_STA, (t_u8 *)pmgmt_pkt_hdr, pkt_len);
+
+cleanup:
 #if !CONFIG_MEM_POOLS
     OSA_MemoryFree(pmgmt_pkt_hdr);
 #else
     OSA_MemoryPoolFree(buf_1536_MemoryPool, pmgmt_pkt_hdr);
 #endif
 
-    return (int)MLAN_STATUS_SUCCESS;
+    return ret;
 }
 #endif /* CONFIG_11V */

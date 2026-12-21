@@ -158,6 +158,19 @@ static mlan_status wlan_radio_ioctl_band_cfg(IN pmlan_adapter pmadapter, IN pmla
         }
         pmpriv->config_bands    = infra_band;
         pmadapter->config_bands = global_band;
+
+        if (infra_band != 0U)
+        {
+            mlan_status ret = wlan_prepare_cmd(pmpriv, HostCmd_CMD_802_11_SNMP_MIB, HostCmd_ACT_GEN_SET,
+                                               (t_u32)User_band_config_i, pioctl_req, &pmpriv->config_bands);
+            if (ret != MLAN_STATUS_SUCCESS)
+            {
+                pioctl_req->status_code = MLAN_ERROR_IOCTL_FAIL;
+            }
+            LEAVE();
+            return ret;
+        }
+
     }
     else
     {
