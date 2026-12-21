@@ -362,7 +362,8 @@ static int wlan_update_rsn_ie(mlan_private *pmpriv,
 #else
     t_u8 akm_preference[25] = {0, 0, 1, 0, 0, 0, 2, 0, 5, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4, 0, 0, 0, 0, 0, 0};
 #endif
-    int ap_mfpc = 0, ap_mfpr = 0, ret = MLAN_STATUS_SUCCESS;
+    t_u8 ap_mfpc = 0, ap_mfpr = 1;
+    int ret = MLAN_STATUS_SUCCESS;
 
 #if CONFIG_11R
     /* add FT akm types to preference list */
@@ -595,8 +596,36 @@ static int wlan_update_rsn_ie(mlan_private *pmpriv,
           pairwise_cipher_count * PAIRWISE_CIPHER_SUITE_LEN + sizeof(t_u16) + akm_suite_count * AKM_SUITE_LEN;
     prsn_cap = (t_u16 *)ptr;
 
-    ap_mfpc = ((*prsn_cap & (0x1 << MFPC_BIT)) == (0x1 << MFPC_BIT));
-    ap_mfpr = ((*prsn_cap & (0x1 << MFPR_BIT)) == (0x1 << MFPR_BIT));
+    /*
+     * Get PMF capabilities from selected AP scan security IE. The association
+     * RSNE may contain STA capabilities, not the AP capabilities needed here.
+     */
+    {
+        BSSDescriptor_t *bss = pmpriv->pattempted_bss_desc;
+        t_u8 *ap_ie;
+        _Cipher_t mcst_cipher = {0};
+        _Cipher_t ucst_cipher = {0};
+        _SecurityMode_t security_mode = {0};
+
+        if (bss == MNULL)
+        {
+            PRINTM(MERROR, "RSNE: Missing target AP descriptor\n");
+            return MLAN_STATUS_FAILURE;
+        }
+
+        ap_ie = (t_u8 *)bss->prsn_ie;
+#if !CONFIG_WPA_SUPP
+        if (pmpriv->sec_info.rsn_selector == MLAN_RSN_SELECTOR_RSNO)
+        {
+            ap_ie = (t_u8 *)bss->prsno_ie;
+        }
+        else if (pmpriv->sec_info.rsn_selector == MLAN_RSN_SELECTOR_RSNO2)
+        {
+            ap_ie = (t_u8 *)bss->prsno2_ie;
+        }
+#endif
+        process_rsn_ie(ap_ie, &mcst_cipher, &ucst_cipher, &ap_mfpc, &ap_mfpr, &security_mode);
+    }
 
     if ((!ap_mfpc && !ap_mfpr && pmpriv->pmfcfg.mfpr) || ((!ap_mfpc) && ap_mfpr) ||
         (ap_mfpc && ap_mfpr && (!pmpriv->pmfcfg.mfpc)))
@@ -658,11 +687,10 @@ static int wlan_update_rsn_ie(mlan_private *pmpriv,
     }
 
     /*
-     * If PMF is enabled but GMCS was not present in the source RSNE,
-     * append default Group Management Cipher Suite (BIP-CMAC-128).
-     * IEEE 802.11-2020 requires GMCS in Association Request when MFPC=1.
+     * Append default GMCS only when the selected AP supports PMF, local PMF
+     * is enabled, and the input RSNE does not already contain a GMCS.
      */
-    if ((pmf_mask & PMF_MASK) && !group_mgmt_cipher_suite_ptr)
+    if (ap_mfpc && (pmf_mask & PMF_MASK) && !group_mgmt_cipher_suite_ptr)
     {
         if (!pmkid_list_ptr)
         {

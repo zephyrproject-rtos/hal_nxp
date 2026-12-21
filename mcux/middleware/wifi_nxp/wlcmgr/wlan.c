@@ -2248,12 +2248,7 @@ static int do_start(struct wlan_network *network)
             wifi_uap_set_bandwidth(BANDWIDTH_20MHZ);
         }
 
-#if !CONFIG_WPA_SUPP
-        if (wifi_set_uap_rsnx_ie(network->ssid_protection) != WM_SUCCESS)
-        {
-            wlcm_e("Failed to set UAP RSNX IE for SSID protection");
-        }
-#endif
+        wlan_set_ssid_protection(network->ssid_protection, WLAN_BSS_TYPE_UAP);
 
         ret = wifi_uap_start((mlan_bss_type)network->type, network->ssid,
 #if CONFIG_P2P
@@ -6748,23 +6743,59 @@ static void wifi_process_bg_scan_stopped(struct wifi_message *msg)
 #endif
 }
 
+#if CONFIG_WPA_SUPP
+static void wlcm_process_sched_scan_result_event(struct wifi_message *msg)
+{
+    if (msg->reason == WIFI_EVENT_REASON_SUCCESS)
+    {
+        wifi_scan_process_results();
+    }
+
+    if (wm_wifi.if_priv && wm_wifi.supp_if_callbk_fns)
+    {
+        if (wm_wifi.supp_if_callbk_fns->sched_scan_done_callbk_fn)
+        {
+            wm_wifi.supp_if_callbk_fns->sched_scan_done_callbk_fn(wm_wifi.if_priv);
+        }
+
+        /*
+         * Firmware disables BG scan after a match report without a separate
+         * stopped event. Notify the supplicant to clear its scheduled scan state.
+         */
+        if (wm_wifi.supp_if_callbk_fns->sched_scan_stopped_callbk_fn)
+        {
+            wm_wifi.supp_if_callbk_fns->sched_scan_stopped_callbk_fn(wm_wifi.if_priv);
+        }
+    }
+}
+#endif
+
 static void wlcm_process_bg_scan_report(void)
 {
     wifi_send_scan_query();
-#if CONFIG_WPA_SUPP
-    wm_wifi.supp_if_callbk_fns->sched_scan_done_callbk_fn(wm_wifi.if_priv);
-#endif
 }
 #endif
 
 static void wlcm_process_get_hw_spec_event(void)
 {
+    mlan_private *pmpriv = mlan_adap->priv[0];
+
 #if CONFIG_WMM
     (void)wifi_wmm_init();
 #endif
 
     /* Set Tx Power Limits in Wi-Fi firmware */
     (void)wlan_set_wwsm_txpwrlimit();
+
+    /* Synchronize the initial band policy before reporting initialization success. */
+    if ((pmpriv->config_bands != 0U) &&
+        (wlan_prepare_cmd(pmpriv, HostCmd_CMD_802_11_SNMP_MIB, HostCmd_ACT_GEN_SET,
+                          (t_u32)User_band_config_i, NULL, &pmpriv->config_bands) != MLAN_STATUS_SUCCESS))
+    {
+        wlcm_e("Failed to set initial band configuration");
+        CONNECTION_EVENT(WLAN_REASON_INITIALIZATION_FAILED, NULL);
+        return;
+    }
     CONNECTION_EVENT(WLAN_REASON_INITIALIZED, NULL);
 }
 
@@ -7171,8 +7202,13 @@ static enum cm_sta_state handle_message(struct wifi_message *msg)
             wlcm_d("got event: scan result");
             wlcm_process_scan_result_event(msg, &next);
             break;
-
 #if CONFIG_WPA_SUPP
+#if CONFIG_BG_SCAN
+        case WIFI_EVENT_SCHED_SCAN_RESULT:
+            wlcm_d("got event: sched scan result");
+            wlcm_process_sched_scan_result_event(msg);
+            break;
+#endif
         case WIFI_EVENT_SURVEY_RESULT_GET:
             wifi_survey_result_get(msg);
             break;
@@ -13773,6 +13809,11 @@ int wlan_get_rf_xtal(uint8_t *extension, uint8_t *xtal_cal)
         return -WM_FAIL;
 
     return wifi_get_rf_xtal(extension, xtal_cal);
+}
+
+int wlan_get_rf_disable_11ax(void)
+{
+    return wifi_get_rf_disable_11ax();
 }
 
 int wlan_get_rf_bandwidth(uint8_t *bandwidth)

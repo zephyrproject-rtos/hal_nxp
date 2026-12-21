@@ -19,7 +19,7 @@
 #include <wifi_events.h>
 #include <wifi.h>
 
-#define WLAN_DRV_VERSION "v1.3.r54.z_up.p7"
+#define WLAN_DRV_VERSION "v1.3.r54.z_up.p9"
 
 #if CONFIG_WPA2_ENTP
 #include <wm_mbedtls_helper_api.h>
@@ -5413,6 +5413,17 @@ int wlan_set_rf_xtal(const uint8_t xtal_cal);
  *
  */
 int wlan_get_rf_xtal(uint8_t *extension, uint8_t *xtal_cal);
+
+/**
+ * Gets whether 11ax is disabled in Wi-Fi firmware in RF test mode.
+ *
+ * \note Call \ref wlan_set_rf_test_mode API before using this API.
+ *
+ * \return 0 if 11ax is disabled.
+ * \return 1 if 11ax is enabled.
+ * \return -WM_FAIL if the firmware query fails.
+ */
+int wlan_get_rf_disable_11ax(void);
 
 /**
  * Sets the RF bandwidth in Wi-Fi firmware.

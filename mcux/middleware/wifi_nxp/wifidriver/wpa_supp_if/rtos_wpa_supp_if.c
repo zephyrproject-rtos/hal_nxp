@@ -305,6 +305,9 @@ void wifi_nxp_wpa_supp_event_bg_scan_report(void *if_priv)
         return;
     }
 
+    /* Clear the scan-trigger flag set by the BG scan query. */
+    wifi_nxp_reset_scan_flag();
+
     wpa_printf(MSG_INFO, "wifi_nxp: BG scan report - retrieving results");
 
     /*

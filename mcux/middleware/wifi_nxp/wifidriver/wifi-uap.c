@@ -1045,6 +1045,35 @@ t_u8 wifi_get_sec_channel_offset(unsigned int chan)
     return chan_offset;
 }
 
+static void wifi_uap_ssid_protection_cfg(bool ssid_protection)
+{
+    uint32_t size = S_DS_GEN + sizeof(HostCmd_DS_SYS_CONFIG) - 1;
+
+    wifi_get_command_lock();
+    HostCmd_DS_COMMAND *cmd               = wifi_get_command_buffer();
+    cmd->command                          = wlan_cpu_to_le16(HOST_CMD_APCMD_SYS_CONFIGURE);
+    HostCmd_DS_SYS_CONFIG *sys_config_cmd = (HostCmd_DS_SYS_CONFIG *)((uintptr_t)cmd + S_DS_GEN);
+    sys_config_cmd->action                = HostCmd_ACT_GEN_SET;
+    MrvlIEtypes_RsnxParamSet_t *rsnx_tlv  = (MrvlIEtypes_RsnxParamSet_t *)sys_config_cmd->tlv_buffer;
+
+    rsnx_tlv->header.type = wlan_cpu_to_le16(TLV_TYPE_RSNX);
+    rsnx_tlv->header.len  = wlan_cpu_to_le16(3);
+    rsnx_tlv->data[0] = rsnx_tlv->data[1] = rsnx_tlv->data[2] = 0;
+    if (ssid_protection == true)
+    {
+        rsnx_tlv->data[0] |= 2;
+        rsnx_tlv->data[2] |= (0x1 << SSID_PROTECTION_OCTET3_BIT);
+    }
+
+    size += sizeof(MrvlIEtypes_RsnxParamSet_t);
+    cmd->size    = size;
+    cmd->seq_num = HostCmd_SET_SEQ_NO_BSS_INFO(0 /* seq_num */, 0 /* bss_num */, BSS_TYPE_UAP);
+
+    cmd->result  = 0x00;
+
+    wifi_wait_for_cmdresp(NULL);
+}
+
 int wifi_uap_start(mlan_bss_type type,
                    char *ssid,
                    uint8_t *mac_addr,
@@ -1124,6 +1153,11 @@ int wifi_uap_start(mlan_bss_type type,
 #endif
     }
 
+    if (pmpriv->ssid_protection == true)
+    {
+        wifi_uap_ssid_protection_cfg(true);
+    }
+
     wuap_d("Starting BSS");
     /* Start BSS */
     return wifi_uap_prepare_and_send_cmd(pmpriv, HOST_CMD_APCMD_BSS_START, HostCmd_ACT_GEN_SET, 0, NULL, NULL, type,
@@ -1179,6 +1213,12 @@ int wifi_uap_stop()
     rv = wifi_uap_prepare_and_send_cmd(pmpriv, HOST_CMD_APCMD_BSS_STOP, HostCmd_ACT_GEN_SET, 0, NULL, NULL,
                                        MLAN_BSS_TYPE_UAP, NULL);
     wifi_uap_clear_domain_info();
+
+    if (pmpriv->ssid_protection == true)
+    {
+        wifi_uap_ssid_protection_cfg(false);
+        pmpriv->ssid_protection = false;
+    }
 
     return rv;
 }
@@ -4217,6 +4257,11 @@ int wifi_nxp_stop_ap()
     {
         wuap_e("Stop BSS failed");
         return -WM_FAIL;
+    }
+
+    if (priv->ssid_protection == true)
+    {
+        priv->ssid_protection = false;
     }
     wifi_uap_clear_domain_info();
     priv->uap_host_based = MFALSE;

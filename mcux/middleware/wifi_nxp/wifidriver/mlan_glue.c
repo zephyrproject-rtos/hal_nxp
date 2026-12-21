@@ -4205,20 +4205,23 @@ int wifi_process_cmd_response(HostCmd_DS_COMMAND *resp)
             break;
             case HostCmd_CMD_802_11_SNMP_MIB:
 #if CONFIG_TURBO_MODE
-                if (resp->result == HostCmd_RESULT_OK)
+                if (wlan_le16_to_cpu(resp->params.smib.oid) == (t_u16)OID_WMM_TURBO_MODE)
                 {
-                    t_u8 *turbo_mode           = (t_u8 *)wm_wifi.cmd_resp_priv;
-                    t_u8 *tlv                  = (t_u8 *)((t_u8 *)resp + S_DS_GEN);
-                    turbo_mode_para *turbo_ptr = (turbo_mode_para *)tlv;
-                    if (turbo_ptr->action == ACTION_GET)
+                    if (resp->result == HostCmd_RESULT_OK)
                     {
-                        (void)memcpy(turbo_mode, &turbo_ptr->mode, sizeof(t_u8));
+                        t_u8 *turbo_mode           = (t_u8 *)wm_wifi.cmd_resp_priv;
+                        t_u8 *tlv                  = (t_u8 *)((t_u8 *)resp + S_DS_GEN);
+                        turbo_mode_para *turbo_ptr = (turbo_mode_para *)tlv;
+                        if (turbo_ptr->action == ACTION_GET)
+                        {
+                            (void)memcpy(turbo_mode, &turbo_ptr->mode, sizeof(t_u8));
+                        }
+                        wm_wifi.cmd_resp_status = WM_SUCCESS;
                     }
-                    wm_wifi.cmd_resp_status = WM_SUCCESS;
-                }
-                else
-                {
-                    wm_wifi.cmd_resp_status = -WM_FAIL;
+                    else
+                    {
+                        wm_wifi.cmd_resp_status = -WM_FAIL;
+                    }
                 }
 #endif
                 rv = wlan_ops_sta_process_cmdresp(pmpriv, command, resp, NULL);
@@ -4855,8 +4858,21 @@ int wifi_process_cmd_response(HostCmd_DS_COMMAND *resp)
                     {
                         wm_wifi.cmd_resp_status = WM_SUCCESS;
                         wifi_d("BG scan query complete");
+#if CONFIG_WPA_SUPP
+                        if (pmpriv->sched_scanning)
+                        {
+                            /* FW stops scheduled scanning after reporting a matching BSS. */
+                            pmpriv->sched_scanning   = MFALSE;
+                            pmpriv->bg_scan_start    = MFALSE;
+                            pmpriv->bg_scan_reported = MFALSE;
 
-                        (void)wifi_event_completion(WIFI_EVENT_SCAN_RESULT, WIFI_EVENT_REASON_SUCCESS, NULL);
+                            (void)wifi_event_completion(WIFI_EVENT_SCHED_SCAN_RESULT, WIFI_EVENT_REASON_SUCCESS, NULL);
+                        }
+                        else
+#endif
+                        {
+                            (void)wifi_event_completion(WIFI_EVENT_SCAN_RESULT, WIFI_EVENT_REASON_SUCCESS, NULL);
+                        }
                     }
                 }
                 else
@@ -7014,12 +7030,12 @@ int wifi_handle_fw_event(struct bus_message *msg)
     return WM_SUCCESS;
 }
 
-static void process_rsn_ie(t_u8 *rsn_ie,
-                           _Cipher_t *mcstCipher,
-                           _Cipher_t *ucstCipher,
-                           t_u8 *ap_mfpc,
-                           t_u8 *ap_mfpr,
-                           _SecurityMode_t *WPA_WPA2_WEP)
+void process_rsn_ie(t_u8 *rsn_ie,
+                    _Cipher_t *mcstCipher,
+                    _Cipher_t *ucstCipher,
+                    t_u8 *ap_mfpc,
+                    t_u8 *ap_mfpr,
+                    _SecurityMode_t *WPA_WPA2_WEP)
 {
     t_u8 *temp;
     t_u16 count;
@@ -7047,6 +7063,7 @@ static void process_rsn_ie(t_u8 *rsn_ie,
     t_u8 wpa3_oui0d[4]     = {0x00, 0x0f, 0xac, 0x0d};
 #endif
     t_u8 wfa_oui[3] = {0x50, 0x6f, 0x9a};
+    t_u32 rsn_cap_offset = 0;
 
     ENTER();
 
@@ -7264,12 +7281,13 @@ static void process_rsn_ie(t_u8 *rsn_ie,
 
     /* RSN Capabilities at: 2(ver) + 4(group) + 2(pw_count) + pw*4 + 2(akm_count) + akm*4
      *                    = 10 + pw*4 + akm*4 bytes of body => rsn_ie + 12 + pw*4 + akm*4 */
-    if (ie_len < (12U + pairwise_cipher_count * 4U + akm_suite_count * 4U))
+    rsn_cap_offset = 12U + (t_u32)pairwise_cipher_count * 4U + (t_u32)akm_suite_count * 4U;
+    if (ie_len < rsn_cap_offset)
     {
         goto done;
     }
-    rsn_cap = (t_u16)wlan_le16_to_cpu(
-        *(t_u16 *)(void *)(rsn_ie + 12 + (int)pairwise_cipher_count * 4 + (int)akm_suite_count * 4));
+    memcpy(&rsn_cap, &rsn_ie[rsn_cap_offset], sizeof(rsn_cap));
+    rsn_cap = (t_u16)wlan_le16_to_cpu(rsn_cap);
 
     (*ap_mfpc) |= ((rsn_cap & (0x1 << MFPC_BIT)) == (0x1 << MFPC_BIT));
     (*ap_mfpr) &= ((rsn_cap & (0x1 << MFPR_BIT)) == (0x1 << MFPR_BIT));
@@ -9017,6 +9035,7 @@ int wifi_get_mc_cfg(uint32_t *channel_time)
     if (ioctl_cfg == NULL)
     {
         wifi_put_command_lock();
+        wifi_put_cmdresp_ioctl_mutex();
         return -WM_FAIL;
     }
 
@@ -9064,6 +9083,7 @@ int wifi_set_mc_policy(const int status)
     if (ioctl_cfg == NULL)
     {
         wifi_put_command_lock();
+        wifi_put_cmdresp_ioctl_mutex();
         return -WM_FAIL;
     }
 
@@ -9133,6 +9153,7 @@ int wifi_get_mc_cfg_ext(wifi_drcs_cfg_t *drcs, int num)
     {
         wifi_e("drcs should get 2 drcs config");
         (void)wifi_put_command_lock();
+        wifi_put_cmdresp_ioctl_mutex();
         return -WM_FAIL;
     }
 
@@ -9145,6 +9166,7 @@ int wifi_get_mc_cfg_ext(wifi_drcs_cfg_t *drcs, int num)
     if (ioctl_cfg == NULL)
     {
         wifi_put_command_lock();
+        wifi_put_cmdresp_ioctl_mutex();
         return -WM_FAIL;
     }
 

@@ -681,46 +681,6 @@ int wifi_set_ssid_protection(bool enable, enum wlan_bss_type bss_type)
     return WM_SUCCESS;
 }
 
-#if UAP_SUPPORT
-int wifi_set_uap_rsnx_ie(bool enable)
-{
-    mlan_private *pmpriv = (mlan_private *)mlan_adap->priv[MLAN_BSS_TYPE_UAP];
-    mlan_status ret;
-
-    if (!enable)
-    {
-        if (pmpriv->rsnxe_index != MLAN_MGMT_IE_INVALID_IDX)
-        {
-            ret = wifi_mgmt_ie_clear(pmpriv, &pmpriv->rsnxe_index);
-            return (ret == MLAN_STATUS_SUCCESS) ? WM_SUCCESS : -WM_FAIL;
-        }
-        return WM_SUCCESS;
-    }
-
-    /*
-     * RSNX IE: element_id=244, len=3
-     *   data[0] = 0x02  (bits[3:0] = Field Length = n-1 = 2 => Ext RSN Capab is 3 octets;
-     *                    bits[7:4] = other capabs)
-     *   data[1] = 0x00  (bits 8-15, none set)
-     *   data[2] = 0x20  (bit 21 = SSID Protection)
-     */
-    t_u8 rsnx_ie[] = {
-        (t_u8)RSNX_IE,                          /* element_id = 244 */
-        0x03U,                                   /* length = 3       */
-        0x02U,                                   /* octet 1          */
-        0x00U,                                   /* octet 2          */
-        (t_u8)(0x1U << SSID_PROTECTION_OCTET3_BIT) /* octet 3       */
-    };
-
-    ret = wifi_mgmt_ie_set(pmpriv,
-                           MGMT_MASK_BEACON | MGMT_MASK_PROBE_RESP |
-                           MGMT_MASK_ASSOC_RESP | MGMT_MASK_REASSOC_RESP,
-                           rsnx_ie, sizeof(rsnx_ie),
-                           &pmpriv->rsnxe_index);
-    return (ret == MLAN_STATUS_SUCCESS) ? WM_SUCCESS : -WM_FAIL;
-}
-#endif
-
 int wifi_set_packet_filters(wifi_flt_cfg_t *flt_cfg)
 {
     (void)wifi_get_command_lock();
@@ -1844,6 +1804,42 @@ int wifi_get_rf_xtal(uint8_t *extension, uint8_t *xtal_cal)
     return -WM_FAIL;
 }
 
+static int wifi_get_feature_index(void)
+{
+    int ret;
+    wifi_mfg_cmd_generic_cfg_t wifi_mfg_cmd_generic_cfg;
+
+    (void)memset(&wifi_mfg_cmd_generic_cfg, 0x00, sizeof(wifi_mfg_cmd_generic_cfg_t));
+
+    wifi_mfg_cmd_generic_cfg.mfg_cmd = MFG_CMD_OTP_FEATURE_CTRL;
+    wifi_mfg_cmd_generic_cfg.action  = HostCmd_ACT_GEN_GET;
+
+    ret = wifi_get_set_rf_test_generic(HostCmd_ACT_GEN_GET, &wifi_mfg_cmd_generic_cfg);
+    if (ret == WM_SUCCESS && wifi_mfg_cmd_generic_cfg.error == 0)
+    {
+        return (int)(wifi_mfg_cmd_generic_cfg.data1 & 0xFFU);
+    }
+
+    wifi_e("Wifi get feature index fails, error code: 0x%x", wifi_mfg_cmd_generic_cfg.error);
+    return -WM_FAIL;
+}
+
+int wifi_get_rf_disable_11ax(void)
+{
+    int feature_index = wifi_get_feature_index();
+
+    if (feature_index < 0)
+    {
+        return -WM_FAIL;
+    }
+
+#ifdef RW610
+    return (feature_index == 2 || feature_index == 3) ? 0 : 1;
+#else
+    return 1;
+#endif
+}
+
 int wifi_set_rf_bandwidth(const uint8_t bandwidth)
 {
     int ret;
@@ -2729,7 +2725,7 @@ int wifi_send_sched_scan_cmd(nxp_wifi_trigger_sched_scan_t *params)
         pmpriv->scan_cfg.ssid_list[0].max_len = 0xff;
     }
 
-    for (i = 0; params->num_chans; i++)
+    for (i = 0; i < params->num_chans; i++)
     {
         pmpriv->scan_cfg.chan_list[i].chan_number = params->chan_list[i];
 

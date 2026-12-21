@@ -1654,12 +1654,10 @@ int wifi_reinit(const uint8_t *fw_start_addr, const size_t size)
     (void)memset(&wm_wifi, 0, sizeof(wm_wifi_t));
 
     ret = (int)sd_wifi_reinit(WLAN_TYPE_NORMAL, fw_start_addr, size, fw_reload);
-    if (ret != WM_SUCCESS)
+    /* A resident firmware image still needs host and WLAN initialization. */
+    if (ret != WM_SUCCESS && ret != MLAN_STATUS_FW_DNLD_SKIP)
     {
-        if (ret != MLAN_STATUS_FW_DNLD_SKIP)
-        {
-            wifi_e("sd_wifi_reinit failed. status code %d", ret);
-        }
+        wifi_e("sd_wifi_reinit failed. status code %d", ret);
         switch (ret)
         {
             case MLAN_CARD_CMD_TIMEOUT:
@@ -1679,9 +1677,6 @@ int wifi_reinit(const uint8_t *fw_start_addr, const size_t size)
 #endif /* CONFIG_XZ_DECOMPRESSION */
             case MLAN_STATUS_FW_NOT_READY:
                 ret = -WIFI_ERROR_FW_NOT_READY;
-                break;
-            case MLAN_STATUS_FW_DNLD_SKIP:
-                ret = -WIFI_ERROR_FW_DNLD_SKIP;
                 break;
             default:
                 PRINTM(MINFO, "Unexpected MLAN FW Status \n");

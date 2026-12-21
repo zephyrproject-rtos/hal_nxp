@@ -441,6 +441,45 @@ static void wlan_rf_xtal_get(int argc, char *argv[])
 }
 #endif
 
+static void dump_wlan_get_rf_disable_11ax_usage(void)
+{
+    (void)PRINTF("Usage:\r\n");
+    (void)PRINTF("wlan-get-rf-disable-11ax\r\n");
+}
+
+static void wlan_rf_disable_11ax_get(int argc, char *argv[])
+{
+    int ret;
+
+    (void)argv;
+
+    if (!rf_test_mode)
+    {
+        dump_wlan_set_rf_test_mode();
+        return;
+    }
+
+    if (argc != 1)
+    {
+        dump_wlan_get_rf_disable_11ax_usage();
+        return;
+    }
+
+    ret = wlan_get_rf_disable_11ax();
+    if (ret == 0)
+    {
+        (void)PRINTF("11ax disabled\r\n");
+    }
+    else if (ret == 1)
+    {
+        (void)PRINTF("11ax enabled\r\n");
+    }
+    else
+    {
+        (void)PRINTF("11ax status read failed\r\n");
+    }
+}
+
 static void dump_wlan_set_bandwidth_usage(void)
 {
     (void)PRINTF("Usage:\r\n");
@@ -1596,6 +1635,7 @@ static void wlan_rf_rx_mac_filter_set(int argc, char *argv[])
 static struct cli_command wlan_test_mode_commands[] = {
     {"wlan-set-rf-test-mode", NULL, wlan_rf_test_mode_set},
     {"wlan-set-rf-disable-11ax", NULL, wlan_rf_disable_11ax_set},
+    {"wlan-get-rf-disable-11ax", NULL, wlan_rf_disable_11ax_get},
     {"wlan-unset-rf-test-mode", NULL, wlan_rf_test_mode_unset},
     {"wlan-set-rf-tx-antenna", "<antenna>", wlan_rf_tx_antenna_set},
     {"wlan-get-rf-tx-antenna", NULL, wlan_rf_tx_antenna_get},
