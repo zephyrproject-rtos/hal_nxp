@@ -237,3 +237,8 @@ Patch List:
       - Commit: https://github.com/zephyrproject-rtos/hal_nxp/commit/73c209df23a1abd3e5953467237433cd1d55a77b
     - mcux: sdk-ng: rw: add power mode enumeration
       - Commit: https://github.com/zephyrproject-rtos/hal_nxp/commit/340b1709747a42e552004832b2452e1c2a905bc3
+    - mcux: sdk-ng: enet: report the payload checksum of RX IPv4 fragments
+      - With enhanced buffer descriptors, the RX BD snapshot reads controlExtend0 and controlExtend1 with one load.
+      - ENET_GetRxFrame() reports controlExtend0 of the last BD, and the payload checksum of an IPv4 fragment
+        without IP header checksum error, in two new fields of enet_rx_frame_attribute_t.
+      - This patch is in hal_nxp but is not in mcuxsdk-core (main, 2026-12-11).

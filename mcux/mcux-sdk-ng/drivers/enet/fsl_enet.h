@@ -65,7 +65,7 @@
 #ifdef ENET_ENHANCEDBUFFERDESCRIPTOR_MODE
 /*! @name First extended control region bit masks of the receive buffer descriptor. */
 /*! @{ */
-#define ENET_BUFFDESCRIPTOR_RX_IPV4_MASK             0x0001U /*!< Ipv4 frame mask. */
+#define ENET_BUFFDESCRIPTOR_RX_IPV4_MASK             0x0001U /*!< Ipv4 fragment (FRAG) mask. */
 #define ENET_BUFFDESCRIPTOR_RX_IPV6_MASK             0x0002U /*!< Ipv6 frame mask. */
 #define ENET_BUFFDESCRIPTOR_RX_VLAN_MASK             0x0004U /*!< VLAN frame mask. */
 #define ENET_BUFFDESCRIPTOR_RX_PROTOCOLCHECKSUM_MASK 0x0010U /*!< Protocol checksum error mask. */
@@ -734,9 +734,19 @@ typedef struct _enet_buffer_struct
 
 typedef struct _enet_rx_frame_attribute_struct
 {
-    bool promiscuous;   /*!< This frame is received because of promiscuous mode. */
+    bool promiscuous;         /*!< This frame is received because of promiscuous mode. */
 #ifdef ENET_ENHANCEDBUFFERDESCRIPTOR_MODE
-    uint32_t timestamp; /*!< The nanosecond part timestamp of this Rx frame. */
+    uint32_t timestamp;       /*!< The nanosecond part timestamp of this Rx frame. */
+    uint16_t controlExtend0;  /*!< The first extended control region of the last BD of this Rx frame: the
+                                   accelerator flags, for example ENET_BUFFDESCRIPTOR_RX_IPV4_MASK (IPv4 fragment),
+                                   ENET_BUFFDESCRIPTOR_RX_VLAN_MASK and ENET_BUFFDESCRIPTOR_RX_IPHEADCHECKSUM_MASK. */
+    uint16_t payloadCheckSum; /*!< The one's complement sum of the IP payload of this Rx frame, set only for an IPv4
+                                   fragment without IP header checksum error (ENET_BUFFDESCRIPTOR_RX_IPV4_MASK set
+                                   and ENET_BUFFDESCRIPTOR_RX_IPHEADCHECKSUM_MASK clear in controlExtend0), 0 for
+                                   other frames. Only ENET_GetRxFrame() sets it. The ENET also sets the IP header
+                                   checksum error flag for a fragment with less than 3 bytes of IP payload, also
+                                   when its header checksum is correct: such a fragment has 0 here, and the
+                                   application must sum its payload itself. */
 #endif
 } enet_rx_frame_attribute_t;
 
