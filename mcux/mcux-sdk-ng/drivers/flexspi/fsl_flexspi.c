@@ -1205,6 +1205,54 @@ void FLEXSPI_TransferCreateHandle(FLEXSPI_Type *base,
     (void)EnableIRQ(s_flexspiIrqs[instance]);
 }
 
+/* Writes one TX watermark level, or the remaining data if that is less, into the IP TX FIFO and pushes it. */
+static void FLEXSPI_WriteTxFifoWatermarkLevel(FLEXSPI_Type *base, flexspi_handle_t *handle)
+{
+    uint32_t i = 0;
+    uint32_t txWatermark = ((base->IPTXFCR & FLEXSPI_IPTXFCR_TXWMRK_MASK) >> FLEXSPI_IPTXFCR_TXWMRK_SHIFT) + 1U;
+    /* Write watermark level data into tx fifo . */
+    if (handle->dataSize >= 8U * txWatermark)
+    {
+        for (i = 0; i < 2U * txWatermark; i++)
+        {
+            base->TFDR[i] = *(uint32_t *)(void *)handle->data;
+            handle->data += 4U;
+        }
+
+        handle->dataSize = handle->dataSize - 8U * txWatermark;
+    }
+    else
+    {
+        /* Write word aligned data into tx fifo. */
+        for (i = 0U; i < (handle->dataSize / 4U); i++)
+        {
+            base->TFDR[i] = *(uint32_t *)(void *)handle->data;
+            handle->data += 4U;
+        }
+
+        /* Adjust size by the amount processed. */
+        handle->dataSize -= (size_t)4U * i;
+
+        /* Write word un-aligned data into tx fifo. */
+        if (0x00U != handle->dataSize)
+        {
+            uint32_t tempVal = 0x00U;
+
+            for (uint32_t j = 0U; j < handle->dataSize; j++)
+            {
+                tempVal |= ((uint32_t)*handle->data++ << (8U * j));
+            }
+
+            base->TFDR[i] = tempVal;
+        }
+
+        handle->dataSize = 0;
+    }
+
+    /* Push a watermark level data into IP TX FIFO. */
+    base->INTR = (uint32_t)kFLEXSPI_IpTxFifoWatermarkEmptyFlag;
+}
+
 /*!
  * brief Performs a interrupt non-blocking transfer on the FLEXSPI bus.
  *
@@ -1223,6 +1271,9 @@ void FLEXSPI_TransferCreateHandle(FLEXSPI_Type *base,
 status_t FLEXSPI_TransferNonBlocking(FLEXSPI_Type *base, flexspi_handle_t *handle, flexspi_transfer_t *xfer)
 {
     uint32_t configValue = 0;
+    uint32_t interruptMask;
+    uint32_t txWatermark = ((base->IPTXFCR & FLEXSPI_IPTXFCR_TXWMRK_MASK) >> FLEXSPI_IPTXFCR_TXWMRK_SHIFT) + 1U;
+    uint32_t txFifoSize  = (FLEXSPI_IPTXFCR_TXWMRK_MASK >> FLEXSPI_IPTXFCR_TXWMRK_SHIFT) + 1U;
     status_t result      = kStatus_Success;
 
     assert(NULL != handle);
@@ -1272,6 +1323,16 @@ status_t FLEXSPI_TransferNonBlocking(FLEXSPI_Type *base, flexspi_handle_t *handl
             FLEXSPI_IPCR1_ISEQID((uint32_t)xfer->seqIndex) | FLEXSPI_IPCR1_ISEQNUM((uint32_t)xfer->SeqNumber - 1U);
         base->IPCR1 = configValue;
 
+        if (handle->state == (uint32_t)kFLEXSPI_BusyWrite)
+        {
+            /* Pre-fill the TX FIFO so the command is never triggered with an empty FIFO. */
+            while ((0U != handle->dataSize) &&
+                   (((base->IPTXFSTS & FLEXSPI_IPTXFSTS_FILL_MASK) + txWatermark) <= txFifoSize))
+            {
+                FLEXSPI_WriteTxFifoWatermarkLevel(base, handle);
+            }
+        }
+
         /* Start Transfer. */
         base->IPCMD |= FLEXSPI_IPCMD_TRG_MASK;
 
@@ -1285,10 +1346,17 @@ status_t FLEXSPI_TransferNonBlocking(FLEXSPI_Type *base, flexspi_handle_t *handl
         }
         else
         {
-            FLEXSPI_EnableInterrupts(
-                base, (uint32_t)kFLEXSPI_IpTxFifoWatermarkEmptyFlag | (uint32_t)kFLEXSPI_SequenceExecutionTimeoutFlag |
-                          (uint32_t)kFLEXSPI_IpCommandSequenceErrorFlag | (uint32_t)kFLEXSPI_IpCommandGrantTimeoutFlag |
-                          (uint32_t)kFLEXSPI_IpCommandExecutionDoneFlag);
+            interruptMask = (uint32_t)kFLEXSPI_SequenceExecutionTimeoutFlag |
+                            (uint32_t)kFLEXSPI_IpCommandSequenceErrorFlag |
+                            (uint32_t)kFLEXSPI_IpCommandGrantTimeoutFlag |
+                            (uint32_t)kFLEXSPI_IpCommandExecutionDoneFlag;
+
+            if (0U != handle->dataSize)
+            {
+                interruptMask |= (uint32_t)kFLEXSPI_IpTxFifoWatermarkEmptyFlag;
+            }
+
+            FLEXSPI_EnableInterrupts(base, interruptMask);
         }
     }
 
@@ -1350,7 +1418,6 @@ void FLEXSPI_TransferHandleIRQ(FLEXSPI_Type *base, flexspi_handle_t *handle)
     uint32_t status;
     status_t result;
     uint32_t intEnableStatus;
-    uint32_t txWatermark;
     uint32_t rxWatermark;
     uint32_t i = 0;
 
@@ -1426,48 +1493,13 @@ void FLEXSPI_TransferHandleIRQ(FLEXSPI_Type *base, flexspi_handle_t *handle)
             {
                 if (0U != handle->dataSize)
                 {
-                    txWatermark = ((base->IPTXFCR & FLEXSPI_IPTXFCR_TXWMRK_MASK) >> FLEXSPI_IPTXFCR_TXWMRK_SHIFT) + 1U;
-                    /* Write watermark level data into tx fifo . */
-                    if (handle->dataSize >= 8U * txWatermark)
-                    {
-                        for (i = 0; i < 2U * txWatermark; i++)
-                        {
-                            base->TFDR[i] = *(uint32_t *)(void *)handle->data;
-                            handle->data += 4U;
-                        }
+                    FLEXSPI_WriteTxFifoWatermarkLevel(base, handle);
+                }
 
-                        handle->dataSize = handle->dataSize - 8U * txWatermark;
-                    }
-                    else
-                    {
-                        /* Write word aligned data into tx fifo. */
-                        for (i = 0U; i < (handle->dataSize / 4U); i++)
-                        {
-                            base->TFDR[i] = *(uint32_t *)(void *)handle->data;
-                            handle->data += 4U;
-                        }
-
-                        /* Adjust size by the amount processed. */
-                        handle->dataSize -= (size_t)4U * i;
-
-                        /* Write word un-aligned data into tx fifo. */
-                        if (0x00U != handle->dataSize)
-                        {
-                            uint32_t tempVal = 0x00U;
-
-                            for (uint32_t j = 0U; j < handle->dataSize; j++)
-                            {
-                                tempVal |= ((uint32_t)*handle->data++ << (8U * j));
-                            }
-
-                            base->TFDR[i] = tempVal;
-                        }
-
-                        handle->dataSize = 0;
-                    }
-
-                    /* Push a watermark level data into IP TX FIFO. */
-                    base->INTR = (uint32_t)kFLEXSPI_IpTxFifoWatermarkEmptyFlag;
+                if (0U == handle->dataSize)
+                {
+                    /* The flag stays set while the FIFO has room, so stop it once all data is queued. */
+                    FLEXSPI_DisableInterrupts(base, (uint32_t)kFLEXSPI_IpTxFifoWatermarkEmptyFlag);
                 }
             }
             else
