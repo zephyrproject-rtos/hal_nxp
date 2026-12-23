@@ -1818,11 +1818,11 @@ int wifi_set_txratecfg(wifi_ds_rate ds_rate, mlan_bss_type bss_type)
             ds_rate_cfg.param.rate_cfg.rate += MLAN_RATE_INDEX_MCS0;
 #endif
 #if CONFIG_11AC
-        if (ds_rate.param.rate_cfg.rate_format == MLAN_RATE_FORMAT_VHT
-#if CONFIG_11AX
-            || ds_rate.param.rate_cfg.rate_format == MLAN_RATE_FORMAT_HE
+        if (ds_rate.param.rate_cfg.rate_format == MLAN_RATE_FORMAT_VHT)
+            ds_rate_cfg.param.rate_cfg.nss = ds_rate.param.rate_cfg.nss;
 #endif
-        )
+#if CONFIG_11AX
+        if (ds_rate.param.rate_cfg.rate_format == MLAN_RATE_FORMAT_HE)
             ds_rate_cfg.param.rate_cfg.nss = ds_rate.param.rate_cfg.nss;
 #endif
         if (ds_rate.param.rate_cfg.rate_setting != 0xffff)
@@ -2990,13 +2990,14 @@ static struct wifi_nxp_event_get_wiphy wiphy;
 int wifi_nxp_get_wiphy(const unsigned int bss_type)
 {
     int status = -WM_FAIL;
+    mlan_private *pmpriv = mlan_adap->priv[bss_type];
 #if CONFIG_11AX
     t_u8 bandwidth = wifi_get_bandwidth();
 #endif
 
     wiphy.sband[0].wifi_nxp_n_channels = MAX_NUM_CHANNEL_2G;
 
-    wifi_setup_channel_info(&wiphy.sband[0].channels, wiphy.sband[0].wifi_nxp_n_channels,
+    wifi_setup_channel_info(pmpriv, &wiphy.sband[0].channels, wiphy.sband[0].wifi_nxp_n_channels,
                             BAND_2GHZ);
 
     wiphy.sband[0].wifi_nxp_n_bitrates = 12;
@@ -3017,7 +3018,7 @@ int wifi_nxp_get_wiphy(const unsigned int bss_type)
     wiphy.sband[0].ht_cap.wifi_nxp_ht_supported = 1;
 
     status = wifi_setup_ht_cap(&wiphy.sband[0].ht_cap.wifi_nxp_cap, (t_u8 *)(&wiphy.sband[0].ht_cap.mcs),
-                               &wiphy.sband[0].ht_cap.wifi_nxp_ampdu_factor, 0);
+                               &wiphy.sband[0].ht_cap.wifi_nxp_ampdu_factor, BAND_2GHZ);
     if (status != WM_SUCCESS)
     {
         wifi_e("%s: wifi nxp set 2G infra ht cap failed", __func__);
@@ -3025,21 +3026,24 @@ int wifi_nxp_get_wiphy(const unsigned int bss_type)
     }
 
 #if CONFIG_11AC
-    wiphy.sband[0].vht_cap.wifi_nxp_vht_supported = 1;
-
-    status = wifi_setup_vht_cap((t_u32 *)&wiphy.sband[0].vht_cap.wifi_nxp_cap,
-                                (t_u8 *)(&wiphy.sband[0].vht_cap.vht_mcs), 0);
-    if (status != WM_SUCCESS)
+    if (ISSUPP_11AC2GENABLED(mlan_adap->fw_cap_info))
     {
-        wifi_e("%s: wifi nxp set 2G infra vht cap failed", __func__);
-        return -WM_FAIL;
+        wiphy.sband[0].vht_cap.wifi_nxp_vht_supported = 1;
+
+        status = wifi_setup_vht_cap((t_u32 *)&wiphy.sband[0].vht_cap.wifi_nxp_cap,
+                                    (t_u8 *)(&wiphy.sband[0].vht_cap.vht_mcs), BAND_2GHZ);
+        if (status != WM_SUCCESS)
+        {
+            wifi_e("%s: wifi nxp set 2G infra vht cap failed", __func__);
+            return -WM_FAIL;
+        }
     }
 #endif
 
 #if CONFIG_11AX
     if (IS_FW_SUPPORT_11AX(mlan_adap))
     {
-        status = wifi_setup_he_cap((nxp_wifi_he_capabilities *)&wiphy.sband[0].he_cap, 0);
+        status = wifi_setup_he_cap((nxp_wifi_he_capabilities *)&wiphy.sband[0].he_cap, BAND_2GHZ);
         if (status != WM_SUCCESS)
         {
             wifi_e("%s: wifi nxp set 2G infra he cap failed", __func__);
@@ -3060,8 +3064,8 @@ int wifi_nxp_get_wiphy(const unsigned int bss_type)
     {
         wiphy.sband[1].wifi_nxp_n_channels = MAX_NUM_CHANNEL_5G;
 
-        wifi_setup_channel_info(&wiphy.sband[1].channels, wiphy.sband[1].wifi_nxp_n_channels,
-                            BAND_5GHZ);
+        wifi_setup_channel_info(pmpriv, &wiphy.sband[1].channels, wiphy.sband[1].wifi_nxp_n_channels,
+                                BAND_5GHZ);
 
         wiphy.sband[1].wifi_nxp_n_bitrates = 8;
 
@@ -3077,32 +3081,35 @@ int wifi_nxp_get_wiphy(const unsigned int bss_type)
         wiphy.sband[1].ht_cap.wifi_nxp_ht_supported = 1;
 
         status = wifi_setup_ht_cap(&wiphy.sband[1].ht_cap.wifi_nxp_cap, (t_u8 *)(&wiphy.sband[1].ht_cap.mcs),
-                &wiphy.sband[1].ht_cap.wifi_nxp_ampdu_factor, 1);
+                &wiphy.sband[1].ht_cap.wifi_nxp_ampdu_factor, BAND_5GHZ);
         if (status != WM_SUCCESS)
         {
-            wifi_e("%s: wifi nxp set 2G infra ht cap failed", __func__);
+            wifi_e("%s: wifi nxp set 5G infra ht cap failed", __func__);
             return -WM_FAIL;
         }
 
 #if CONFIG_11AC
-        wiphy.sband[1].vht_cap.wifi_nxp_vht_supported = 1;
-
-        status = wifi_setup_vht_cap((t_u32 *)&wiphy.sband[1].vht_cap.wifi_nxp_cap,
-                (t_u8 *)(&wiphy.sband[1].vht_cap.vht_mcs), 1);
-        if (status != WM_SUCCESS)
+        if (ISSUPP_11AC5GENABLED(mlan_adap->fw_cap_info))
         {
-            wifi_e("%s: wifi nxp set 2G infra vht cap failed", __func__);
-            return -WM_FAIL;
+            wiphy.sband[1].vht_cap.wifi_nxp_vht_supported = 1;
+
+            status = wifi_setup_vht_cap((t_u32 *)&wiphy.sband[1].vht_cap.wifi_nxp_cap,
+                    (t_u8 *)(&wiphy.sband[1].vht_cap.vht_mcs), BAND_5GHZ);
+            if (status != WM_SUCCESS)
+            {
+                wifi_e("%s: wifi nxp set 5G infra vht cap failed", __func__);
+                return -WM_FAIL;
+            }
         }
 #endif
 
 #if CONFIG_11AX
         if (IS_FW_SUPPORT_11AX(mlan_adap))
         {
-            status = wifi_setup_he_cap((nxp_wifi_he_capabilities *)&wiphy.sband[1].he_cap, 1);
+            status = wifi_setup_he_cap((nxp_wifi_he_capabilities *)&wiphy.sband[1].he_cap, BAND_5GHZ);
             if (status != WM_SUCCESS)
             {
-                wifi_e("%s: wifi nxp set 2G infra he cap failed", __func__);
+                wifi_e("%s: wifi nxp set 5G infra he cap failed", __func__);
                 return -WM_FAIL;
             }
 
