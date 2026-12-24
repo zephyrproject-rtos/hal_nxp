@@ -6,7 +6,7 @@
 **                          MIMX93W52610GCM_cm33
 **
 **     Version:             rev. 1.0, 2025-12-13
-**     Build:               b260708
+**     Build:               b261109
 **
 **     Abstract:
 **         CMSIS Peripheral Access Layer for MEDIAMIX_BLK_CTRL
@@ -85,8 +85,8 @@ typedef struct {
   union {                                          /* offset: 0x0 */
     struct {                                         /* offset: 0x0 */
            uint8_t RESERVED_0[12];
-      __IO uint32_t LCDIFr;                            /**< QOS and cache of LCDIF, offset: 0xC, 'r' suffix has been added to avoid a clash with peripheral base pointer macro 'LCDIF' */
-      __IO uint32_t PXPr;                              /**< QOS and cache of PXP, offset: 0x10, 'r' suffix has been added to avoid a clash with peripheral base pointer macro 'PXP' */
+      __IO uint32_t LCDIFr;                            /**< QOS and cache of LCDIF, offset: 0xC, suffix 'r' added to avoid clash with peripheral base pointer macro 'LCDIF' */
+      __IO uint32_t PXPr;                              /**< QOS and cache of PXP, offset: 0x10, suffix 'r' added to avoid clash with peripheral base pointer macro 'PXP' */
       __IO uint32_t ISI0;                              /**< Cache of ISI, offset: 0x14 */
            uint8_t RESERVED_1[4];
       __IO uint32_t ISI1;                              /**< QoS of ISI, offset: 0x1C */

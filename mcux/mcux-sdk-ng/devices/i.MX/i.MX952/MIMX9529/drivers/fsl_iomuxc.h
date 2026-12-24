@@ -1,5 +1,5 @@
 /*
- * Copyright 2025 NXP
+ * Copyright 2025-2026 NXP
  * All rights reserved.
  *
  * SPDX-License-Identifier: BSD-3-Clause
@@ -949,7 +949,7 @@ static inline void IOMUXC_SetPinMux(uint32_t muxRegister,
                                     uint32_t configRegister,
                                     uint32_t inputOnfield)
 {
-    scmi_pin_config_t configs[4];
+    scmi_pin_config_t configs[4] = {0};
     uint32_t numConfigs = 0;
 
     if (muxRegister)
