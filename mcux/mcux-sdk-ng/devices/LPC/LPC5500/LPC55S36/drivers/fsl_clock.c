@@ -518,6 +518,8 @@ uint32_t CLOCK_GetAdcClkFreq(uint32_t id)
             break;
         case 2U:
             freq = CLOCK_GetFroHfFreq();
+        case 4U:
+            freq = CLOCK_GetExtClkFreq();
             break;
         default:
             freq = 0U;
