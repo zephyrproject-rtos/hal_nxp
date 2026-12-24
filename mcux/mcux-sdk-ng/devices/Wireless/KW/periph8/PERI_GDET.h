@@ -10,7 +10,7 @@
 **                          KW43L43Z97MFT
 **
 **     Version:             rev. 1.0, 2020-05-12
-**     Build:               b260805
+**     Build:               b261030
 **
 **     Abstract:
 **         CMSIS Peripheral Access Layer for GDET
@@ -101,25 +101,25 @@
 
 /** GDET - Register Layout Typedef */
 typedef struct {
-  __IO uint32_t GDET_UPDATE_TIMER;                 /**< Update timer control., offset: 0x0 */
+  __IO uint32_t GDET_UPDATE_TIMER;                 /**< Update timer control., offset: 0x0, available only on: DGDET_0.GDET_internal/GDET_INTERNAL (missing on DGDET_0.GDET/DGDET0) */
        uint8_t RESERVED_0[512];
-  __IO uint32_t GDET_RCTRL1;                       /**< GDET control., offset: 0x204 */
-  __IO uint32_t GDET_RENABLE1;                     /**< GDET enable., offset: 0x208 */
-  __IO uint32_t GDET_RFORCE_ALARM1;                /**< GDET force alarm., offset: 0x20C */
-  __I  uint32_t GDET_RSTATUS1;                     /**< GDET status readout., offset: 0x210 */
-  __I  uint32_t GDET_RRESULT1;                     /**< GDET result., offset: 0x214 */
+  __IO uint32_t GDET_RCTRL1;                       /**< GDET control., offset: 0x204, available only on: DGDET_0.GDET_internal/GDET_INTERNAL (missing on DGDET_0.GDET/DGDET0) */
+  __IO uint32_t GDET_RENABLE1;                     /**< GDET Enable, offset: 0x208 */
+  __IO uint32_t GDET_RFORCE_ALARM1;                /**< GDET force alarm., offset: 0x20C, available only on: DGDET_0.GDET_internal/GDET_INTERNAL (missing on DGDET_0.GDET/DGDET0) */
+  __I  uint32_t GDET_RSTATUS1;                     /**< GDET status readout., offset: 0x210, available only on: DGDET_0.GDET_internal/GDET_INTERNAL (missing on DGDET_0.GDET/DGDET0) */
+  __I  uint32_t GDET_RRESULT1;                     /**< GDET Result, offset: 0x214 */
        uint8_t RESERVED_1[8];
-  __IO uint32_t GDET_RMARGIN1;                     /**< Margin and target definition., offset: 0x220 */
-  __IO uint32_t GDET_RREF1;                        /**< Reference limits for mode 0., offset: 0x224 */
-  __IO uint32_t GDET_RMARGIN1_MODE1;               /**< Margin and target definition for mode 1., offset: 0x228 */
-  __IO uint32_t GDET_RREF1_MODE1;                  /**< Reference limits for mode 1., offset: 0x22C */
-  __IO uint32_t GDET_RMARGIN1_MODE2;               /**< Margin and target definition for mode 2., offset: 0x230 */
-  __IO uint32_t GDET_RREF1_MODE2;                  /**< Reference limits for mode 2., offset: 0x234 */
+  __IO uint32_t GDET_RMARGIN1;                     /**< Margin and target definition., offset: 0x220, available only on: DGDET_0.GDET_internal/GDET_INTERNAL (missing on DGDET_0.GDET/DGDET0) */
+  __IO uint32_t GDET_RREF1;                        /**< Reference limits for mode 0., offset: 0x224, available only on: DGDET_0.GDET_internal/GDET_INTERNAL (missing on DGDET_0.GDET/DGDET0) */
+  __IO uint32_t GDET_RMARGIN1_MODE1;               /**< Margin and target definition for mode 1., offset: 0x228, available only on: DGDET_0.GDET_internal/GDET_INTERNAL (missing on DGDET_0.GDET/DGDET0) */
+  __IO uint32_t GDET_RREF1_MODE1;                  /**< Reference limits for mode 1., offset: 0x22C, available only on: DGDET_0.GDET_internal/GDET_INTERNAL (missing on DGDET_0.GDET/DGDET0) */
+  __IO uint32_t GDET_RMARGIN1_MODE2;               /**< Margin and target definition for mode 2., offset: 0x230, available only on: DGDET_0.GDET_internal/GDET_INTERNAL (missing on DGDET_0.GDET/DGDET0) */
+  __IO uint32_t GDET_RREF1_MODE2;                  /**< Reference limits for mode 2., offset: 0x234, available only on: DGDET_0.GDET_internal/GDET_INTERNAL (missing on DGDET_0.GDET/DGDET0) */
        uint8_t RESERVED_2[1488];
-  __IO uint32_t GDET_DLY_CTRL;                     /**< GDET delay control., offset: 0x808 */
-  __IO uint32_t GDET_CTRL_CLR;                     /**< GDET clear control., offset: 0x80C */
+  __IO uint32_t GDET_DLY_CTRL;                     /**< GDET Delay Control, offset: 0x808 */
+  __IO uint32_t GDET_CTRL_CLR;                     /**< GDET Clear Control, offset: 0x80C */
        uint8_t RESERVED_3[2028];
-  __I  uint32_t GDET_IP_VERSION;                   /**< IP Version., offset: 0xFFC */
+  __I  uint32_t GDET_IP_VERSION;                   /**< IP Version, offset: 0xFFC */
 } GDET_Type;
 
 /* ----------------------------------------------------------------------------
@@ -134,98 +134,106 @@ typedef struct {
 /*! @name GDET_UPDATE_TIMER - Update timer control. */
 /*! @{ */
 
-#define GDET_GDET_UPDATE_TIMER_UPD_RATE_MASK     (0xFU)
-#define GDET_GDET_UPDATE_TIMER_UPD_RATE_SHIFT    (0U)
-/*! UPD_RATE - Update rate. */
-#define GDET_GDET_UPDATE_TIMER_UPD_RATE(x)       (((uint32_t)(((uint32_t)(x)) << GDET_GDET_UPDATE_TIMER_UPD_RATE_SHIFT)) & GDET_GDET_UPDATE_TIMER_UPD_RATE_MASK)
+#define GDET_GDET_UPDATE_TIMER_upd_rate_MASK     (0xFU)
+#define GDET_GDET_UPDATE_TIMER_upd_rate_SHIFT    (0U)
+/*! upd_rate - Update rate. */
+#define GDET_GDET_UPDATE_TIMER_upd_rate(x)       (((uint32_t)(((uint32_t)(x)) << GDET_GDET_UPDATE_TIMER_upd_rate_SHIFT)) & GDET_GDET_UPDATE_TIMER_upd_rate_MASK)
 
-#define GDET_GDET_UPDATE_TIMER_UPD_STOP_MASK     (0x10U)
-#define GDET_GDET_UPDATE_TIMER_UPD_STOP_SHIFT    (4U)
-/*! UPD_STOP - Update stop.
+#define GDET_GDET_UPDATE_TIMER_upd_stop_MASK     (0x10U)
+#define GDET_GDET_UPDATE_TIMER_upd_stop_SHIFT    (4U)
+/*! upd_stop - Update stop.
  *  0b0..Periodic update pulses are generated.
  *  0b1..No periodic update pulses are generated. Individual pulses can be forced through UPD_MAN.
  */
-#define GDET_GDET_UPDATE_TIMER_UPD_STOP(x)       (((uint32_t)(((uint32_t)(x)) << GDET_GDET_UPDATE_TIMER_UPD_STOP_SHIFT)) & GDET_GDET_UPDATE_TIMER_UPD_STOP_MASK)
+#define GDET_GDET_UPDATE_TIMER_upd_stop(x)       (((uint32_t)(((uint32_t)(x)) << GDET_GDET_UPDATE_TIMER_upd_stop_SHIFT)) & GDET_GDET_UPDATE_TIMER_upd_stop_MASK)
 
-#define GDET_GDET_UPDATE_TIMER_UPD_MAN_MASK      (0x20U)
-#define GDET_GDET_UPDATE_TIMER_UPD_MAN_SHIFT     (5U)
-/*! UPD_MAN - Manual update pulse. */
-#define GDET_GDET_UPDATE_TIMER_UPD_MAN(x)        (((uint32_t)(((uint32_t)(x)) << GDET_GDET_UPDATE_TIMER_UPD_MAN_SHIFT)) & GDET_GDET_UPDATE_TIMER_UPD_MAN_MASK)
+#define GDET_GDET_UPDATE_TIMER_upd_man_MASK      (0x20U)
+#define GDET_GDET_UPDATE_TIMER_upd_man_SHIFT     (5U)
+/*! upd_man - Manual update pulse. */
+#define GDET_GDET_UPDATE_TIMER_upd_man(x)        (((uint32_t)(((uint32_t)(x)) << GDET_GDET_UPDATE_TIMER_upd_man_SHIFT)) & GDET_GDET_UPDATE_TIMER_upd_man_MASK)
 
-#define GDET_GDET_UPDATE_TIMER_RFU_MASK          (0xFFFFFFC0U)
-#define GDET_GDET_UPDATE_TIMER_RFU_SHIFT         (6U)
-/*! RFU - Reserved. */
-#define GDET_GDET_UPDATE_TIMER_RFU(x)            (((uint32_t)(((uint32_t)(x)) << GDET_GDET_UPDATE_TIMER_RFU_SHIFT)) & GDET_GDET_UPDATE_TIMER_RFU_MASK)
+#define GDET_GDET_UPDATE_TIMER_rfu_MASK          (0xFFFFFFC0U)
+#define GDET_GDET_UPDATE_TIMER_rfu_SHIFT         (6U)
+/*! rfu - Reserved. */
+#define GDET_GDET_UPDATE_TIMER_rfu(x)            (((uint32_t)(((uint32_t)(x)) << GDET_GDET_UPDATE_TIMER_rfu_SHIFT)) & GDET_GDET_UPDATE_TIMER_rfu_MASK)
 /*! @} */
 
 /*! @name GDET_RCTRL1 - GDET control. */
 /*! @{ */
 
-#define GDET_GDET_RCTRL1_RCHG_SEL1_MASK          (0x3U)
-#define GDET_GDET_RCTRL1_RCHG_SEL1_SHIFT         (0U)
-/*! RCHG_SEL1 - Change select.
+#define GDET_GDET_RCTRL1_rchg_sel1_MASK          (0x3U)
+#define GDET_GDET_RCTRL1_rchg_sel1_SHIFT         (0U)
+/*! rchg_sel1 - Change select.
  *  0b00..Chg = Minimum result value of last period
  *  0b01..Chg = Maximum result value of last period
  *  0b10..Chg = Caculated average of min and max result values of last period
  *  0b11..Chg = Reference is fixed to GDET_CTRL1.TARGET1
  */
-#define GDET_GDET_RCTRL1_RCHG_SEL1(x)            (((uint32_t)(((uint32_t)(x)) << GDET_GDET_RCTRL1_RCHG_SEL1_SHIFT)) & GDET_GDET_RCTRL1_RCHG_SEL1_MASK)
+#define GDET_GDET_RCTRL1_rchg_sel1(x)            (((uint32_t)(((uint32_t)(x)) << GDET_GDET_RCTRL1_rchg_sel1_SHIFT)) & GDET_GDET_RCTRL1_rchg_sel1_MASK)
 
-#define GDET_GDET_RCTRL1_RWEIGHT1_MASK           (0xCU)
-#define GDET_GDET_RCTRL1_RWEIGHT1_SHIFT          (2U)
-/*! RWEIGHT1 - Weight.
+#define GDET_GDET_RCTRL1_rweight1_MASK           (0xCU)
+#define GDET_GDET_RCTRL1_rweight1_SHIFT          (2U)
+/*! rweight1 - Weight.
  *  0b00..Ref.i = Chg
  *  0b01..Ref.i = 1/2 * Ref.i-1 + 1/2 * Chg
  *  0b10..Ref.i = 3/4 * Ref.i-1 + 1/4 * Chg
  *  0b11..Ref.i = 7/8 * Ref.i-1 + 1/8 * Chg
  */
-#define GDET_GDET_RCTRL1_RWEIGHT1(x)             (((uint32_t)(((uint32_t)(x)) << GDET_GDET_RCTRL1_RWEIGHT1_SHIFT)) & GDET_GDET_RCTRL1_RWEIGHT1_MASK)
+#define GDET_GDET_RCTRL1_rweight1(x)             (((uint32_t)(((uint32_t)(x)) << GDET_GDET_RCTRL1_rweight1_SHIFT)) & GDET_GDET_RCTRL1_rweight1_MASK)
 
-#define GDET_GDET_RCTRL1_RIGN_ERR1_MASK          (0x10U)
-#define GDET_GDET_RCTRL1_RIGN_ERR1_SHIFT         (4U)
-/*! RIGN_ERR1 - Ignore error.
+#define GDET_GDET_RCTRL1_rign_err1_MASK          (0x10U)
+#define GDET_GDET_RCTRL1_rign_err1_SHIFT         (4U)
+/*! rign_err1 - Ignore error.
  *  0b0..Alarms force min/max to default.
  *  0b1..Alarms do not force min/max.
  */
-#define GDET_GDET_RCTRL1_RIGN_ERR1(x)            (((uint32_t)(((uint32_t)(x)) << GDET_GDET_RCTRL1_RIGN_ERR1_SHIFT)) & GDET_GDET_RCTRL1_RIGN_ERR1_MASK)
+#define GDET_GDET_RCTRL1_rign_err1(x)            (((uint32_t)(((uint32_t)(x)) << GDET_GDET_RCTRL1_rign_err1_SHIFT)) & GDET_GDET_RCTRL1_rign_err1_MASK)
 
-#define GDET_GDET_RCTRL1_RFU_MASK                (0x60U)
-#define GDET_GDET_RCTRL1_RFU_SHIFT               (5U)
-/*! RFU - Reserved. */
-#define GDET_GDET_RCTRL1_RFU(x)                  (((uint32_t)(((uint32_t)(x)) << GDET_GDET_RCTRL1_RFU_SHIFT)) & GDET_GDET_RCTRL1_RFU_MASK)
+#define GDET_GDET_RCTRL1_rfu_MASK                (0x60U)
+#define GDET_GDET_RCTRL1_rfu_SHIFT               (5U)
+/*! rfu - Reserved. */
+#define GDET_GDET_RCTRL1_rfu(x)                  (((uint32_t)(((uint32_t)(x)) << GDET_GDET_RCTRL1_rfu_SHIFT)) & GDET_GDET_RCTRL1_rfu_MASK)
 
-#define GDET_GDET_RCTRL1_RMEAS_TIME1_MASK        (0x180U)
-#define GDET_GDET_RCTRL1_RMEAS_TIME1_SHIFT       (7U)
-/*! RMEAS_TIME1 - Measurement time. */
-#define GDET_GDET_RCTRL1_RMEAS_TIME1(x)          (((uint32_t)(((uint32_t)(x)) << GDET_GDET_RCTRL1_RMEAS_TIME1_SHIFT)) & GDET_GDET_RCTRL1_RMEAS_TIME1_MASK)
+#define GDET_GDET_RCTRL1_rmeas_time1_MASK        (0x180U)
+#define GDET_GDET_RCTRL1_rmeas_time1_SHIFT       (7U)
+/*! rmeas_time1 - Measurement time. */
+#define GDET_GDET_RCTRL1_rmeas_time1(x)          (((uint32_t)(((uint32_t)(x)) << GDET_GDET_RCTRL1_rmeas_time1_SHIFT)) & GDET_GDET_RCTRL1_rmeas_time1_MASK)
 
-#define GDET_GDET_RCTRL1_RFU3_MASK               (0x200U)
-#define GDET_GDET_RCTRL1_RFU3_SHIFT              (9U)
-/*! RFU3 - Reserved. */
-#define GDET_GDET_RCTRL1_RFU3(x)                 (((uint32_t)(((uint32_t)(x)) << GDET_GDET_RCTRL1_RFU3_SHIFT)) & GDET_GDET_RCTRL1_RFU3_MASK)
+#define GDET_GDET_RCTRL1_rfu3_MASK               (0x200U)
+#define GDET_GDET_RCTRL1_rfu3_SHIFT              (9U)
+/*! rfu3 - Reserved. */
+#define GDET_GDET_RCTRL1_rfu3(x)                 (((uint32_t)(((uint32_t)(x)) << GDET_GDET_RCTRL1_rfu3_SHIFT)) & GDET_GDET_RCTRL1_rfu3_MASK)
 
-#define GDET_GDET_RCTRL1_RFU1_MASK               (0xFC00U)
-#define GDET_GDET_RCTRL1_RFU1_SHIFT              (10U)
-/*! RFU1 - Reserved. */
-#define GDET_GDET_RCTRL1_RFU1(x)                 (((uint32_t)(((uint32_t)(x)) << GDET_GDET_RCTRL1_RFU1_SHIFT)) & GDET_GDET_RCTRL1_RFU1_MASK)
+#define GDET_GDET_RCTRL1_rfu1_MASK               (0xFC00U)
+#define GDET_GDET_RCTRL1_rfu1_SHIFT              (10U)
+/*! rfu1 - Reserved. */
+#define GDET_GDET_RCTRL1_rfu1(x)                 (((uint32_t)(((uint32_t)(x)) << GDET_GDET_RCTRL1_rfu1_SHIFT)) & GDET_GDET_RCTRL1_rfu1_MASK)
 
-#define GDET_GDET_RCTRL1_RFU4_MASK               (0xFF0000U)
-#define GDET_GDET_RCTRL1_RFU4_SHIFT              (16U)
-/*! RFU4 - Reserved. */
-#define GDET_GDET_RCTRL1_RFU4(x)                 (((uint32_t)(((uint32_t)(x)) << GDET_GDET_RCTRL1_RFU4_SHIFT)) & GDET_GDET_RCTRL1_RFU4_MASK)
+#define GDET_GDET_RCTRL1_rfu4_MASK               (0xFF0000U)
+#define GDET_GDET_RCTRL1_rfu4_SHIFT              (16U)
+/*! rfu4 - Reserved. */
+#define GDET_GDET_RCTRL1_rfu4(x)                 (((uint32_t)(((uint32_t)(x)) << GDET_GDET_RCTRL1_rfu4_SHIFT)) & GDET_GDET_RCTRL1_rfu4_MASK)
 
-#define GDET_GDET_RCTRL1_RFU2_MASK               (0xFF000000U)
-#define GDET_GDET_RCTRL1_RFU2_SHIFT              (24U)
-/*! RFU2 - Reserved. */
-#define GDET_GDET_RCTRL1_RFU2(x)                 (((uint32_t)(((uint32_t)(x)) << GDET_GDET_RCTRL1_RFU2_SHIFT)) & GDET_GDET_RCTRL1_RFU2_MASK)
+#define GDET_GDET_RCTRL1_rfu2_MASK               (0xFF000000U)
+#define GDET_GDET_RCTRL1_rfu2_SHIFT              (24U)
+/*! rfu2 - Reserved. */
+#define GDET_GDET_RCTRL1_rfu2(x)                 (((uint32_t)(((uint32_t)(x)) << GDET_GDET_RCTRL1_rfu2_SHIFT)) & GDET_GDET_RCTRL1_rfu2_MASK)
 /*! @} */
 
-/*! @name GDET_RENABLE1 - GDET enable. */
+/*! @name GDET_RENABLE1 - GDET Enable */
 /*! @{ */
 
 #define GDET_GDET_RENABLE1_REN1_MASK             (0x1U)
 #define GDET_GDET_RENABLE1_REN1_SHIFT            (0U)
-/*! REN1 - GDET enable.
+/*! REN1 - GDET Enablement
+ *  0b0..GDET is disabled.
+ *  0b1..GDET is enabled.
+ */
+#define GDET_GDET_RENABLE1_REN1(x)               (((uint32_t)(((uint32_t)(x)) << GDET_GDET_RENABLE1_REN1_SHIFT)) & GDET_GDET_RENABLE1_REN1_MASK)
+
+#define GDET_GDET_RENABLE1_REN1_MASK             (0x1U)
+#define GDET_GDET_RENABLE1_REN1_SHIFT            (0U)
+/*! ren1 - GDET enable.
  *  0b0..Reference clock is not requested.
  *  0b1..Reference clock is requested. This enables GDET.
  */
@@ -233,228 +241,273 @@ typedef struct {
 
 #define GDET_GDET_RENABLE1_RFU_MASK              (0xFFFFFFFEU)
 #define GDET_GDET_RENABLE1_RFU_SHIFT             (1U)
-/*! RFU - Reserved. */
+/*! RFU - Reserved */
+#define GDET_GDET_RENABLE1_RFU(x)                (((uint32_t)(((uint32_t)(x)) << GDET_GDET_RENABLE1_RFU_SHIFT)) & GDET_GDET_RENABLE1_RFU_MASK)
+
+#define GDET_GDET_RENABLE1_RFU_MASK              (0xFFFFFFFEU)
+#define GDET_GDET_RENABLE1_RFU_SHIFT             (1U)
+/*! rfu - Reserved. */
 #define GDET_GDET_RENABLE1_RFU(x)                (((uint32_t)(((uint32_t)(x)) << GDET_GDET_RENABLE1_RFU_SHIFT)) & GDET_GDET_RENABLE1_RFU_MASK)
 /*! @} */
 
 /*! @name GDET_RFORCE_ALARM1 - GDET force alarm. */
 /*! @{ */
 
-#define GDET_GDET_RFORCE_ALARM1_POS_ALARM1_MASK  (0x1U)
-#define GDET_GDET_RFORCE_ALARM1_POS_ALARM1_SHIFT (0U)
-/*! POS_ALARM1 - Positve alarm.
+#define GDET_GDET_RFORCE_ALARM1_pos_alarm1_MASK  (0x1U)
+#define GDET_GDET_RFORCE_ALARM1_pos_alarm1_SHIFT (0U)
+/*! pos_alarm1 - Positve alarm.
  *  0b0..No positive alarm pulse.
  *  0b1..Forces a positive alarm pulse.
  */
-#define GDET_GDET_RFORCE_ALARM1_POS_ALARM1(x)    (((uint32_t)(((uint32_t)(x)) << GDET_GDET_RFORCE_ALARM1_POS_ALARM1_SHIFT)) & GDET_GDET_RFORCE_ALARM1_POS_ALARM1_MASK)
+#define GDET_GDET_RFORCE_ALARM1_pos_alarm1(x)    (((uint32_t)(((uint32_t)(x)) << GDET_GDET_RFORCE_ALARM1_pos_alarm1_SHIFT)) & GDET_GDET_RFORCE_ALARM1_pos_alarm1_MASK)
 
-#define GDET_GDET_RFORCE_ALARM1_NEG_ALARM1_MASK  (0x2U)
-#define GDET_GDET_RFORCE_ALARM1_NEG_ALARM1_SHIFT (1U)
-/*! NEG_ALARM1 - Negative alarm.
+#define GDET_GDET_RFORCE_ALARM1_neg_alarm1_MASK  (0x2U)
+#define GDET_GDET_RFORCE_ALARM1_neg_alarm1_SHIFT (1U)
+/*! neg_alarm1 - Negative alarm.
  *  0b0..No negative alarm pulse.
  *  0b1..Forces a negative alarm pulse.
  */
-#define GDET_GDET_RFORCE_ALARM1_NEG_ALARM1(x)    (((uint32_t)(((uint32_t)(x)) << GDET_GDET_RFORCE_ALARM1_NEG_ALARM1_SHIFT)) & GDET_GDET_RFORCE_ALARM1_NEG_ALARM1_MASK)
+#define GDET_GDET_RFORCE_ALARM1_neg_alarm1(x)    (((uint32_t)(((uint32_t)(x)) << GDET_GDET_RFORCE_ALARM1_neg_alarm1_SHIFT)) & GDET_GDET_RFORCE_ALARM1_neg_alarm1_MASK)
 
-#define GDET_GDET_RFORCE_ALARM1_RFU_MASK         (0xFFFFFFFCU)
-#define GDET_GDET_RFORCE_ALARM1_RFU_SHIFT        (2U)
-/*! RFU - Reserved. */
-#define GDET_GDET_RFORCE_ALARM1_RFU(x)           (((uint32_t)(((uint32_t)(x)) << GDET_GDET_RFORCE_ALARM1_RFU_SHIFT)) & GDET_GDET_RFORCE_ALARM1_RFU_MASK)
+#define GDET_GDET_RFORCE_ALARM1_rfu_MASK         (0xFFFFFFFCU)
+#define GDET_GDET_RFORCE_ALARM1_rfu_SHIFT        (2U)
+/*! rfu - Reserved. */
+#define GDET_GDET_RFORCE_ALARM1_rfu(x)           (((uint32_t)(((uint32_t)(x)) << GDET_GDET_RFORCE_ALARM1_rfu_SHIFT)) & GDET_GDET_RFORCE_ALARM1_rfu_MASK)
 /*! @} */
 
 /*! @name GDET_RSTATUS1 - GDET status readout. */
 /*! @{ */
 
-#define GDET_GDET_RSTATUS1_MIN1_MASK             (0x3FFU)
-#define GDET_GDET_RSTATUS1_MIN1_SHIFT            (0U)
-/*! MIN1 - Minimum result value. */
-#define GDET_GDET_RSTATUS1_MIN1(x)               (((uint32_t)(((uint32_t)(x)) << GDET_GDET_RSTATUS1_MIN1_SHIFT)) & GDET_GDET_RSTATUS1_MIN1_MASK)
+#define GDET_GDET_RSTATUS1_min1_MASK             (0x3FFU)
+#define GDET_GDET_RSTATUS1_min1_SHIFT            (0U)
+/*! min1 - Minimum result value. */
+#define GDET_GDET_RSTATUS1_min1(x)               (((uint32_t)(((uint32_t)(x)) << GDET_GDET_RSTATUS1_min1_SHIFT)) & GDET_GDET_RSTATUS1_min1_MASK)
 
-#define GDET_GDET_RSTATUS1_MAX1_MASK             (0xFFC00U)
-#define GDET_GDET_RSTATUS1_MAX1_SHIFT            (10U)
-/*! MAX1 - Maximum result value. */
-#define GDET_GDET_RSTATUS1_MAX1(x)               (((uint32_t)(((uint32_t)(x)) << GDET_GDET_RSTATUS1_MAX1_SHIFT)) & GDET_GDET_RSTATUS1_MAX1_MASK)
+#define GDET_GDET_RSTATUS1_max1_MASK             (0xFFC00U)
+#define GDET_GDET_RSTATUS1_max1_SHIFT            (10U)
+/*! max1 - Maximum result value. */
+#define GDET_GDET_RSTATUS1_max1(x)               (((uint32_t)(((uint32_t)(x)) << GDET_GDET_RSTATUS1_max1_SHIFT)) & GDET_GDET_RSTATUS1_max1_MASK)
 
-#define GDET_GDET_RSTATUS1_REF1_MASK             (0x3FF00000U)
-#define GDET_GDET_RSTATUS1_REF1_SHIFT            (20U)
-/*! REF1 - Reference value. */
-#define GDET_GDET_RSTATUS1_REF1(x)               (((uint32_t)(((uint32_t)(x)) << GDET_GDET_RSTATUS1_REF1_SHIFT)) & GDET_GDET_RSTATUS1_REF1_MASK)
+#define GDET_GDET_RSTATUS1_ref1_MASK             (0x3FF00000U)
+#define GDET_GDET_RSTATUS1_ref1_SHIFT            (20U)
+/*! ref1 - Reference value. */
+#define GDET_GDET_RSTATUS1_ref1(x)               (((uint32_t)(((uint32_t)(x)) << GDET_GDET_RSTATUS1_ref1_SHIFT)) & GDET_GDET_RSTATUS1_ref1_MASK)
 
-#define GDET_GDET_RSTATUS1_RFU1_MASK             (0xC0000000U)
-#define GDET_GDET_RSTATUS1_RFU1_SHIFT            (30U)
-/*! RFU1 - Reserved. */
-#define GDET_GDET_RSTATUS1_RFU1(x)               (((uint32_t)(((uint32_t)(x)) << GDET_GDET_RSTATUS1_RFU1_SHIFT)) & GDET_GDET_RSTATUS1_RFU1_MASK)
+#define GDET_GDET_RSTATUS1_rfu1_MASK             (0xC0000000U)
+#define GDET_GDET_RSTATUS1_rfu1_SHIFT            (30U)
+/*! rfu1 - Reserved. */
+#define GDET_GDET_RSTATUS1_rfu1(x)               (((uint32_t)(((uint32_t)(x)) << GDET_GDET_RSTATUS1_rfu1_SHIFT)) & GDET_GDET_RSTATUS1_rfu1_MASK)
 /*! @} */
 
-/*! @name GDET_RRESULT1 - GDET result. */
+/*! @name GDET_RRESULT1 - GDET Result */
 /*! @{ */
 
 #define GDET_GDET_RRESULT1_RESULT1_MASK          (0x3FFU)
 #define GDET_GDET_RRESULT1_RESULT1_SHIFT         (0U)
-/*! RESULT1 - Result value. */
+/*! RESULT1 - Result Value */
+#define GDET_GDET_RRESULT1_RESULT1(x)            (((uint32_t)(((uint32_t)(x)) << GDET_GDET_RRESULT1_RESULT1_SHIFT)) & GDET_GDET_RRESULT1_RESULT1_MASK)
+
+#define GDET_GDET_RRESULT1_RESULT1_MASK          (0x3FFU)
+#define GDET_GDET_RRESULT1_RESULT1_SHIFT         (0U)
+/*! result1 - Result value. */
 #define GDET_GDET_RRESULT1_RESULT1(x)            (((uint32_t)(((uint32_t)(x)) << GDET_GDET_RRESULT1_RESULT1_SHIFT)) & GDET_GDET_RRESULT1_RESULT1_MASK)
 
 #define GDET_GDET_RRESULT1_RFU_MASK              (0xFFFFC00U)
 #define GDET_GDET_RRESULT1_RFU_SHIFT             (10U)
-/*! RFU - Reserved. */
+/*! RFU - Reserved */
+#define GDET_GDET_RRESULT1_RFU(x)                (((uint32_t)(((uint32_t)(x)) << GDET_GDET_RRESULT1_RFU_SHIFT)) & GDET_GDET_RRESULT1_RFU_MASK)
+
+#define GDET_GDET_RRESULT1_RFU_MASK              (0xFFFFC00U)
+#define GDET_GDET_RRESULT1_RFU_SHIFT             (10U)
+/*! rfu - Reserved. */
 #define GDET_GDET_RRESULT1_RFU(x)                (((uint32_t)(((uint32_t)(x)) << GDET_GDET_RRESULT1_RFU_SHIFT)) & GDET_GDET_RRESULT1_RFU_MASK)
 
 #define GDET_GDET_RRESULT1_NEG_LAT1_MASK         (0x10000000U)
 #define GDET_GDET_RRESULT1_NEG_LAT1_SHIFT        (28U)
-/*! NEG_LAT1 - Latched negative alarm. */
+/*! NEG_LAT1 - Latched Negative Alarm */
+#define GDET_GDET_RRESULT1_NEG_LAT1(x)           (((uint32_t)(((uint32_t)(x)) << GDET_GDET_RRESULT1_NEG_LAT1_SHIFT)) & GDET_GDET_RRESULT1_NEG_LAT1_MASK)
+
+#define GDET_GDET_RRESULT1_NEG_LAT1_MASK         (0x10000000U)
+#define GDET_GDET_RRESULT1_NEG_LAT1_SHIFT        (28U)
+/*! neg_lat1 - Latched negative alarm. */
 #define GDET_GDET_RRESULT1_NEG_LAT1(x)           (((uint32_t)(((uint32_t)(x)) << GDET_GDET_RRESULT1_NEG_LAT1_SHIFT)) & GDET_GDET_RRESULT1_NEG_LAT1_MASK)
 
 #define GDET_GDET_RRESULT1_POS_LAT1_MASK         (0x20000000U)
 #define GDET_GDET_RRESULT1_POS_LAT1_SHIFT        (29U)
-/*! POS_LAT1 - Latched positive alarm. */
+/*! POS_LAT1 - Latched Positive Alarm */
+#define GDET_GDET_RRESULT1_POS_LAT1(x)           (((uint32_t)(((uint32_t)(x)) << GDET_GDET_RRESULT1_POS_LAT1_SHIFT)) & GDET_GDET_RRESULT1_POS_LAT1_MASK)
+
+#define GDET_GDET_RRESULT1_POS_LAT1_MASK         (0x20000000U)
+#define GDET_GDET_RRESULT1_POS_LAT1_SHIFT        (29U)
+/*! pos_lat1 - Latched positive alarm. */
 #define GDET_GDET_RRESULT1_POS_LAT1(x)           (((uint32_t)(((uint32_t)(x)) << GDET_GDET_RRESULT1_POS_LAT1_SHIFT)) & GDET_GDET_RRESULT1_POS_LAT1_MASK)
 
 #define GDET_GDET_RRESULT1_ERR_NEG1_MASK         (0x40000000U)
 #define GDET_GDET_RRESULT1_ERR_NEG1_SHIFT        (30U)
-/*! ERR_NEG1 - Negative alarm. */
+/*! ERR_NEG1 - Negative Alarm */
+#define GDET_GDET_RRESULT1_ERR_NEG1(x)           (((uint32_t)(((uint32_t)(x)) << GDET_GDET_RRESULT1_ERR_NEG1_SHIFT)) & GDET_GDET_RRESULT1_ERR_NEG1_MASK)
+
+#define GDET_GDET_RRESULT1_ERR_NEG1_MASK         (0x40000000U)
+#define GDET_GDET_RRESULT1_ERR_NEG1_SHIFT        (30U)
+/*! err_neg1 - Negative alarm. */
 #define GDET_GDET_RRESULT1_ERR_NEG1(x)           (((uint32_t)(((uint32_t)(x)) << GDET_GDET_RRESULT1_ERR_NEG1_SHIFT)) & GDET_GDET_RRESULT1_ERR_NEG1_MASK)
 
 #define GDET_GDET_RRESULT1_ERR_POS1_MASK         (0x80000000U)
 #define GDET_GDET_RRESULT1_ERR_POS1_SHIFT        (31U)
-/*! ERR_POS1 - Positive alarm. */
+/*! ERR_POS1 - Positive Alarm */
+#define GDET_GDET_RRESULT1_ERR_POS1(x)           (((uint32_t)(((uint32_t)(x)) << GDET_GDET_RRESULT1_ERR_POS1_SHIFT)) & GDET_GDET_RRESULT1_ERR_POS1_MASK)
+
+#define GDET_GDET_RRESULT1_ERR_POS1_MASK         (0x80000000U)
+#define GDET_GDET_RRESULT1_ERR_POS1_SHIFT        (31U)
+/*! err_pos1 - Positive alarm. */
 #define GDET_GDET_RRESULT1_ERR_POS1(x)           (((uint32_t)(((uint32_t)(x)) << GDET_GDET_RRESULT1_ERR_POS1_SHIFT)) & GDET_GDET_RRESULT1_ERR_POS1_MASK)
 /*! @} */
 
 /*! @name GDET_RMARGIN1 - Margin and target definition. */
 /*! @{ */
 
-#define GDET_GDET_RMARGIN1_MNEG1_MASK            (0x3FFU)
-#define GDET_GDET_RMARGIN1_MNEG1_SHIFT           (0U)
-/*! MNEG1 - Negative margin. */
-#define GDET_GDET_RMARGIN1_MNEG1(x)              (((uint32_t)(((uint32_t)(x)) << GDET_GDET_RMARGIN1_MNEG1_SHIFT)) & GDET_GDET_RMARGIN1_MNEG1_MASK)
+#define GDET_GDET_RMARGIN1_mneg1_MASK            (0x3FFU)
+#define GDET_GDET_RMARGIN1_mneg1_SHIFT           (0U)
+/*! mneg1 - Negative margin. */
+#define GDET_GDET_RMARGIN1_mneg1(x)              (((uint32_t)(((uint32_t)(x)) << GDET_GDET_RMARGIN1_mneg1_SHIFT)) & GDET_GDET_RMARGIN1_mneg1_MASK)
 
-#define GDET_GDET_RMARGIN1_MPOS1_MASK            (0xFFC00U)
-#define GDET_GDET_RMARGIN1_MPOS1_SHIFT           (10U)
-/*! MPOS1 - Positive margin. */
-#define GDET_GDET_RMARGIN1_MPOS1(x)              (((uint32_t)(((uint32_t)(x)) << GDET_GDET_RMARGIN1_MPOS1_SHIFT)) & GDET_GDET_RMARGIN1_MPOS1_MASK)
+#define GDET_GDET_RMARGIN1_mpos1_MASK            (0xFFC00U)
+#define GDET_GDET_RMARGIN1_mpos1_SHIFT           (10U)
+/*! mpos1 - Positive margin. */
+#define GDET_GDET_RMARGIN1_mpos1(x)              (((uint32_t)(((uint32_t)(x)) << GDET_GDET_RMARGIN1_mpos1_SHIFT)) & GDET_GDET_RMARGIN1_mpos1_MASK)
 
-#define GDET_GDET_RMARGIN1_TGT1_MASK             (0x3FF00000U)
-#define GDET_GDET_RMARGIN1_TGT1_SHIFT            (20U)
-/*! TGT1 - Target reference value. */
-#define GDET_GDET_RMARGIN1_TGT1(x)               (((uint32_t)(((uint32_t)(x)) << GDET_GDET_RMARGIN1_TGT1_SHIFT)) & GDET_GDET_RMARGIN1_TGT1_MASK)
+#define GDET_GDET_RMARGIN1_tgt1_MASK             (0x3FF00000U)
+#define GDET_GDET_RMARGIN1_tgt1_SHIFT            (20U)
+/*! tgt1 - Target reference value. */
+#define GDET_GDET_RMARGIN1_tgt1(x)               (((uint32_t)(((uint32_t)(x)) << GDET_GDET_RMARGIN1_tgt1_SHIFT)) & GDET_GDET_RMARGIN1_tgt1_MASK)
 
-#define GDET_GDET_RMARGIN1_RFU1_MASK             (0xC0000000U)
-#define GDET_GDET_RMARGIN1_RFU1_SHIFT            (30U)
-/*! RFU1 - Reserved. */
-#define GDET_GDET_RMARGIN1_RFU1(x)               (((uint32_t)(((uint32_t)(x)) << GDET_GDET_RMARGIN1_RFU1_SHIFT)) & GDET_GDET_RMARGIN1_RFU1_MASK)
+#define GDET_GDET_RMARGIN1_rfu1_MASK             (0xC0000000U)
+#define GDET_GDET_RMARGIN1_rfu1_SHIFT            (30U)
+/*! rfu1 - Reserved. */
+#define GDET_GDET_RMARGIN1_rfu1(x)               (((uint32_t)(((uint32_t)(x)) << GDET_GDET_RMARGIN1_rfu1_SHIFT)) & GDET_GDET_RMARGIN1_rfu1_MASK)
 /*! @} */
 
 /*! @name GDET_RREF1 - Reference limits for mode 0. */
 /*! @{ */
 
-#define GDET_GDET_RREF1_MIN_REF1_MASK            (0x3FFU)
-#define GDET_GDET_RREF1_MIN_REF1_SHIFT           (0U)
-/*! MIN_REF1 - Smallest allowed reference value. */
-#define GDET_GDET_RREF1_MIN_REF1(x)              (((uint32_t)(((uint32_t)(x)) << GDET_GDET_RREF1_MIN_REF1_SHIFT)) & GDET_GDET_RREF1_MIN_REF1_MASK)
+#define GDET_GDET_RREF1_min_ref1_MASK            (0x3FFU)
+#define GDET_GDET_RREF1_min_ref1_SHIFT           (0U)
+/*! min_ref1 - Smallest allowed reference value. */
+#define GDET_GDET_RREF1_min_ref1(x)              (((uint32_t)(((uint32_t)(x)) << GDET_GDET_RREF1_min_ref1_SHIFT)) & GDET_GDET_RREF1_min_ref1_MASK)
 
-#define GDET_GDET_RREF1_MAX_REF1_MASK            (0xFFC00U)
-#define GDET_GDET_RREF1_MAX_REF1_SHIFT           (10U)
-/*! MAX_REF1 - Highest allowed reference value. */
-#define GDET_GDET_RREF1_MAX_REF1(x)              (((uint32_t)(((uint32_t)(x)) << GDET_GDET_RREF1_MAX_REF1_SHIFT)) & GDET_GDET_RREF1_MAX_REF1_MASK)
+#define GDET_GDET_RREF1_max_ref1_MASK            (0xFFC00U)
+#define GDET_GDET_RREF1_max_ref1_SHIFT           (10U)
+/*! max_ref1 - Highest allowed reference value. */
+#define GDET_GDET_RREF1_max_ref1(x)              (((uint32_t)(((uint32_t)(x)) << GDET_GDET_RREF1_max_ref1_SHIFT)) & GDET_GDET_RREF1_max_ref1_MASK)
 
-#define GDET_GDET_RREF1_RFU1_MASK                (0xFFF00000U)
-#define GDET_GDET_RREF1_RFU1_SHIFT               (20U)
-/*! RFU1 - Reserved. */
-#define GDET_GDET_RREF1_RFU1(x)                  (((uint32_t)(((uint32_t)(x)) << GDET_GDET_RREF1_RFU1_SHIFT)) & GDET_GDET_RREF1_RFU1_MASK)
+#define GDET_GDET_RREF1_rfu1_MASK                (0xFFF00000U)
+#define GDET_GDET_RREF1_rfu1_SHIFT               (20U)
+/*! rfu1 - Reserved. */
+#define GDET_GDET_RREF1_rfu1(x)                  (((uint32_t)(((uint32_t)(x)) << GDET_GDET_RREF1_rfu1_SHIFT)) & GDET_GDET_RREF1_rfu1_MASK)
 /*! @} */
 
 /*! @name GDET_RMARGIN1_MODE1 - Margin and target definition for mode 1. */
 /*! @{ */
 
-#define GDET_GDET_RMARGIN1_MODE1_MNEG1_MASK      (0x3FFU)
-#define GDET_GDET_RMARGIN1_MODE1_MNEG1_SHIFT     (0U)
-/*! MNEG1 - Negative margin. */
-#define GDET_GDET_RMARGIN1_MODE1_MNEG1(x)        (((uint32_t)(((uint32_t)(x)) << GDET_GDET_RMARGIN1_MODE1_MNEG1_SHIFT)) & GDET_GDET_RMARGIN1_MODE1_MNEG1_MASK)
+#define GDET_GDET_RMARGIN1_MODE1_mneg1_MASK      (0x3FFU)
+#define GDET_GDET_RMARGIN1_MODE1_mneg1_SHIFT     (0U)
+/*! mneg1 - Negative margin. */
+#define GDET_GDET_RMARGIN1_MODE1_mneg1(x)        (((uint32_t)(((uint32_t)(x)) << GDET_GDET_RMARGIN1_MODE1_mneg1_SHIFT)) & GDET_GDET_RMARGIN1_MODE1_mneg1_MASK)
 
-#define GDET_GDET_RMARGIN1_MODE1_MPOS1_MASK      (0xFFC00U)
-#define GDET_GDET_RMARGIN1_MODE1_MPOS1_SHIFT     (10U)
-/*! MPOS1 - Negative margin. */
-#define GDET_GDET_RMARGIN1_MODE1_MPOS1(x)        (((uint32_t)(((uint32_t)(x)) << GDET_GDET_RMARGIN1_MODE1_MPOS1_SHIFT)) & GDET_GDET_RMARGIN1_MODE1_MPOS1_MASK)
+#define GDET_GDET_RMARGIN1_MODE1_mpos1_MASK      (0xFFC00U)
+#define GDET_GDET_RMARGIN1_MODE1_mpos1_SHIFT     (10U)
+/*! mpos1 - Negative margin. */
+#define GDET_GDET_RMARGIN1_MODE1_mpos1(x)        (((uint32_t)(((uint32_t)(x)) << GDET_GDET_RMARGIN1_MODE1_mpos1_SHIFT)) & GDET_GDET_RMARGIN1_MODE1_mpos1_MASK)
 
-#define GDET_GDET_RMARGIN1_MODE1_TGT1_MASK       (0x3FF00000U)
-#define GDET_GDET_RMARGIN1_MODE1_TGT1_SHIFT      (20U)
-/*! TGT1 - Target reference value. */
-#define GDET_GDET_RMARGIN1_MODE1_TGT1(x)         (((uint32_t)(((uint32_t)(x)) << GDET_GDET_RMARGIN1_MODE1_TGT1_SHIFT)) & GDET_GDET_RMARGIN1_MODE1_TGT1_MASK)
+#define GDET_GDET_RMARGIN1_MODE1_tgt1_MASK       (0x3FF00000U)
+#define GDET_GDET_RMARGIN1_MODE1_tgt1_SHIFT      (20U)
+/*! tgt1 - Target reference value. */
+#define GDET_GDET_RMARGIN1_MODE1_tgt1(x)         (((uint32_t)(((uint32_t)(x)) << GDET_GDET_RMARGIN1_MODE1_tgt1_SHIFT)) & GDET_GDET_RMARGIN1_MODE1_tgt1_MASK)
 
-#define GDET_GDET_RMARGIN1_MODE1_RFU1_MASK       (0xC0000000U)
-#define GDET_GDET_RMARGIN1_MODE1_RFU1_SHIFT      (30U)
-/*! RFU1 - Reserved. */
-#define GDET_GDET_RMARGIN1_MODE1_RFU1(x)         (((uint32_t)(((uint32_t)(x)) << GDET_GDET_RMARGIN1_MODE1_RFU1_SHIFT)) & GDET_GDET_RMARGIN1_MODE1_RFU1_MASK)
+#define GDET_GDET_RMARGIN1_MODE1_rfu1_MASK       (0xC0000000U)
+#define GDET_GDET_RMARGIN1_MODE1_rfu1_SHIFT      (30U)
+/*! rfu1 - Reserved. */
+#define GDET_GDET_RMARGIN1_MODE1_rfu1(x)         (((uint32_t)(((uint32_t)(x)) << GDET_GDET_RMARGIN1_MODE1_rfu1_SHIFT)) & GDET_GDET_RMARGIN1_MODE1_rfu1_MASK)
 /*! @} */
 
 /*! @name GDET_RREF1_MODE1 - Reference limits for mode 1. */
 /*! @{ */
 
-#define GDET_GDET_RREF1_MODE1_MIN_REF1_MASK      (0x3FFU)
-#define GDET_GDET_RREF1_MODE1_MIN_REF1_SHIFT     (0U)
-/*! MIN_REF1 - Smallest allowed reference value. */
-#define GDET_GDET_RREF1_MODE1_MIN_REF1(x)        (((uint32_t)(((uint32_t)(x)) << GDET_GDET_RREF1_MODE1_MIN_REF1_SHIFT)) & GDET_GDET_RREF1_MODE1_MIN_REF1_MASK)
+#define GDET_GDET_RREF1_MODE1_min_ref1_MASK      (0x3FFU)
+#define GDET_GDET_RREF1_MODE1_min_ref1_SHIFT     (0U)
+/*! min_ref1 - Smallest allowed reference value. */
+#define GDET_GDET_RREF1_MODE1_min_ref1(x)        (((uint32_t)(((uint32_t)(x)) << GDET_GDET_RREF1_MODE1_min_ref1_SHIFT)) & GDET_GDET_RREF1_MODE1_min_ref1_MASK)
 
-#define GDET_GDET_RREF1_MODE1_MAX_REF1_MASK      (0xFFC00U)
-#define GDET_GDET_RREF1_MODE1_MAX_REF1_SHIFT     (10U)
-/*! MAX_REF1 - Highest allowed reference value. */
-#define GDET_GDET_RREF1_MODE1_MAX_REF1(x)        (((uint32_t)(((uint32_t)(x)) << GDET_GDET_RREF1_MODE1_MAX_REF1_SHIFT)) & GDET_GDET_RREF1_MODE1_MAX_REF1_MASK)
+#define GDET_GDET_RREF1_MODE1_max_ref1_MASK      (0xFFC00U)
+#define GDET_GDET_RREF1_MODE1_max_ref1_SHIFT     (10U)
+/*! max_ref1 - Highest allowed reference value. */
+#define GDET_GDET_RREF1_MODE1_max_ref1(x)        (((uint32_t)(((uint32_t)(x)) << GDET_GDET_RREF1_MODE1_max_ref1_SHIFT)) & GDET_GDET_RREF1_MODE1_max_ref1_MASK)
 
-#define GDET_GDET_RREF1_MODE1_RFU1_MASK          (0xFFF00000U)
-#define GDET_GDET_RREF1_MODE1_RFU1_SHIFT         (20U)
-/*! RFU1 - Reserved. */
-#define GDET_GDET_RREF1_MODE1_RFU1(x)            (((uint32_t)(((uint32_t)(x)) << GDET_GDET_RREF1_MODE1_RFU1_SHIFT)) & GDET_GDET_RREF1_MODE1_RFU1_MASK)
+#define GDET_GDET_RREF1_MODE1_rfu1_MASK          (0xFFF00000U)
+#define GDET_GDET_RREF1_MODE1_rfu1_SHIFT         (20U)
+/*! rfu1 - Reserved. */
+#define GDET_GDET_RREF1_MODE1_rfu1(x)            (((uint32_t)(((uint32_t)(x)) << GDET_GDET_RREF1_MODE1_rfu1_SHIFT)) & GDET_GDET_RREF1_MODE1_rfu1_MASK)
 /*! @} */
 
 /*! @name GDET_RMARGIN1_MODE2 - Margin and target definition for mode 2. */
 /*! @{ */
 
-#define GDET_GDET_RMARGIN1_MODE2_MNEG1_MASK      (0x3FFU)
-#define GDET_GDET_RMARGIN1_MODE2_MNEG1_SHIFT     (0U)
-/*! MNEG1 - Negative margin. */
-#define GDET_GDET_RMARGIN1_MODE2_MNEG1(x)        (((uint32_t)(((uint32_t)(x)) << GDET_GDET_RMARGIN1_MODE2_MNEG1_SHIFT)) & GDET_GDET_RMARGIN1_MODE2_MNEG1_MASK)
+#define GDET_GDET_RMARGIN1_MODE2_mneg1_MASK      (0x3FFU)
+#define GDET_GDET_RMARGIN1_MODE2_mneg1_SHIFT     (0U)
+/*! mneg1 - Negative margin. */
+#define GDET_GDET_RMARGIN1_MODE2_mneg1(x)        (((uint32_t)(((uint32_t)(x)) << GDET_GDET_RMARGIN1_MODE2_mneg1_SHIFT)) & GDET_GDET_RMARGIN1_MODE2_mneg1_MASK)
 
-#define GDET_GDET_RMARGIN1_MODE2_MPOS1_MASK      (0xFFC00U)
-#define GDET_GDET_RMARGIN1_MODE2_MPOS1_SHIFT     (10U)
-/*! MPOS1 - Negative margin. */
-#define GDET_GDET_RMARGIN1_MODE2_MPOS1(x)        (((uint32_t)(((uint32_t)(x)) << GDET_GDET_RMARGIN1_MODE2_MPOS1_SHIFT)) & GDET_GDET_RMARGIN1_MODE2_MPOS1_MASK)
+#define GDET_GDET_RMARGIN1_MODE2_mpos1_MASK      (0xFFC00U)
+#define GDET_GDET_RMARGIN1_MODE2_mpos1_SHIFT     (10U)
+/*! mpos1 - Negative margin. */
+#define GDET_GDET_RMARGIN1_MODE2_mpos1(x)        (((uint32_t)(((uint32_t)(x)) << GDET_GDET_RMARGIN1_MODE2_mpos1_SHIFT)) & GDET_GDET_RMARGIN1_MODE2_mpos1_MASK)
 
-#define GDET_GDET_RMARGIN1_MODE2_TGT1_MASK       (0x3FF00000U)
-#define GDET_GDET_RMARGIN1_MODE2_TGT1_SHIFT      (20U)
-/*! TGT1 - Target reference value. */
-#define GDET_GDET_RMARGIN1_MODE2_TGT1(x)         (((uint32_t)(((uint32_t)(x)) << GDET_GDET_RMARGIN1_MODE2_TGT1_SHIFT)) & GDET_GDET_RMARGIN1_MODE2_TGT1_MASK)
+#define GDET_GDET_RMARGIN1_MODE2_tgt1_MASK       (0x3FF00000U)
+#define GDET_GDET_RMARGIN1_MODE2_tgt1_SHIFT      (20U)
+/*! tgt1 - Target reference value. */
+#define GDET_GDET_RMARGIN1_MODE2_tgt1(x)         (((uint32_t)(((uint32_t)(x)) << GDET_GDET_RMARGIN1_MODE2_tgt1_SHIFT)) & GDET_GDET_RMARGIN1_MODE2_tgt1_MASK)
 
-#define GDET_GDET_RMARGIN1_MODE2_RFU1_MASK       (0xC0000000U)
-#define GDET_GDET_RMARGIN1_MODE2_RFU1_SHIFT      (30U)
-/*! RFU1 - Reserved. */
-#define GDET_GDET_RMARGIN1_MODE2_RFU1(x)         (((uint32_t)(((uint32_t)(x)) << GDET_GDET_RMARGIN1_MODE2_RFU1_SHIFT)) & GDET_GDET_RMARGIN1_MODE2_RFU1_MASK)
+#define GDET_GDET_RMARGIN1_MODE2_rfu1_MASK       (0xC0000000U)
+#define GDET_GDET_RMARGIN1_MODE2_rfu1_SHIFT      (30U)
+/*! rfu1 - Reserved. */
+#define GDET_GDET_RMARGIN1_MODE2_rfu1(x)         (((uint32_t)(((uint32_t)(x)) << GDET_GDET_RMARGIN1_MODE2_rfu1_SHIFT)) & GDET_GDET_RMARGIN1_MODE2_rfu1_MASK)
 /*! @} */
 
 /*! @name GDET_RREF1_MODE2 - Reference limits for mode 2. */
 /*! @{ */
 
-#define GDET_GDET_RREF1_MODE2_MIN_REF1_MASK      (0x3FFU)
-#define GDET_GDET_RREF1_MODE2_MIN_REF1_SHIFT     (0U)
-/*! MIN_REF1 - Smallest allowed reference value. */
-#define GDET_GDET_RREF1_MODE2_MIN_REF1(x)        (((uint32_t)(((uint32_t)(x)) << GDET_GDET_RREF1_MODE2_MIN_REF1_SHIFT)) & GDET_GDET_RREF1_MODE2_MIN_REF1_MASK)
+#define GDET_GDET_RREF1_MODE2_min_ref1_MASK      (0x3FFU)
+#define GDET_GDET_RREF1_MODE2_min_ref1_SHIFT     (0U)
+/*! min_ref1 - Smallest allowed reference value. */
+#define GDET_GDET_RREF1_MODE2_min_ref1(x)        (((uint32_t)(((uint32_t)(x)) << GDET_GDET_RREF1_MODE2_min_ref1_SHIFT)) & GDET_GDET_RREF1_MODE2_min_ref1_MASK)
 
-#define GDET_GDET_RREF1_MODE2_MAX_REF1_MASK      (0xFFC00U)
-#define GDET_GDET_RREF1_MODE2_MAX_REF1_SHIFT     (10U)
-/*! MAX_REF1 - Highest allowed reference value. */
-#define GDET_GDET_RREF1_MODE2_MAX_REF1(x)        (((uint32_t)(((uint32_t)(x)) << GDET_GDET_RREF1_MODE2_MAX_REF1_SHIFT)) & GDET_GDET_RREF1_MODE2_MAX_REF1_MASK)
+#define GDET_GDET_RREF1_MODE2_max_ref1_MASK      (0xFFC00U)
+#define GDET_GDET_RREF1_MODE2_max_ref1_SHIFT     (10U)
+/*! max_ref1 - Highest allowed reference value. */
+#define GDET_GDET_RREF1_MODE2_max_ref1(x)        (((uint32_t)(((uint32_t)(x)) << GDET_GDET_RREF1_MODE2_max_ref1_SHIFT)) & GDET_GDET_RREF1_MODE2_max_ref1_MASK)
 
-#define GDET_GDET_RREF1_MODE2_RFU1_MASK          (0xFFF00000U)
-#define GDET_GDET_RREF1_MODE2_RFU1_SHIFT         (20U)
-/*! RFU1 - Reserved. */
-#define GDET_GDET_RREF1_MODE2_RFU1(x)            (((uint32_t)(((uint32_t)(x)) << GDET_GDET_RREF1_MODE2_RFU1_SHIFT)) & GDET_GDET_RREF1_MODE2_RFU1_MASK)
+#define GDET_GDET_RREF1_MODE2_rfu1_MASK          (0xFFF00000U)
+#define GDET_GDET_RREF1_MODE2_rfu1_SHIFT         (20U)
+/*! rfu1 - Reserved. */
+#define GDET_GDET_RREF1_MODE2_rfu1(x)            (((uint32_t)(((uint32_t)(x)) << GDET_GDET_RREF1_MODE2_rfu1_SHIFT)) & GDET_GDET_RREF1_MODE2_rfu1_MASK)
 /*! @} */
 
-/*! @name GDET_DLY_CTRL - GDET delay control. */
+/*! @name GDET_DLY_CTRL - GDET Delay Control */
 /*! @{ */
 
 #define GDET_GDET_DLY_CTRL_VOL_SEL_MASK          (0x3U)
 #define GDET_GDET_DLY_CTRL_VOL_SEL_SHIFT         (0U)
-/*! VOL_SEL - (Voltage) mode selection.
+/*! VOL_SEL - Voltage Mode Selection
+ *  0b00..Drive mode 0.
+ *  0b01..Drive mode 1.
+ *  0b10..Drive mode 2.
+ *  0b11..Drive mode 3.
+ */
+#define GDET_GDET_DLY_CTRL_VOL_SEL(x)            (((uint32_t)(((uint32_t)(x)) << GDET_GDET_DLY_CTRL_VOL_SEL_SHIFT)) & GDET_GDET_DLY_CTRL_VOL_SEL_MASK)
+
+#define GDET_GDET_DLY_CTRL_VOL_SEL_MASK          (0x3U)
+#define GDET_GDET_DLY_CTRL_VOL_SEL_SHIFT         (0U)
+/*! vol_sel - (Voltage) mode selection.
  *  0b00..Drive mode 0.
  *  0b01..Drive mode 1.
  *  0b10..Drive mode 2.
@@ -464,7 +517,15 @@ typedef struct {
 
 #define GDET_GDET_DLY_CTRL_SW_VOL_CTRL_MASK      (0x4U)
 #define GDET_GDET_DLY_CTRL_SW_VOL_CTRL_SHIFT     (2U)
-/*! SW_VOL_CTRL - Software voltage mode selection.
+/*! SW_VOL_CTRL - Software Voltage Mode Selection
+ *  0b0..HW control through GDET volt_sel input pin.
+ *  0b1..SW SFR control through GDET_DLY_CTRL.VOL_SEL.
+ */
+#define GDET_GDET_DLY_CTRL_SW_VOL_CTRL(x)        (((uint32_t)(((uint32_t)(x)) << GDET_GDET_DLY_CTRL_SW_VOL_CTRL_SHIFT)) & GDET_GDET_DLY_CTRL_SW_VOL_CTRL_MASK)
+
+#define GDET_GDET_DLY_CTRL_SW_VOL_CTRL_MASK      (0x4U)
+#define GDET_GDET_DLY_CTRL_SW_VOL_CTRL_SHIFT     (2U)
+/*! sw_vol_ctrl - Software voltage mode selection.
  *  0b0..HW control through volt_sel input pin.
  *  0b1..SW SFR control through GDET_DLY_CTRL.VOL_SEL.
  */
@@ -472,30 +533,53 @@ typedef struct {
 
 #define GDET_GDET_DLY_CTRL_RFU_MASK              (0xFFFFFFF8U)
 #define GDET_GDET_DLY_CTRL_RFU_SHIFT             (3U)
-/*! RFU - Reserved. */
+/*! RFU - Reserved */
+#define GDET_GDET_DLY_CTRL_RFU(x)                (((uint32_t)(((uint32_t)(x)) << GDET_GDET_DLY_CTRL_RFU_SHIFT)) & GDET_GDET_DLY_CTRL_RFU_MASK)
+
+#define GDET_GDET_DLY_CTRL_RFU_MASK              (0xFFFFFFF8U)
+#define GDET_GDET_DLY_CTRL_RFU_SHIFT             (3U)
+/*! rfu - Reserved. */
 #define GDET_GDET_DLY_CTRL_RFU(x)                (((uint32_t)(((uint32_t)(x)) << GDET_GDET_DLY_CTRL_RFU_SHIFT)) & GDET_GDET_DLY_CTRL_RFU_MASK)
 /*! @} */
 
-/*! @name GDET_CTRL_CLR - GDET clear control. */
+/*! @name GDET_CTRL_CLR - GDET Clear Control */
 /*! @{ */
 
 #define GDET_GDET_CTRL_CLR_SFT_RST_MASK          (0x1U)
 #define GDET_GDET_CTRL_CLR_SFT_RST_SHIFT         (0U)
-/*! SFT_RST - Soft reset. */
+/*! SFT_RST - Soft Reset
+ *  0b0..No action
+ *  0b1..Reset the GDET module detection logic
+ */
+#define GDET_GDET_CTRL_CLR_SFT_RST(x)            (((uint32_t)(((uint32_t)(x)) << GDET_GDET_CTRL_CLR_SFT_RST_SHIFT)) & GDET_GDET_CTRL_CLR_SFT_RST_MASK)
+
+#define GDET_GDET_CTRL_CLR_SFT_RST_MASK          (0x1U)
+#define GDET_GDET_CTRL_CLR_SFT_RST_SHIFT         (0U)
+/*! sft_rst - Soft reset. */
 #define GDET_GDET_CTRL_CLR_SFT_RST(x)            (((uint32_t)(((uint32_t)(x)) << GDET_GDET_CTRL_CLR_SFT_RST_SHIFT)) & GDET_GDET_CTRL_CLR_SFT_RST_MASK)
 
 #define GDET_GDET_CTRL_CLR_RFU_MASK              (0xFFFFFFFEU)
 #define GDET_GDET_CTRL_CLR_RFU_SHIFT             (1U)
-/*! RFU - Reserved. */
+/*! RFU - Reserved */
+#define GDET_GDET_CTRL_CLR_RFU(x)                (((uint32_t)(((uint32_t)(x)) << GDET_GDET_CTRL_CLR_RFU_SHIFT)) & GDET_GDET_CTRL_CLR_RFU_MASK)
+
+#define GDET_GDET_CTRL_CLR_RFU_MASK              (0xFFFFFFFEU)
+#define GDET_GDET_CTRL_CLR_RFU_SHIFT             (1U)
+/*! rfu - Reserved. */
 #define GDET_GDET_CTRL_CLR_RFU(x)                (((uint32_t)(((uint32_t)(x)) << GDET_GDET_CTRL_CLR_RFU_SHIFT)) & GDET_GDET_CTRL_CLR_RFU_MASK)
 /*! @} */
 
-/*! @name GDET_IP_VERSION - IP Version. */
+/*! @name GDET_IP_VERSION - IP Version */
 /*! @{ */
 
 #define GDET_GDET_IP_VERSION_Z_MASK              (0xFU)
 #define GDET_GDET_IP_VERSION_Z_SHIFT             (0U)
-/*! Z - Extended revision number. */
+/*! Z - Extended Revision Number */
+#define GDET_GDET_IP_VERSION_Z(x)                (((uint32_t)(((uint32_t)(x)) << GDET_GDET_IP_VERSION_Z_SHIFT)) & GDET_GDET_IP_VERSION_Z_MASK)
+
+#define GDET_GDET_IP_VERSION_Z_MASK              (0xFU)
+#define GDET_GDET_IP_VERSION_Z_SHIFT             (0U)
+/*! z - Extended revision number. */
 #define GDET_GDET_IP_VERSION_Z(x)                (((uint32_t)(((uint32_t)(x)) << GDET_GDET_IP_VERSION_Z_SHIFT)) & GDET_GDET_IP_VERSION_Z_MASK)
 
 #define GDET_GDET_IP_VERSION_Y2_MASK             (0xF0U)
@@ -503,19 +587,44 @@ typedef struct {
 /*! Y2 - Minor revision number 2. */
 #define GDET_GDET_IP_VERSION_Y2(x)               (((uint32_t)(((uint32_t)(x)) << GDET_GDET_IP_VERSION_Y2_SHIFT)) & GDET_GDET_IP_VERSION_Y2_MASK)
 
+#define GDET_GDET_IP_VERSION_Y2_MASK             (0xF0U)
+#define GDET_GDET_IP_VERSION_Y2_SHIFT            (4U)
+/*! y2 - Minor revision number 2. */
+#define GDET_GDET_IP_VERSION_Y2(x)               (((uint32_t)(((uint32_t)(x)) << GDET_GDET_IP_VERSION_Y2_SHIFT)) & GDET_GDET_IP_VERSION_Y2_MASK)
+
 #define GDET_GDET_IP_VERSION_Y1_MASK             (0xF00U)
 #define GDET_GDET_IP_VERSION_Y1_SHIFT            (8U)
-/*! Y1 - Minor revision number 1. */
+/*! Y1 - Minor Revision Number 1 */
+#define GDET_GDET_IP_VERSION_Y1(x)               (((uint32_t)(((uint32_t)(x)) << GDET_GDET_IP_VERSION_Y1_SHIFT)) & GDET_GDET_IP_VERSION_Y1_MASK)
+
+#define GDET_GDET_IP_VERSION_Y1_MASK             (0xF00U)
+#define GDET_GDET_IP_VERSION_Y1_SHIFT            (8U)
+/*! y1 - Minor revision number 1. */
 #define GDET_GDET_IP_VERSION_Y1(x)               (((uint32_t)(((uint32_t)(x)) << GDET_GDET_IP_VERSION_Y1_SHIFT)) & GDET_GDET_IP_VERSION_Y1_MASK)
 
 #define GDET_GDET_IP_VERSION_X_MASK              (0xF000U)
 #define GDET_GDET_IP_VERSION_X_SHIFT             (12U)
-/*! X - Major revision number. */
+/*! X - Major Revision Number */
+#define GDET_GDET_IP_VERSION_X(x)                (((uint32_t)(((uint32_t)(x)) << GDET_GDET_IP_VERSION_X_SHIFT)) & GDET_GDET_IP_VERSION_X_MASK)
+
+#define GDET_GDET_IP_VERSION_X_MASK              (0xF000U)
+#define GDET_GDET_IP_VERSION_X_SHIFT             (12U)
+/*! x - Major revision number. */
 #define GDET_GDET_IP_VERSION_X(x)                (((uint32_t)(((uint32_t)(x)) << GDET_GDET_IP_VERSION_X_SHIFT)) & GDET_GDET_IP_VERSION_X_MASK)
 
 #define GDET_GDET_IP_VERSION_MILESTONE_MASK      (0x30000U)
 #define GDET_GDET_IP_VERSION_MILESTONE_SHIFT     (16U)
-/*! MILESTONE - Release milestone.
+/*! MILESTONE - Release Milestone
+ *  0b00..IP Pre-release.
+ *  0b01..IP Bronze-release.
+ *  0b10..IP Silver-release.
+ *  0b11..IP Gold-release.
+ */
+#define GDET_GDET_IP_VERSION_MILESTONE(x)        (((uint32_t)(((uint32_t)(x)) << GDET_GDET_IP_VERSION_MILESTONE_SHIFT)) & GDET_GDET_IP_VERSION_MILESTONE_MASK)
+
+#define GDET_GDET_IP_VERSION_MILESTONE_MASK      (0x30000U)
+#define GDET_GDET_IP_VERSION_MILESTONE_SHIFT     (16U)
+/*! milestone - Release milestone.
  *  0b00..IP Pre-release.
  *  0b01..IP Bronze-release.
  *  0b10..IP Silver-release.
@@ -525,7 +634,12 @@ typedef struct {
 
 #define GDET_GDET_IP_VERSION_RFU_MASK            (0xFFFC0000U)
 #define GDET_GDET_IP_VERSION_RFU_SHIFT           (18U)
-/*! RFU - Reserved. */
+/*! RFU - Reserved */
+#define GDET_GDET_IP_VERSION_RFU(x)              (((uint32_t)(((uint32_t)(x)) << GDET_GDET_IP_VERSION_RFU_SHIFT)) & GDET_GDET_IP_VERSION_RFU_MASK)
+
+#define GDET_GDET_IP_VERSION_RFU_MASK            (0xFFFC0000U)
+#define GDET_GDET_IP_VERSION_RFU_SHIFT           (18U)
+/*! rfu - Reserved. */
 #define GDET_GDET_IP_VERSION_RFU(x)              (((uint32_t)(((uint32_t)(x)) << GDET_GDET_IP_VERSION_RFU_SHIFT)) & GDET_GDET_IP_VERSION_RFU_MASK)
 /*! @} */
 

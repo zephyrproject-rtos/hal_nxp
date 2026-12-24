@@ -1,16 +1,12 @@
 /*
 ** ###################################################################
-**     Processors:          KW43B43ZC2MFT
-**                          KW43B43ZC3MFT
-**                          KW43B43ZC6MFT
+**     Processors:          KW43B43ZC3MFT
 **                          KW43B43ZC7MFT
-**                          KW43L43Z92MFT
 **                          KW43L43Z93MFT
-**                          KW43L43Z96MFT
 **                          KW43L43Z97MFT
 **
 **     Version:             rev. 1.0, 2020-05-12
-**     Build:               b260805
+**     Build:               b261030
 **
 **     Abstract:
 **         CMSIS Peripheral Access Layer for CAN
@@ -41,20 +37,12 @@
 #if !defined(PERI_CAN_H_)
 #define PERI_CAN_H_                              /**< Symbol preventing repeated inclusion */
 
-#if (defined(CPU_KW43B43ZC2MFT))
-#include "KW43B43ZC2_COMMON.h"
-#elif (defined(CPU_KW43B43ZC3MFT))
+#if (defined(CPU_KW43B43ZC3MFT))
 #include "KW43B43ZC3_COMMON.h"
-#elif (defined(CPU_KW43B43ZC6MFT))
-#include "KW43B43ZC6_COMMON.h"
 #elif (defined(CPU_KW43B43ZC7MFT))
 #include "KW43B43ZC7_COMMON.h"
-#elif (defined(CPU_KW43L43Z92MFT))
-#include "KW43L43Z92_COMMON.h"
 #elif (defined(CPU_KW43L43Z93MFT))
 #include "KW43L43Z93_COMMON.h"
-#elif (defined(CPU_KW43L43Z96MFT))
-#include "KW43L43Z96_COMMON.h"
 #elif (defined(CPU_KW43L43Z97MFT))
 #include "KW43L43Z97_COMMON.h"
 #else

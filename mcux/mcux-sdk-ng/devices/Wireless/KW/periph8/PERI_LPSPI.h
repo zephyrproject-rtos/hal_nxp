@@ -10,7 +10,7 @@
 **                          KW43L43Z97MFT
 **
 **     Version:             rev. 1.0, 2020-05-12
-**     Build:               b260805
+**     Build:               b261030
 **
 **     Abstract:
 **         CMSIS Peripheral Access Layer for LPSPI
@@ -434,8 +434,8 @@ typedef struct {
 #define LPSPI_CFGR0_HRPOL_MASK                   (0x2U)
 #define LPSPI_CFGR0_HRPOL_SHIFT                  (1U)
 /*! HRPOL - Host Request Polarity
- *  0b0..Active high
- *  0b1..Active low
+ *  0b0..Default polarity
+ *  0b1..Inverted polarity
  */
 #define LPSPI_CFGR0_HRPOL(x)                     (((uint32_t)(((uint32_t)(x)) << LPSPI_CFGR0_HRPOL_SHIFT)) & LPSPI_CFGR0_HRPOL_MASK)
 

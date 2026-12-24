@@ -301,7 +301,6 @@ typedef enum _clock_ip_name
     kCLOCK_NOGATE          = 0U,                                    /*!< No clock gate for the IP in MRCC */
     kCLOCK_Lpadc0          = MAKE_MRCC_REGADDR(MRCC_0_BASE, 0xA0),  /*!< Clock adc0 */
     kCLOCK_Aoi0            = MAKE_MRCC_REGADDR(MRCC_0_BASE, 0xA8),  /*!< Clock aoi0 */
-    kCLOCK_Atx0            = MAKE_MRCC_REGADDR(MRCC_0_BASE, 0xB0),  /*!< Clock atx0 */
     kCLOCK_CLK_1M          = MAKE_MRCC_REGADDR(MRCC_0_BASE, 0xB8),  /*!< Clock clk_1m */
     kCLOCK_CLK_6M          = MAKE_MRCC_REGADDR(MRCC_0_BASE, 0xC0),  /*!< Clock clk_6m */
     kCLOCK_CLK_32M         = MAKE_MRCC_REGADDR(MRCC_0_BASE, 0xC8),  /*!< Clock clk_32m */
@@ -310,8 +309,7 @@ typedef enum _clock_ip_name
     kCLOCK_Crc1            = MAKE_MRCC_REGADDR(MRCC_0_BASE, 0xE0),  /*!< Clock crc1 */
     kCLOCK_Data_stream_2p4 = MAKE_MRCC_REGADDR(MRCC_0_BASE, 0xE8),  /*!< Clock data_stream_2p4 */
     kCLOCK_Dma0            = MAKE_MRCC_REGADDR(MRCC_0_BASE, 0xF0),  /*!< Clock dma */
-    kCLOCK_Dsp_ramc0       = MAKE_MRCC_REGADDR(MRCC_0_BASE, 0xF8),  /*!< Clock dsp_ramc0 */
-    kCLOCK_Edt_cc          = MAKE_MRCC_REGADDR(MRCC_0_BASE, 0x100), /*!< Clock edt_cc */
+    kCLOCK_Ramc0           = MAKE_MRCC_REGADDR(MRCC_0_BASE, 0xF8),  /*!< Clock ramc0 */
     kCLOCK_Ewm0            = MAKE_MRCC_REGADDR(MRCC_0_BASE, 0x108), /*!< Clock ewm0 */
     kCLOCK_Ezramc_ram0     = MAKE_MRCC_REGADDR(MRCC_0_BASE, 0x110), /*!< Clock ezramc_ram0 */
     kCLOCK_Ezramc_ram1     = MAKE_MRCC_REGADDR(MRCC_0_BASE, 0x118), /*!< Clock ezramc_ram1 */
@@ -339,7 +337,6 @@ typedef enum _clock_ip_name
     kCLOCK_Lptmr1          = MAKE_MRCC_REGADDR(MRCC_0_BASE, 0x1C8), /*!< Clock lptmr1 */
     kCLOCK_Lpuart0         = MAKE_MRCC_REGADDR(MRCC_0_BASE, 0x1D0), /*!< Clock lpuart0 */
     kCLOCK_Lpuart1         = MAKE_MRCC_REGADDR(MRCC_0_BASE, 0x1D8), /*!< Clock lpuart1 */
-    kCLOCK_Mtr             = MAKE_MRCC_REGADDR(MRCC_0_BASE, 0x1E0), /*!< Clock mtr */
     kCLOCK_Mu0             = MAKE_MRCC_REGADDR(MRCC_0_BASE, 0x1E8), /*!< Clock mu0 */
     kCLOCK_Mu1             = MAKE_MRCC_REGADDR(MRCC_0_BASE, 0x1F0), /*!< Clock mu1 */
     kCLOCK_Pkc_Ram_Ctrl    = MAKE_MRCC_REGADDR(MRCC_0_BASE, 0x1F8), /*!< Clock pck_ram_ctrl */
@@ -353,7 +350,6 @@ typedef enum _clock_ip_name
     kCLOCK_Sfa1            = MAKE_MRCC_REGADDR(MRCC_0_BASE, 0x238), /*!< Clock sfa1 */
     kCLOCK_Sgi0            = MAKE_MRCC_REGADDR(MRCC_0_BASE, 0x240), /*!< Clock sgi0 */
     kCLOCK_Syspm0          = MAKE_MRCC_REGADDR(MRCC_0_BASE, 0x248), /*!< Clock syspm */
-    kCLOCK_Tcu             = MAKE_MRCC_REGADDR(MRCC_0_BASE, 0x250), /*!< Clock Tcu */
     kCLOCK_Tpm0            = MAKE_MRCC_REGADDR(MRCC_0_BASE, 0x258), /*!< Clock tpm0 */
     kCLOCK_Tpm1            = MAKE_MRCC_REGADDR(MRCC_0_BASE, 0x260), /*!< Clock tpm1 */
     kCLOCK_Tpm2            = MAKE_MRCC_REGADDR(MRCC_0_BASE, 0x268), /*!< Clock tpm2 */
@@ -361,10 +357,10 @@ typedef enum _clock_ip_name
     kCLOCK_Tpm4            = MAKE_MRCC_REGADDR(MRCC_0_BASE, 0x278), /*!< Clock tpm4 */
     kCLOCK_Trgmux0         = MAKE_MRCC_REGADDR(MRCC_0_BASE, 0x280), /*!< Clock trgmux0 */
     kCLOCK_Tstmr0          = MAKE_MRCC_REGADDR(MRCC_0_BASE, 0x288), /*!< Clock tstmr0 */
-    kCLOCK_Uteal1          = MAKE_MRCC_REGADDR(MRCC_0_BASE, 0x298), /*!< Clock uteal_1 */
+    kCLOCK_Radio_cm33      = MAKE_MRCC_REGADDR(MRCC_0_BASE, 0x298), /*!< Clock radio_cm33 */
     kCLOCK_Wdog0           = MAKE_MRCC_REGADDR(MRCC_0_BASE, 0x2A0), /*!< Clock wdog0 */
     kCLOCK_Wdog1           = MAKE_MRCC_REGADDR(MRCC_0_BASE, 0x2A8), /*!< Clock wdog1 */
-    kCLOCK_Zenv_core       = MAKE_MRCC_REGADDR(MRCC_0_BASE, 0x2B0), /*!< Clock zenv_core */
+    kCLOCK_Lce             = MAKE_MRCC_REGADDR(MRCC_0_BASE, 0x2B0), /*!< Clock lce */
 } clock_ip_name_t;
 
 /*!
@@ -383,7 +379,6 @@ typedef enum _scg_sys_clk
 {
     kSCG_SysClkSlow,     /*!< System slow clock. */
     kSCG_SysClkBus,      /*!< Bus clock.         */
-    kSCG_SysClkPlatform, /*!< Platform clock.    */
     kSCG_SysClkCore,     /*!< Core0 clock.       */
     kSCG_SysClkCore1,    /*!< Core1 clock.       */
 } scg_sys_clk_t;

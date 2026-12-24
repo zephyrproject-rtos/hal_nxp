@@ -10,7 +10,7 @@
 **                          KW43L43Z97MFT
 **
 **     Version:             rev. 1.0, 2020-05-12
-**     Build:               b260805
+**     Build:               b261030
 **
 **     Abstract:
 **         CMSIS Peripheral Access Layer for XCVR_TX_DIG

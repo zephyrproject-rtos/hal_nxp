@@ -6,9 +6,9 @@
 **                          Keil ARM C/C++ Compiler
 **                          MCUXpresso Compiler
 **
-**     Reference manual:    Rev. 1, 2026-07-08
+**     Reference manual:    Rev. 2 DraftA, 2026-10-20
 **     Version:             rev. 1.0, 2020-05-12
-**     Build:               b260721
+**     Build:               b261030
 **
 **     Abstract:
 **         Provides a system configuration function and a global variable that

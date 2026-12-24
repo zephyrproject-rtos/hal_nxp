@@ -23,7 +23,7 @@
  * @{
  */
 /*! @brief Flash driver version for SDK*/
-#define FSL_FLASH_DRIVER_VERSION (MAKE_VERSION(1, 0, 1)) /*!< Version 1.0.1. */
+#define FSL_FLASH_DRIVER_VERSION (MAKE_VERSION(1, 1, 0)) /*!< Version 1.1.0. */
 /*@}*/
 
 /*! @brief Constructs the four character code for the Flash driver API key. */
@@ -98,8 +98,7 @@ enum
         MAKE_STATUS(kStatusGroupFlashDriver, 19), /*!< The flash property value is out of range.*/
     kStatus_FLASH_InvalidSpeculationOption =
         MAKE_STATUS(kStatusGroupFlashDriver, 20), /*!< The option of flash prefetch speculation is invalid.*/
-    kStatus_FLASH_CommandAborOption =
-        MAKE_STATUS(kStatusGroupFlashDriver, 21), /*!< The option of flash prefetch speculation is invalid.*/
+    kStatus_FLASH_CommandAbortOption = MAKE_STATUS(kStatusGroupFlashDriver, 21), /*!< The flash command was aborted.*/
 };
 /*@}*/
 
@@ -209,6 +208,7 @@ typedef struct FlashDriverInterface
     status_t (*ifr_verify_erase_sector)(flash_config_t *config, FMU_Type *base, uint32_t start, uint32_t lengthInBytes);
     status_t (*ifr_read_into_misr)(
         flash_config_t *config, FMU_Type *base, uint32_t start, uint32_t end, uint32_t *seed, uint32_t *signature);
+    uint32_t version;
 } flash_driver_interface_t;
 
 /*******************************************************************************
@@ -343,7 +343,7 @@ status_t FLASH_ProgramPage(
  * @retval #kStatus_FLASH_AccessError Invalid instruction codes and out-of bounds addresses.
  * @retval #kStatus_FLASH_ProtectionViolation The program/erase operation is requested to execute on protected areas.
  * @retval #kStatus_FLASH_CommandFailure Run-time error during the command execution.
- * @retval #kStatus_FLASH_CommandAborOption
+ * @retval #kStatus_FLASH_CommandAbortOption
  */
 status_t FLASH_VerifyEraseAll(FMU_Type *base);
 
@@ -507,6 +507,16 @@ status_t FLASH_VerifyEraseIFRSector(flash_config_t *config, FMU_Type *base, uint
  */
 status_t FLASH_GetProperty(flash_config_t *config, flash_property_tag_t whichProperty, uint32_t *value);
 
+/*!
+ * @brief Returns the flash driver API version number reported by the ROM.
+ *
+ * This reads the @c version member located at the end of the ROM flash driver
+ * interface.
+ *
+ * @return The ROM flash driver API version number.
+ */
+uint32_t FLASH_GetVersion(void);
+
 /*@}*/
 
 /*!
@@ -534,7 +544,7 @@ status_t FLASH_GetProperty(flash_config_t *config, flash_property_tag_t whichPro
  * @retval #kStatus_FLASH_CommandFailure Run-time error during command execution.
  * @retval #kStatus_FLASH_AccessError Invalid instruction codes and out-of bound addresses
  * @retval #kStatus_FLASH_ProtectionViolation The program/erase operation is requested to execute on protected areas.
- * @retval #kStatus_FLASH_CommandAborOption The option of flash prefetch speculation is invalid.
+ * @retval #kStatus_FLASH_CommandAbortOption The flash command was aborted.
  */
 status_t FLASH_ReadIntoMisr(
     flash_config_t *config, FMU_Type *base, uint32_t start, uint32_t endAddr, uint32_t *seed, uint32_t *signature);
@@ -560,7 +570,7 @@ status_t FLASH_ReadIntoMisr(
  * @retval #kStatus_FLASH_CommandFailure Run-time error during command execution.
  * @retval #kStatus_FLASH_AccessError Invalid instruction codes and out-of bound addresses.
  * @retval #kStatus_FLASH_ProtectionViolation The program/erase operation is requested to execute on protected areas.
- * @retval #kStatus_FLASH_CommandAborOption The option of flash prefetch speculation is invalid.
+ * @retval #kStatus_FLASH_CommandAbortOption The flash command was aborted.
  */
 status_t FLASH_ReadIFRIntoMisr(
     flash_config_t *config, FMU_Type *base, uint32_t start, uint32_t endAddr, uint32_t *seed, uint32_t *signature);
