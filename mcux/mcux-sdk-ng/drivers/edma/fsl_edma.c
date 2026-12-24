@@ -199,7 +199,7 @@ void EDMA_ResetChannel(DMA_Type *base, uint32_t channel)
 {
     assert(channel < (uint32_t)FSL_FEATURE_EDMA_MODULE_CHANNEL);
 
-    EDMA_TcdReset((edma_tcd_t *)(uint32_t)&base->TCD[channel]);
+    EDMA_TcdReset((edma_tcd_t *)(uintptr_t)&base->TCD[channel]);
 }
 
 /*!
@@ -240,7 +240,7 @@ void EDMA_SetTransferConfig(DMA_Type *base, uint32_t channel, const edma_transfe
         nextTcd = (edma_tcd_t *)(MEMORY_ConvertMemoryMapAddress((uint32_t)nextTcd, kMEMORY_Local2DMA));
     }
 #endif /* FSL_FEATURE_MEMORY_HAS_ADDRESS_OFFSET */
-    EDMA_TcdSetTransferConfig((edma_tcd_t *)(uint32_t)&base->TCD[channel], config, nextTcd);
+    EDMA_TcdSetTransferConfig((edma_tcd_t *)(uintptr_t)&base->TCD[channel], config, nextTcd);
 }
 
 /*!
@@ -332,7 +332,7 @@ void EDMA_SetChannelLink(DMA_Type *base, uint32_t channel, edma_channel_link_typ
     assert(channel < (uint32_t)FSL_FEATURE_EDMA_MODULE_CHANNEL);
     assert(linkedChannel < (uint32_t)FSL_FEATURE_EDMA_MODULE_CHANNEL);
 
-    EDMA_TcdSetChannelLink((edma_tcd_t *)(uint32_t)&base->TCD[channel], linkType, linkedChannel);
+    EDMA_TcdSetChannelLink((edma_tcd_t *)(uintptr_t)&base->TCD[channel], linkType, linkedChannel);
 }
 
 /*!
@@ -877,7 +877,7 @@ void EDMA_CreateHandle(edma_handle_t *handle, DMA_Type *base, uint32_t channel)
        CSR will be 0. Because in order to suit EDMA busy check mechanism in
        EDMA_SubmitTransfer, CSR must be set 0.
     */
-    tcdRegs            = (edma_tcd_t *)(uint32_t)&handle->base->TCD[handle->channel];
+    tcdRegs            = (edma_tcd_t *)(uintptr_t)&handle->base->TCD[handle->channel];
     tcdRegs->SADDR     = 0;
     tcdRegs->SOFF      = 0;
     tcdRegs->ATTR      = 0;
@@ -1124,7 +1124,7 @@ status_t EDMA_SubmitTransfer(edma_handle_t *handle, const edma_transfer_config_t
     assert(handle != NULL);
     assert(config != NULL);
 
-    edma_tcd_t *tcdRegs = (edma_tcd_t *)(uint32_t)&handle->base->TCD[handle->channel];
+    edma_tcd_t *tcdRegs = (edma_tcd_t *)(uintptr_t)&handle->base->TCD[handle->channel];
 
     if (handle->tcdPool == NULL)
     {
@@ -1308,7 +1308,7 @@ void EDMA_StartTransfer(edma_handle_t *handle)
     else /* Use the TCD queue. */
     {
         uint32_t primask;
-        edma_tcd_t *tcdRegs = (edma_tcd_t *)(uint32_t)&handle->base->TCD[handle->channel];
+        edma_tcd_t *tcdRegs = (edma_tcd_t *)(uintptr_t)&handle->base->TCD[handle->channel];
 
         handle->flags |= EDMA_TRANSFER_ENABLED_MASK;
 
@@ -1432,7 +1432,9 @@ void EDMA_HandleIRQ(edma_handle_t *handle)
     }
     else /* Use the TCD queue. Please refer to the API descriptions in the eDMA header file for detailed information. */
     {
-        uint32_t sga = (uint32_t)handle->base->TCD[handle->channel].DLAST_SGA;
+        /* DLAST_SGA is signed in the register map, read it through the unsigned TCD view */
+        edma_tcd_t *tcdRegs = (edma_tcd_t *)(uintptr_t)&handle->base->TCD[handle->channel];
+        uint32_t sga        = tcdRegs->DLAST_SGA;
         uint32_t sga_index;
         int32_t tcds_done;
         int8_t new_header;
@@ -1448,9 +1450,8 @@ void EDMA_HandleIRQ(edma_handle_t *handle)
         sga_index = sga / sizeof(edma_tcd_t);
         /* Adjust header positions, new_header should be the index of the current transfer TCD blocks.
          * sga_index is bounded by tcdSize (<= 127, asserted in EDMA_InstallTCDMemory), fits in int8_t.
-         * Mask to 8 bits in unsigned width before the narrowing cast to satisfy CERT INT31-C. */
-        new_header = sga_index != 0U ? (int8_t)((sga_index - 1U) & 0xFFU) :
-                                       (int8_t)(((uint32_t)handle->tcdSize - 1U) & 0xFFU);
+         * Mask to 7 bits before the single narrowing cast to satisfy CERT INT31-C. */
+        new_header = (int8_t)(((sga_index != 0U) ? (sga_index - 1U) : ((uint32_t)handle->tcdSize - 1U)) & 0x7FU);
 
         /* Calculate the number of finished TCDs */
         assert(handle->header >= 0);

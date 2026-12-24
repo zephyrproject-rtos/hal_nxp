@@ -102,7 +102,7 @@ static const clock_ip_name_t kLpi2cPeriphClocks[] = LPI2C_PERIPH_CLOCKS;
 
 /*! @brief Pointer to master IRQ handler for each instance, used internally for LPI2C master interrupt and EDMA
 transactional APIs. */
-lpi2c_master_isr_t s_lpi2cMasterIsr;
+lpi2c_master_isr_t s_lpi2cMasterIsr[ARRAY_SIZE(kLpi2cBases)];
 
 /*! @brief Pointer to slave IRQ handler for each instance. */
 static lpi2c_slave_isr_t s_lpi2cSlaveIsr;
@@ -1073,7 +1073,7 @@ void LPI2C_MasterTransferCreateHandle(LPI2C_Type *base,
         s_lpi2cMasterHandle[instance] = handle;
 
         /* Set irq handler. */
-        s_lpi2cMasterIsr = LPI2C_MasterTransferHandleIRQ;
+        s_lpi2cMasterIsr[instance] = &LPI2C_MasterTransferHandleIRQ;
     }
 
     /* Clear internal IRQ enables and enable NVIC IRQ. */
@@ -2378,10 +2378,10 @@ void LPI2C_CommonIRQHandler(LPI2C_Type *base, uint32_t instance);
 void LPI2C_CommonIRQHandler(LPI2C_Type *base, uint32_t instance)
 {
     /* Check for master IRQ. */
-    if ((0U != (base->MCR & LPI2C_MCR_MEN_MASK)) && (NULL != s_lpi2cMasterIsr))
+    if ((0U != (base->MCR & LPI2C_MCR_MEN_MASK)) && (NULL != s_lpi2cMasterIsr[instance]))
     {
         /* Master mode. */
-        s_lpi2cMasterIsr(instance, s_lpi2cMasterHandle[instance]);
+        s_lpi2cMasterIsr[instance](instance, s_lpi2cMasterHandle[instance]);
     }
 
     /* Check for slave IRQ. */

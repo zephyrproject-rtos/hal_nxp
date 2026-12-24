@@ -1,5 +1,10 @@
 # WUU
 
+## [2.5.0]
+
+- New Features
+  - Added support for devices without the DE register using FSL_FEATURE_WUU_HAS_DE.
+
 ## [2.4.2]
 - Bug Fixes
   - Fixed violations of CERT-C:

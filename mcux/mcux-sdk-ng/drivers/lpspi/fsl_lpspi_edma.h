@@ -22,7 +22,7 @@
 /*! @name Driver version */
 /*! @{ */
 /*! @brief LPSPI EDMA driver version. */
-#define FSL_LPSPI_EDMA_DRIVER_VERSION (MAKE_VERSION(2, 4, 11))
+#define FSL_LPSPI_EDMA_DRIVER_VERSION (MAKE_VERSION(2, 4, 12))
 
 /*! @brief DMA max transfer size */
 #define DMA_MAX_TRANSFER_COUNT 0x7FFFU
@@ -115,6 +115,8 @@ struct _lpspi_master_edma_handle
     edma_handle_t *edmaTxDataToTxRegHandle;         /*!<edma_handle_t handle point used for TxData to TxReg buff*/
 
     edma_tcd_t lpspiSoftwareTCD[3];                 /*!<SoftwareTCD, internal used*/
+
+    uint8_t pinCfg;                                 /*!< Saved CFGR1 PINCFG value for half-duplex receive restore. */
 };
 
 /*! @brief LPSPI slave eDMA transfer handle structure used for transactional API.*/

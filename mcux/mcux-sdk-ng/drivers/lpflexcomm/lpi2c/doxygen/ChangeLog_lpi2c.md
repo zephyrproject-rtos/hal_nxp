@@ -1,5 +1,10 @@
 # LPI2C
 
+## [2.2.12]
+
+- Bug Fixes
+  - Fixed ISR dispatch corruption when multiple LPI2C instances use different transfer modes (IRQ and EDMA) simultaneously.
+
 ## [2.2.11]
 
 - Bug Fixes

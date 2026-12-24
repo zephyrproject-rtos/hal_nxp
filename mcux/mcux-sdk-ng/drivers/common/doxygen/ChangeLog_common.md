@@ -1,5 +1,12 @@
 # COMMON
 
+## [2.7.0]
+
+- New Features
+  - Added `MCUX_CONCAT` to concatenate tokens after expanding macro arguments.
+- Bug Fixes
+  - Fixed build warnings in `MCUX_BUILD_ASSERT` with DSC/CodeWarrior.
+
 ## [2.6.8]
 
 - New Features

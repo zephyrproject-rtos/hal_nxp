@@ -1,9 +1,9 @@
-# Copyright 2024-2025 NXP
+# Copyright 2024-2026 NXP
 #
 # SPDX-License-Identifier: BSD-3-Clause
 
 if(CONFIG_MCUX_COMPONENT_driver.wuu)
-    mcux_component_version(2.4.2)
+    mcux_component_version(2.5.0)
 
     mcux_add_source(SOURCES fsl_wuu.c fsl_wuu.h)
 

@@ -110,9 +110,9 @@ static const clock_ip_name_t s_uartClock[] = UART_CLOCKS;
 
 /* UART ISR for transactional APIs. */
 #if defined(__ARMCC_VERSION) && (__ARMCC_VERSION >= 6010050)
-uart_isr_t s_uartIsr = (uart_isr_t)DefaultISR;
+uart_isr_t s_uartIsr[ARRAY_SIZE(s_uartBases)] = {[0 ...(ARRAY_SIZE(s_uartBases) - 1)] = (uart_isr_t)DefaultISR};
 #else
-uart_isr_t s_uartIsr;
+uart_isr_t s_uartIsr[ARRAY_SIZE(s_uartBases)];
 #endif
 
 /*******************************************************************************
@@ -981,7 +981,7 @@ void UART_TransferCreateHandle(UART_Type *base,
     /* Save the handle in global variables to support the double weak mechanism. */
     s_uartHandle[instance] = handle;
 
-    s_uartIsr = &UART_TransferHandleIRQ;
+    s_uartIsr[instance] = &UART_TransferHandleIRQ;
     /* Enable interrupt in NVIC. */
     (void)EnableIRQ(s_uartIRQ[instance]);
 }
@@ -1837,7 +1837,7 @@ void UART_DriverIRQHandler(uint32_t instance)
 {
     if (instance < ARRAY_SIZE(s_uartBases))
     {
-        s_uartIsr(s_uartBases[instance], s_uartHandle[instance]);
+        s_uartIsr[instance](s_uartBases[instance], s_uartHandle[instance]);
     }
     SDK_ISR_EXIT_BARRIER;
 }
@@ -1850,7 +1850,7 @@ void UART0_UART1_UART2_UART3_DriverIRQHandler(void)
     {
         if (s_uartHandle[instance] != NULL)
         {
-            s_uartIsr(s_uartBases[instance], s_uartHandle[instance]);
+            s_uartIsr[instance](s_uartBases[instance], s_uartHandle[instance]);
         }
     }
 }
@@ -1863,7 +1863,7 @@ void UART0_UART1_DriverIRQHandler(void)
     {
         if (s_uartHandle[instance] != NULL)
         {
-            s_uartIsr(s_uartBases[instance], s_uartHandle[instance]);
+            s_uartIsr[instance](s_uartBases[instance], s_uartHandle[instance]);
         }
     }
 }
@@ -1874,7 +1874,7 @@ void UART0_UART1_DriverIRQHandler(void)
 void UART0_DriverIRQHandler(void);
 void UART0_DriverIRQHandler(void)
 {
-    s_uartIsr(UART0, s_uartHandle[0]);
+    s_uartIsr[0](UART0, s_uartHandle[0]);
     SDK_ISR_EXIT_BARRIER;
 }
 
@@ -1891,7 +1891,7 @@ void UART0_RX_TX_DriverIRQHandler(void)
 void UART1_DriverIRQHandler(void);
 void UART1_DriverIRQHandler(void)
 {
-    s_uartIsr(UART1, s_uartHandle[1]);
+    s_uartIsr[1](UART1, s_uartHandle[1]);
     SDK_ISR_EXIT_BARRIER;
 }
 
@@ -1912,7 +1912,7 @@ void UART2_UART3_DriverIRQHandler(void)
     {
         if (s_uartHandle[instance] != NULL)
         {
-            s_uartIsr(s_uartBases[instance], s_uartHandle[instance]);
+            s_uartIsr[instance](s_uartBases[instance], s_uartHandle[instance]);
         }
     }
 }
@@ -1921,7 +1921,7 @@ void UART2_UART3_DriverIRQHandler(void)
 void UART2_DriverIRQHandler(void);
 void UART2_DriverIRQHandler(void)
 {
-    s_uartIsr(UART2, s_uartHandle[2]);
+    s_uartIsr[2](UART2, s_uartHandle[2]);
     SDK_ISR_EXIT_BARRIER;
 }
 
@@ -1937,7 +1937,7 @@ void UART2_RX_TX_DriverIRQHandler(void)
 void UART3_DriverIRQHandler(void);
 void UART3_DriverIRQHandler(void)
 {
-    s_uartIsr(UART3, s_uartHandle[3]);
+    s_uartIsr[3](UART3, s_uartHandle[3]);
     SDK_ISR_EXIT_BARRIER;
 }
 
@@ -1955,7 +1955,7 @@ void UART3_RX_TX_DriverIRQHandler(void)
 void UART4_DriverIRQHandler(void);
 void UART4_DriverIRQHandler(void)
 {
-    s_uartIsr(UART4, s_uartHandle[4]);
+    s_uartIsr[4](UART4, s_uartHandle[4]);
     SDK_ISR_EXIT_BARRIER;
 }
 
@@ -1971,7 +1971,7 @@ void UART4_RX_TX_DriverIRQHandler(void)
 void UART5_DriverIRQHandler(void);
 void UART5_DriverIRQHandler(void)
 {
-    s_uartIsr(UART5, s_uartHandle[5]);
+    s_uartIsr[5](UART5, s_uartHandle[5]);
     SDK_ISR_EXIT_BARRIER;
 }
 

@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: BSD-3-Clause
 
 if(CONFIG_MCUX_COMPONENT_driver.hashcrypt)
-    mcux_component_version(2.2.18)
+    mcux_component_version(2.2.19)
 
     mcux_add_source(SOURCES fsl_hashcrypt.h fsl_hashcrypt.c)
 

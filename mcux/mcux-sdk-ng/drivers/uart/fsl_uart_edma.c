@@ -1,6 +1,6 @@
 /*
  * Copyright (c) 2015, Freescale Semiconductor, Inc.
- * Copyright 2016-2021 NXP
+ * Copyright 2016-2021. 2026 NXP
  * All rights reserved.
  *
  * SPDX-License-Identifier: BSD-3-Clause
@@ -194,7 +194,7 @@ void UART_TransferCreateHandleEDMA(UART_Type *base,
     /* Save the handle in global variables to support the double weak mechanism. */
     s_uartHandle[instance] = handle;
     /* Save IRQ handler into static ISR function pointer. */
-    s_uartIsr = UART_TransferEdmaHandleIRQ;
+    s_uartIsr[instance] = &UART_TransferEdmaHandleIRQ;
     /* Disable internal IRQs and enable global IRQ. */
     UART_DisableInterrupts(base, (uint32_t)kUART_AllInterruptsEnable);
     (void)EnableIRQ(s_uartIRQ[instance]);

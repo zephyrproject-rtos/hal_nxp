@@ -20,7 +20,7 @@
 
 /*! @name Driver version */
 /*! @{ */
-#define FSL_DCIF_DRIVER_VERSION (MAKE_VERSION(2, 0, 0))
+#define FSL_DCIF_DRIVER_VERSION (MAKE_VERSION(2, 1, 0))
 /*! @} */
 
 /*!
@@ -478,6 +478,23 @@ typedef struct _dcif_layer_panic_config_t
     uint16_t highLevel; /*!< When word count in layer FIFO is greater than highLevel, panic interrupt will be cleared. */
 } dcif_layer_panic_config_t;
 
+/*! @brief DCIF layer AXI read transaction size (T_SIZE). */
+typedef enum _dcif_layer_transaction_size
+{
+    kDCIF_TransactionSize64Bytes  = 0U, /*!< 64-byte transaction. */
+    kDCIF_TransactionSize128Bytes = 1U, /*!< 128-byte transaction. */
+    kDCIF_TransactionSize256Bytes = 2U, /*!< 256-byte transaction. */
+} dcif_layer_transaction_size_t;
+
+/*! @brief DCIF layer AXI read payload size (P_SIZE). */
+typedef enum _dcif_layer_payload_size
+{
+    kDCIF_PayloadSize64Bytes  = 0U, /*!< 64-byte payload. */
+    kDCIF_PayloadSize128Bytes = 1U, /*!< 128-byte payload. */
+    kDCIF_PayloadSize256Bytes = 2U, /*!< 256-byte payload. */
+    kDCIF_PayloadSize512Bytes = 3U, /*!< 512-byte payload. */
+} dcif_layer_payload_size_t;
+
 /*! @brief DCIF module layer configuration for all 4 user configurable layers. */
 typedef struct _dcif_layer_config_t
 {
@@ -493,6 +510,9 @@ typedef struct _dcif_layer_config_t
     uint8_t globalAlpha; /*!< Global alpha value. alphaBlendConfig has a alpha value too. TODO */
     dcif_layer_alpha_blend_mode_t alphaBlendMode; /*!< Alpha blending mode. */
     dcif_layer_alpha_blend_config_t alphaBlendConfig; /*!< Alpha blend configuration. */
+    dcif_layer_transaction_size_t transactionSize; /*!< AXI read transaction size (T_SIZE). */
+    dcif_layer_payload_size_t payloadSize; /*!< AXI read payload size (P_SIZE), at least transactionSize.
+                                              Select according to the panel and memory workload. */
 } dcif_layer_config_t;
 
 /*! @brief DCIF output interface. */
@@ -597,13 +617,32 @@ void DCIF_SetLayerPosition(DCIF_Type *base, uint8_t layer, int32_t topLeftX,
                             int32_t topLeftY, uint16_t width, uint16_t height);
 
 /*!
+ * @brief Get the default DCIF layer configuration.
+ *
+ * The default configuration disables the layer, selects RGB565 with embedded alpha blending
+ * and global alpha 255, and sets T_SIZE and P_SIZE to the reference manual's recommended 256 bytes.
+ * All other fields are zero. Configure the layer dimensions and other application-specific
+ * fields before applying the configuration.
+ *
+ * @param config Pointer to the configuration structure.
+ */
+void DCIF_GetLayerDefaultConfig(dcif_layer_config_t *config);
+
+/*!
  * @brief Set the DCIF layer configuration.
+ *
+ * Use DCIF_GetLayerDefaultConfig to select the default 256-byte transaction and 256-byte
+ * payload sizes. Zero-initialized size fields select 64 bytes for both.
+ * The payload size must be at least the transaction size. This function preserves the pitch;
+ * DCIF_SetLayerStride preserves the transaction and payload sizes.
+ * Apply the configuration before enabling the layer or requesting a layer shadow load.
  *
  * @param base DCIF peripheral base address.
  * @param layer Layer index.
  * @param config Pointer to the configuration structure.
- * @retval kStatus_Success Successfully get the configuration.
- * @retval kStatus_InvalidArgument The blend mode not supported.
+ * @retval kStatus_Success Successfully set the configuration.
+ * @retval kStatus_InvalidArgument Unsupported pixel format for the layer, invalid size,
+ * or payload size smaller than transaction size. No registers are changed.
  */
 status_t DCIF_SetLayerConfig(DCIF_Type *base, uint8_t layer, const dcif_layer_config_t *config);
 
@@ -662,7 +701,8 @@ static inline void DCIF_SetLayerStride(DCIF_Type *base, uint8_t layer, uint32_t 
     /* The frame buffer address and stride must be aligned. */
     assert(0U == (strideBytes & (DCIF_FB_ALIGN - 1U)));
 
-    base->L[layer].CTRLDESC_L[3] = strideBytes;
+    base->L[layer].CTRLDESC_L[3] = (base->L[layer].CTRLDESC_L[3] & ~DCIF_CTRLDESC_L_PITCH_MASK) |
+                                  DCIF_CTRLDESC_L_PITCH(strideBytes);
 }
 
 /*

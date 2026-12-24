@@ -23,7 +23,7 @@
 
 /*! @name Driver version */
 /*! @{ */
-#define FSL_SPDIF_DRIVER_VERSION (MAKE_VERSION(2, 0, 11)) /*!< Version 2.0.11 */
+#define FSL_SPDIF_DRIVER_VERSION (MAKE_VERSION(2, 0, 12)) /*!< Version 2.0.12 */
 /*! @} */
 
 /*! @brief SPDIF return status*/

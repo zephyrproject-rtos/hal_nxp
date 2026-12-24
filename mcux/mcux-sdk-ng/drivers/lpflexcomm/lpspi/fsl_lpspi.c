@@ -1744,7 +1744,7 @@ status_t LPSPI_SlaveTransferNonBlocking(LPSPI_Type *base, lpspi_slave_handle_t *
     /* Set proper RX and TX watermarks to reduce the ISR response times. */
     if (handle->fifoSize > 1U)
     {
-        txWatermark         = 1U;
+        txWatermark         = handle->fifoSize / 2U;
         handle->rxWatermark = handle->fifoSize - 2U;
     }
     else

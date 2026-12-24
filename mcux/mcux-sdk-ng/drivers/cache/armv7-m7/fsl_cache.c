@@ -1,5 +1,5 @@
 /*
- * Copyright 2016-2021 NXP
+ * Copyright 2016-2021, 2026 NXP
  * All rights reserved.
  *
  * SPDX-License-Identifier: BSD-3-Clause
@@ -484,7 +484,7 @@ void L2CACHE_LockdownByWayEnable(uint32_t masterId, uint32_t mask, bool enable)
 #endif /* FSL_FEATURE_SOC_L2CACHEC_COUNT */
 
 /*!
- * brief Invalidate cortex-m7 L1 instruction cache by range.
+ * brief Invalidate L1 instruction cache by range.
  *
  * param address  The start address of the memory to be invalidated.
  * param size_byte  The memory size.
@@ -539,7 +539,7 @@ void L1CACHE_InvalidateICacheByRange(uint32_t address, uint32_t size_byte)
 /*!
  * brief Invalidates all instruction caches by range.
  *
- * Both cortex-m7 L1 cache line and L2 PL310 cache line length is 32-byte.
+ * Both L1 cache line (Cortex-M7 and Cortex-M85) and L2 PL310 cache line length is 32-byte.
  *
  * param address The physical address.
  * param size_byte size of the memory to be invalidated.
@@ -562,7 +562,7 @@ void ICACHE_InvalidateByRange(uint32_t address, uint32_t size_byte)
 /*!
  * brief Invalidates all data caches by range.
  *
- * Both cortex-m7 L1 cache line and L2 PL310 cache line length is 32-byte.
+ * Both L1 cache line (Cortex-M7 and Cortex-M85) and L2 PL310 cache line length is 32-byte.
  *
  * param address The physical address.
  * param size_byte size of the memory to be invalidated.
@@ -584,7 +584,7 @@ void DCACHE_InvalidateByRange(uint32_t address, uint32_t size_byte)
 /*!
  * brief Cleans all data caches by range.
  *
- * Both cortex-m7 L1 cache line and L2 PL310 cache line length is 32-byte.
+ * Both L1 cache line (Cortex-M7 and Cortex-M85) and L2 PL310 cache line length is 32-byte.
  *
  * param address The physical address.
  * param size_byte size of the memory to be cleaned.
@@ -606,7 +606,7 @@ void DCACHE_CleanByRange(uint32_t address, uint32_t size_byte)
 /*!
  * brief Cleans and Invalidates all data caches by range.
  *
- * Both cortex-m7 L1 cache line and L2 PL310 cache line length is 32-byte.
+ * Both L1 cache line (Cortex-M7 and Cortex-M85) and L2 PL310 cache line length is 32-byte.
  *
  * param address The physical address.
  * param size_byte size of the memory to be cleaned and invalidated.

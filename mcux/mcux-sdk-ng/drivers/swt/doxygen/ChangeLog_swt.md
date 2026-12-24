@@ -1,5 +1,10 @@
 # SWT
 
+## [2.1.3]
+
+- Bug Fixes
+  - Guard reset request flag APIs with FSL_FEATURE_SWT_HAS_NO_RRR for devices without the RRR register.
+
 ## [2.1.2]
 
 - Bug Fixes

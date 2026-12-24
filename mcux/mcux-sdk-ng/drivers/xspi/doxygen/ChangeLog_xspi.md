@@ -1,5 +1,10 @@
 # XSPI
 
+## [2.8.0]
+- Improvements
+  - Added support for new feature macro to improve compatibility of performance monitor across
+  different device variants.
+
 ## [2.7.8]
 
 - Bug Fixes

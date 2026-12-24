@@ -82,7 +82,7 @@ static AUDIO_XCVR_Type *const s_spdifXcvrBases[] = AUDIO_XCVR_BASE_PTRS;
 static spdif_handle_t *s_spdifXcvrHandle[ARRAY_SIZE(s_spdifXcvrBases)][2];
 
 /* IRQ number array */
-static const IRQn_Type s_spdifXcvrIRQ[] = {AUDIO_SPDIF_IRQn};
+static const IRQn_Type s_spdifXcvrIRQ[] = {AUDIO__SPDIF_IRQn};
 
 #if !(defined(FSL_SDK_DISABLE_DRIVER_CLOCK_CONTROL) && FSL_SDK_DISABLE_DRIVER_CLOCK_CONTROL)
 /* Clock name array */

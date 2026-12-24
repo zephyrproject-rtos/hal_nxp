@@ -121,7 +121,7 @@ static inline status_t EDMA_CheckErrata(EDMA_Type *base, edma_tcd_t *tcd)
      * software and needs a functional reset to recover, so it is out of scope here. */
     if ((int32_t)FSL_FEATURE_EDMA_INSTANCE_HAS_ERRATA_52315n(base) == 1)
     {
-        uint16_t attr     = EDMA_TCD_ATTR(tcd, EDMA_TCD_TYPE(base));
+        uint16_t attr = EDMA_TCD_GET16(base, EDMA_TCD_ATTR(tcd, EDMA_TCD_TYPE(base)));
         /* ATTR[SSIZE]/ATTR[DSIZE] hold the log2 of the transfer size in bytes, so the
          * transfer size is (1 << size). The fields are 3 bits wide (value range 0..7),
          * so the resulting shift amount can never reach the width of the operand. */
@@ -136,10 +136,10 @@ static inline status_t EDMA_CheckErrata(EDMA_Type *base, edma_tcd_t *tcd)
 
         /* SOFF/DOFF are signed 16-bit offsets; only their low bits matter for the
          * power-of-two alignment test, so the raw register value can be used. */
-        uint32_t soff     = (uint32_t)(uint16_t)EDMA_TCD_SOFF(tcd, EDMA_TCD_TYPE(base));
-        uint32_t doff     = (uint32_t)(uint16_t)EDMA_TCD_DOFF(tcd, EDMA_TCD_TYPE(base));
+        uint32_t soff     = (uint32_t)(uint16_t)EDMA_TCD_GET16(base, EDMA_TCD_SOFF(tcd, EDMA_TCD_TYPE(base)));
+        uint32_t doff     = (uint32_t)(uint16_t)EDMA_TCD_GET16(base, EDMA_TCD_DOFF(tcd, EDMA_TCD_TYPE(base)));
         uint32_t nbytes   = EDMA_TCD_NBYTES(tcd, EDMA_TCD_TYPE(base));
-        uint16_t citerReg = EDMA_TCD_CITER(tcd, EDMA_TCD_TYPE(base));
+        uint16_t citerReg = EDMA_TCD_GET16(base, EDMA_TCD_CITER(tcd, EDMA_TCD_TYPE(base)));
         uint16_t citer;
 
         if ((citerReg & (uint16_t)DMA_CITER_ELINKYES_ELINK_MASK) != 0U)
@@ -185,7 +185,7 @@ void EDMA_InstallTCD(EDMA_Type *base, uint32_t channel, edma_tcd_t *tcd)
     edma_tcd_t *tcdRegs = EDMA_TCD_BASE(base, channel);
     /* Avoiding misra_c_2012_rule_13_5_violation event */
     status_t errataStatus = EDMA_CheckErrata(base, tcd);
-    uint32_t esgStatus = EDMA_TCD_CSR(tcd, EDMA_TCD_TYPE(base)) & (uint16_t)DMA_CSR_ESG_MASK;
+    uint32_t esgStatus    = EDMA_TCD_GET16(base, EDMA_TCD_CSR(tcd, EDMA_TCD_TYPE(base))) & (uint16_t)DMA_CSR_ESG_MASK;
 
 #if defined FSL_FEATURE_EDMA_HAS_ERRATA_51327
     if ((EDMA_TCD_DLAST_SGA(tcd, EDMA_TCD_TYPE(base)) != 0U) && ((esgStatus) != 0U) &&
@@ -210,16 +210,22 @@ void EDMA_InstallTCD(EDMA_Type *base, uint32_t channel, edma_tcd_t *tcd)
     DMA_CLEAR_DONE_STATUS(base, channel);
     /* Push tcd into hardware TCD register */
     EDMA_TCD_SADDR(tcdRegs, EDMA_TCD_TYPE(base))     = EDMA_TCD_SADDR(tcd, EDMA_TCD_TYPE(base));
-    EDMA_TCD_SOFF(tcdRegs, EDMA_TCD_TYPE(base))      = EDMA_TCD_SOFF(tcd, EDMA_TCD_TYPE(base));
-    EDMA_TCD_ATTR(tcdRegs, EDMA_TCD_TYPE(base))      = EDMA_TCD_ATTR(tcd, EDMA_TCD_TYPE(base));
+    EDMA_TCD_SET16(base, EDMA_TCD_SOFF(tcdRegs, EDMA_TCD_TYPE(base)),
+                   EDMA_TCD_GET16(base, EDMA_TCD_SOFF(tcd, EDMA_TCD_TYPE(base))));
+    EDMA_TCD_SET16(base, EDMA_TCD_ATTR(tcdRegs, EDMA_TCD_TYPE(base)),
+                   EDMA_TCD_GET16(base, EDMA_TCD_ATTR(tcd, EDMA_TCD_TYPE(base))));
     EDMA_TCD_NBYTES(tcdRegs, EDMA_TCD_TYPE(base))    = EDMA_TCD_NBYTES(tcd, EDMA_TCD_TYPE(base));
     EDMA_TCD_SLAST(tcdRegs, EDMA_TCD_TYPE(base))     = EDMA_TCD_SLAST(tcd, EDMA_TCD_TYPE(base));
     EDMA_TCD_DADDR(tcdRegs, EDMA_TCD_TYPE(base))     = EDMA_TCD_DADDR(tcd, EDMA_TCD_TYPE(base));
-    EDMA_TCD_DOFF(tcdRegs, EDMA_TCD_TYPE(base))      = EDMA_TCD_DOFF(tcd, EDMA_TCD_TYPE(base));
-    EDMA_TCD_CITER(tcdRegs, EDMA_TCD_TYPE(base))     = EDMA_TCD_CITER(tcd, EDMA_TCD_TYPE(base));
+    EDMA_TCD_SET16(base, EDMA_TCD_DOFF(tcdRegs, EDMA_TCD_TYPE(base)),
+                   EDMA_TCD_GET16(base, EDMA_TCD_DOFF(tcd, EDMA_TCD_TYPE(base))));
+    EDMA_TCD_SET16(base, EDMA_TCD_CITER(tcdRegs, EDMA_TCD_TYPE(base)),
+                   EDMA_TCD_GET16(base, EDMA_TCD_CITER(tcd, EDMA_TCD_TYPE(base))));
     EDMA_TCD_DLAST_SGA(tcdRegs, EDMA_TCD_TYPE(base)) = EDMA_TCD_DLAST_SGA(tcd, EDMA_TCD_TYPE(base));
-    EDMA_TCD_CSR(tcdRegs, EDMA_TCD_TYPE(base))       = EDMA_TCD_CSR(tcd, EDMA_TCD_TYPE(base));
-    EDMA_TCD_BITER(tcdRegs, EDMA_TCD_TYPE(base))     = EDMA_TCD_BITER(tcd, EDMA_TCD_TYPE(base));
+    EDMA_TCD_SET16(base, EDMA_TCD_CSR(tcdRegs, EDMA_TCD_TYPE(base)),
+                   EDMA_TCD_GET16(base, EDMA_TCD_CSR(tcd, EDMA_TCD_TYPE(base))));
+    EDMA_TCD_SET16(base, EDMA_TCD_BITER(tcdRegs, EDMA_TCD_TYPE(base)),
+                   EDMA_TCD_GET16(base, EDMA_TCD_BITER(tcd, EDMA_TCD_TYPE(base))));
 }
 
 /*!
@@ -373,8 +379,10 @@ void EDMA_InitChannel(EDMA_Type *base, uint32_t channel, edma_channel_config_t *
     /* dma transfer security level */
     EDMA_SetChannelSecurityLevel(base, channel, channelConfig->securityLevel);
 #endif
+#if defined(DMA_CH_SBR_PAL_MASK)
     /* dma transfer protection level */
     EDMA_SetChannelProtectionLevel(base, channel, channelConfig->protectionLevel);
+#endif
 }
 #endif
 
@@ -597,9 +605,10 @@ void EDMA_SetBandWidth(EDMA_Type *base, uint32_t channel, edma_bandwidth_t bandW
 {
     assert(channel < (uint32_t)FSL_FEATURE_EDMA_INSTANCE_CHANNELn(base));
 
-    EDMA_TCD_CSR(EDMA_TCD_BASE(base, channel), EDMA_TCD_TYPE(base)) =
-        (uint16_t)(((EDMA_TCD_CSR(EDMA_TCD_BASE(base, channel), EDMA_TCD_TYPE(base)) & MCUX_MASK_INVERT_16(DMA_CSR_BWC_MASK)) |
-                   DMA_CSR_BWC(bandWidth)));
+    EDMA_TCD_SET16(base, EDMA_TCD_CSR(EDMA_TCD_BASE(base, channel), EDMA_TCD_TYPE(base)),
+                   (uint16_t)(((EDMA_TCD_GET16(base, EDMA_TCD_CSR(EDMA_TCD_BASE(base, channel), EDMA_TCD_TYPE(base))) &
+                                MCUX_MASK_INVERT_16(DMA_CSR_BWC_MASK)) |
+                               DMA_CSR_BWC(bandWidth))));
 }
 #endif
 
@@ -619,10 +628,10 @@ void EDMA_SetModulo(EDMA_Type *base, uint32_t channel, edma_modulo_t srcModulo, 
 {
     assert(channel < (uint32_t)FSL_FEATURE_EDMA_INSTANCE_CHANNELn(base));
 
-    uint16_t tmpreg = EDMA_TCD_ATTR(EDMA_TCD_BASE(base, channel), EDMA_TCD_TYPE(base)) &
+    uint16_t tmpreg = EDMA_TCD_GET16(base, EDMA_TCD_ATTR(EDMA_TCD_BASE(base, channel), EDMA_TCD_TYPE(base))) &
                       (~(uint16_t)(DMA_ATTR_SMOD_MASK | DMA_ATTR_DMOD_MASK));
-    EDMA_TCD_ATTR(EDMA_TCD_BASE(base, channel), EDMA_TCD_TYPE(base)) =
-        tmpreg | DMA_ATTR_DMOD(destModulo) | DMA_ATTR_SMOD(srcModulo);
+    EDMA_TCD_SET16(base, EDMA_TCD_ATTR(EDMA_TCD_BASE(base, channel), EDMA_TCD_TYPE(base)),
+                   tmpreg | DMA_ATTR_DMOD(destModulo) | DMA_ATTR_SMOD(srcModulo));
 }
 
 /*!
@@ -641,17 +650,17 @@ void EDMA_TcdResetExt(EDMA_Type *base, edma_tcd_t *tcd)
 
     /* Reset channel TCD */
     EDMA_TCD_SADDR(tcd, EDMA_TCD_TYPE(base))     = 0U;
-    EDMA_TCD_SOFF(tcd, EDMA_TCD_TYPE(base))      = 0U;
-    EDMA_TCD_ATTR(tcd, EDMA_TCD_TYPE(base))      = 0U;
+    EDMA_TCD_SET16(base, EDMA_TCD_SOFF(tcd, EDMA_TCD_TYPE(base)), 0U);
+    EDMA_TCD_SET16(base, EDMA_TCD_ATTR(tcd, EDMA_TCD_TYPE(base)), 0U);
     EDMA_TCD_NBYTES(tcd, EDMA_TCD_TYPE(base))    = 0U;
     EDMA_TCD_SLAST(tcd, EDMA_TCD_TYPE(base))     = 0U;
     EDMA_TCD_DADDR(tcd, EDMA_TCD_TYPE(base))     = 0U;
-    EDMA_TCD_DOFF(tcd, EDMA_TCD_TYPE(base))      = 0U;
-    EDMA_TCD_CITER(tcd, EDMA_TCD_TYPE(base))     = 0U;
+    EDMA_TCD_SET16(base, EDMA_TCD_DOFF(tcd, EDMA_TCD_TYPE(base)), 0U);
+    EDMA_TCD_SET16(base, EDMA_TCD_CITER(tcd, EDMA_TCD_TYPE(base)), 0U);
     EDMA_TCD_DLAST_SGA(tcd, EDMA_TCD_TYPE(base)) = 0U;
     /* Enable auto disable request feature */
-    EDMA_TCD_CSR(tcd, EDMA_TCD_TYPE(base))   = DMA_CSR_DREQ(1U);
-    EDMA_TCD_BITER(tcd, EDMA_TCD_TYPE(base)) = 0U;
+    EDMA_TCD_SET16(base, EDMA_TCD_CSR(tcd, EDMA_TCD_TYPE(base)), DMA_CSR_DREQ(1U));
+    EDMA_TCD_SET16(base, EDMA_TCD_BITER(tcd, EDMA_TCD_TYPE(base)), 0U);
 }
 
 /*!
@@ -705,8 +714,9 @@ void EDMA_TcdSetTransferConfigExt(EDMA_Type *base,
             previous transfer is not the last transfer, and channel request should
             be enabled at the next transfer(the next TCD).
         */
-        EDMA_TCD_CSR(tcd, EDMA_TCD_TYPE(base)) =
-            (EDMA_TCD_CSR(tcd, EDMA_TCD_TYPE(base)) | (uint16_t)DMA_CSR_ESG_MASK) & MCUX_MASK_INVERT_16(DMA_CSR_DREQ_MASK);
+        EDMA_TCD_SET16(base, EDMA_TCD_CSR(tcd, EDMA_TCD_TYPE(base)),
+                       (EDMA_TCD_GET16(base, EDMA_TCD_CSR(tcd, EDMA_TCD_TYPE(base))) | (uint16_t)DMA_CSR_ESG_MASK) &
+                           MCUX_MASK_INVERT_16(DMA_CSR_DREQ_MASK));
     }
 }
 
@@ -742,13 +752,13 @@ void EDMA_ConfigChannelSoftwareTCDExt(EDMA_Type *base, edma_tcd_t *tcd, const ed
     /* destination address */
     EDMA_TCD_DADDR(tcd, EDMA_TCD_TYPE(base)) = CONVERT_TO_DMA_ADDRESS(transfer->destAddr);
     /* Source data and destination data transfer size */
-    EDMA_TCD_ATTR(tcd, EDMA_TCD_TYPE(base)) =
-        DMA_ATTR_SSIZE(transfer->srcTransferSize) | DMA_ATTR_DSIZE(transfer->destTransferSize);
+    EDMA_TCD_SET16(base, EDMA_TCD_ATTR(tcd, EDMA_TCD_TYPE(base)),
+                   DMA_ATTR_SSIZE(transfer->srcTransferSize) | DMA_ATTR_DSIZE(transfer->destTransferSize));
 
     /* Source address signed offset */
-    EDMA_TCD_SOFF(tcd, EDMA_TCD_TYPE(base)) = (uint16_t)transfer->srcOffset;
+    EDMA_TCD_SET16(base, EDMA_TCD_SOFF(tcd, EDMA_TCD_TYPE(base)), (uint16_t)transfer->srcOffset);
     /* Destination address signed offset */
-    EDMA_TCD_DOFF(tcd, EDMA_TCD_TYPE(base)) = (uint16_t)transfer->destOffset;
+    EDMA_TCD_SET16(base, EDMA_TCD_DOFF(tcd, EDMA_TCD_TYPE(base)), (uint16_t)transfer->destOffset);
 
     if (((transfer->enableSrcMinorLoopOffset) || (transfer->enableDstMinorLoopOffset)))
     {
@@ -763,65 +773,86 @@ void EDMA_ConfigChannelSoftwareTCDExt(EDMA_Type *base, edma_tcd_t *tcd, const ed
     }
 
     /* Current major iteration count */
-    EDMA_TCD_CITER(tcd, EDMA_TCD_TYPE(base)) = (uint16_t)(transfer->majorLoopCounts);
+    EDMA_TCD_SET16(base, EDMA_TCD_CITER(tcd, EDMA_TCD_TYPE(base)), (uint16_t)(transfer->majorLoopCounts));
     /* Starting major iteration count */
-    EDMA_TCD_BITER(tcd, EDMA_TCD_TYPE(base)) = (uint16_t)(transfer->majorLoopCounts);
+    EDMA_TCD_SET16(base, EDMA_TCD_BITER(tcd, EDMA_TCD_TYPE(base)), (uint16_t)(transfer->majorLoopCounts));
     /* reset CSR firstly */
-    EDMA_TCD_CSR(tcd, EDMA_TCD_TYPE(base)) = DMA_CSR_DREQ(1U);
+    EDMA_TCD_SET16(base, EDMA_TCD_CSR(tcd, EDMA_TCD_TYPE(base)), DMA_CSR_DREQ(1U));
     /* Enable scatter/gather processing */
     if (transfer->linkTCD != NULL)
     {
         EDMA_TCD_DLAST_SGA(tcd, EDMA_TCD_TYPE(base)) = CONVERT_TO_DMA_ADDRESS(transfer->linkTCD);
-        EDMA_TCD_CSR(tcd, EDMA_TCD_TYPE(base)) =
-            (EDMA_TCD_CSR(tcd, EDMA_TCD_TYPE(base)) | (uint16_t)DMA_CSR_ESG_MASK) & MCUX_MASK_INVERT_16(DMA_CSR_DREQ_MASK);
+        EDMA_TCD_SET16(base, EDMA_TCD_CSR(tcd, EDMA_TCD_TYPE(base)),
+                       (EDMA_TCD_GET16(base, EDMA_TCD_CSR(tcd, EDMA_TCD_TYPE(base))) | (uint16_t)DMA_CSR_ESG_MASK) &
+                           MCUX_MASK_INVERT_16(DMA_CSR_DREQ_MASK));
     }
     else
     {
-        EDMA_TCD_CSR(tcd, EDMA_TCD_TYPE(base)) &= MCUX_MASK_INVERT_16(DMA_CSR_ESG_MASK);
+        EDMA_TCD_SET16(
+            base, EDMA_TCD_CSR(tcd, EDMA_TCD_TYPE(base)),
+            EDMA_TCD_GET16(base, EDMA_TCD_CSR(tcd, EDMA_TCD_TYPE(base))) & (MCUX_MASK_INVERT_16(DMA_CSR_ESG_MASK)));
         EDMA_TCD_DLAST_SGA(tcd, EDMA_TCD_TYPE(base)) = (uint32_t)transfer->dstMajorLoopOffset;
     }
 
     /* configure interrupt/auto disable channel request */
-    EDMA_TCD_CSR(tcd, EDMA_TCD_TYPE(base)) |= (transfer->enabledInterruptMask & MCUX_MASK_INVERT_16(kEDMA_ErrorInterruptEnable));
+    EDMA_TCD_SET16(base, EDMA_TCD_CSR(tcd, EDMA_TCD_TYPE(base)),
+                   EDMA_TCD_GET16(base, EDMA_TCD_CSR(tcd, EDMA_TCD_TYPE(base))) |
+                       ((transfer->enabledInterruptMask & MCUX_MASK_INVERT_16(kEDMA_ErrorInterruptEnable))));
 
     /* Minor link config */
     if (transfer->enableChannelMinorLoopLink)
     {
         /* Enable minor link */
-        EDMA_TCD_CITER(tcd, EDMA_TCD_TYPE(base)) |= DMA_CITER_ELINKYES_ELINK_MASK;
-        EDMA_TCD_BITER(tcd, EDMA_TCD_TYPE(base)) |= DMA_BITER_ELINKYES_ELINK_MASK;
+        EDMA_TCD_SET16(
+            base, EDMA_TCD_CITER(tcd, EDMA_TCD_TYPE(base)),
+            EDMA_TCD_GET16(base, EDMA_TCD_CITER(tcd, EDMA_TCD_TYPE(base))) | (DMA_CITER_ELINKYES_ELINK_MASK));
+        EDMA_TCD_SET16(
+            base, EDMA_TCD_BITER(tcd, EDMA_TCD_TYPE(base)),
+            EDMA_TCD_GET16(base, EDMA_TCD_BITER(tcd, EDMA_TCD_TYPE(base))) | (DMA_BITER_ELINKYES_ELINK_MASK));
         /* Set linked channel */
-        tmpreg = EDMA_TCD_CITER(tcd, EDMA_TCD_TYPE(base)) & MCUX_MASK_INVERT_16(DMA_CITER_ELINKYES_LINKCH_MASK);
+        tmpreg = EDMA_TCD_GET16(base, EDMA_TCD_CITER(tcd, EDMA_TCD_TYPE(base))) &
+                 MCUX_MASK_INVERT_16(DMA_CITER_ELINKYES_LINKCH_MASK);
         tmpreg |= DMA_CITER_ELINKYES_LINKCH(transfer->minorLoopLinkChannel);
-        EDMA_TCD_CITER(tcd, EDMA_TCD_TYPE(base)) = tmpreg;
-        tmpreg = EDMA_TCD_BITER(tcd, EDMA_TCD_TYPE(base)) & MCUX_MASK_INVERT_16(DMA_BITER_ELINKYES_LINKCH_MASK);
+        EDMA_TCD_SET16(base, EDMA_TCD_CITER(tcd, EDMA_TCD_TYPE(base)), tmpreg);
+        tmpreg = EDMA_TCD_GET16(base, EDMA_TCD_BITER(tcd, EDMA_TCD_TYPE(base))) &
+                 MCUX_MASK_INVERT_16(DMA_BITER_ELINKYES_LINKCH_MASK);
         tmpreg |= DMA_BITER_ELINKYES_LINKCH(transfer->minorLoopLinkChannel);
-        EDMA_TCD_BITER(tcd, EDMA_TCD_TYPE(base)) = tmpreg;
+        EDMA_TCD_SET16(base, EDMA_TCD_BITER(tcd, EDMA_TCD_TYPE(base)), tmpreg);
     }
     /* Major link config */
     if (transfer->enableChannelMajorLoopLink)
     {
         /* Enable major link */
-        EDMA_TCD_CSR(tcd, EDMA_TCD_TYPE(base)) |= DMA_CSR_MAJORELINK_MASK;
+        EDMA_TCD_SET16(base, EDMA_TCD_CSR(tcd, EDMA_TCD_TYPE(base)),
+                       EDMA_TCD_GET16(base, EDMA_TCD_CSR(tcd, EDMA_TCD_TYPE(base))) | (DMA_CSR_MAJORELINK_MASK));
         /* Set major linked channel */
-        tmpreg = EDMA_TCD_CSR(tcd, EDMA_TCD_TYPE(base)) & MCUX_MASK_INVERT_16(DMA_CSR_MAJORLINKCH_MASK);
-        EDMA_TCD_CSR(tcd, EDMA_TCD_TYPE(base)) = tmpreg | DMA_CSR_MAJORLINKCH(transfer->majorLoopLinkChannel);
+        tmpreg = EDMA_TCD_GET16(base, EDMA_TCD_CSR(tcd, EDMA_TCD_TYPE(base))) &
+                 MCUX_MASK_INVERT_16(DMA_CSR_MAJORLINKCH_MASK);
+        EDMA_TCD_SET16(base, EDMA_TCD_CSR(tcd, EDMA_TCD_TYPE(base)),
+                       tmpreg | DMA_CSR_MAJORLINKCH(transfer->majorLoopLinkChannel));
     }
 
     /* clear link relate field if no channel link enabled */
     if ((!transfer->enableChannelMajorLoopLink) && (!transfer->enableChannelMinorLoopLink))
     {
-        EDMA_TCD_CITER(tcd, EDMA_TCD_TYPE(base)) &= MCUX_MASK_INVERT_16(DMA_CITER_ELINKYES_ELINK_MASK);
-        EDMA_TCD_BITER(tcd, EDMA_TCD_TYPE(base)) &= MCUX_MASK_INVERT_16(DMA_BITER_ELINKYES_ELINK_MASK);
-        EDMA_TCD_CSR(tcd, EDMA_TCD_TYPE(base)) &= MCUX_MASK_INVERT_16(DMA_CSR_MAJORELINK_MASK);
+        EDMA_TCD_SET16(base, EDMA_TCD_CITER(tcd, EDMA_TCD_TYPE(base)),
+                       EDMA_TCD_GET16(base, EDMA_TCD_CITER(tcd, EDMA_TCD_TYPE(base))) &
+                           (MCUX_MASK_INVERT_16(DMA_CITER_ELINKYES_ELINK_MASK)));
+        EDMA_TCD_SET16(base, EDMA_TCD_BITER(tcd, EDMA_TCD_TYPE(base)),
+                       EDMA_TCD_GET16(base, EDMA_TCD_BITER(tcd, EDMA_TCD_TYPE(base))) &
+                           (MCUX_MASK_INVERT_16(DMA_BITER_ELINKYES_ELINK_MASK)));
+        EDMA_TCD_SET16(base, EDMA_TCD_CSR(tcd, EDMA_TCD_TYPE(base)),
+                       EDMA_TCD_GET16(base, EDMA_TCD_CSR(tcd, EDMA_TCD_TYPE(base))) &
+                           (MCUX_MASK_INVERT_16(DMA_CSR_MAJORELINK_MASK)));
     }
 
     /* major loop offset */
     EDMA_TCD_SLAST(tcd, EDMA_TCD_TYPE(base)) = (uint32_t)transfer->srcMajorLoopOffset;
     /* modulo feature */
-    tmpreg = EDMA_TCD_ATTR(tcd, EDMA_TCD_TYPE(base)) & MCUX_MASK_INVERT_16(DMA_ATTR_SMOD_MASK | DMA_ATTR_DMOD_MASK);
-    EDMA_TCD_ATTR(tcd, EDMA_TCD_TYPE(base)) =
-        tmpreg | DMA_ATTR_DMOD(transfer->dstAddrModulo) | DMA_ATTR_SMOD(transfer->srcAddrModulo);
+    tmpreg = EDMA_TCD_GET16(base, EDMA_TCD_ATTR(tcd, EDMA_TCD_TYPE(base))) &
+             MCUX_MASK_INVERT_16(DMA_ATTR_SMOD_MASK | DMA_ATTR_DMOD_MASK);
+    EDMA_TCD_SET16(base, EDMA_TCD_ATTR(tcd, EDMA_TCD_TYPE(base)),
+                   tmpreg | DMA_ATTR_DMOD(transfer->dstAddrModulo) | DMA_ATTR_SMOD(transfer->srcAddrModulo));
 }
 
 /*!
@@ -896,31 +927,45 @@ void EDMA_TcdSetChannelLinkExt(EDMA_Type *base, edma_tcd_t *tcd, edma_channel_li
         uint16_t tmpreg;
 
         /* Enable minor link */
-        EDMA_TCD_CITER(tcd, EDMA_TCD_TYPE(base)) |= DMA_CITER_ELINKYES_ELINK_MASK;
-        EDMA_TCD_BITER(tcd, EDMA_TCD_TYPE(base)) |= DMA_BITER_ELINKYES_ELINK_MASK;
+        EDMA_TCD_SET16(
+            base, EDMA_TCD_CITER(tcd, EDMA_TCD_TYPE(base)),
+            EDMA_TCD_GET16(base, EDMA_TCD_CITER(tcd, EDMA_TCD_TYPE(base))) | (DMA_CITER_ELINKYES_ELINK_MASK));
+        EDMA_TCD_SET16(
+            base, EDMA_TCD_BITER(tcd, EDMA_TCD_TYPE(base)),
+            EDMA_TCD_GET16(base, EDMA_TCD_BITER(tcd, EDMA_TCD_TYPE(base))) | (DMA_BITER_ELINKYES_ELINK_MASK));
         /* Set linked channel */
-        tmpreg = EDMA_TCD_CITER(tcd, EDMA_TCD_TYPE(base)) & MCUX_MASK_INVERT_16(DMA_CITER_ELINKYES_LINKCH_MASK);
+        tmpreg = EDMA_TCD_GET16(base, EDMA_TCD_CITER(tcd, EDMA_TCD_TYPE(base))) &
+                 MCUX_MASK_INVERT_16(DMA_CITER_ELINKYES_LINKCH_MASK);
         tmpreg |= DMA_CITER_ELINKYES_LINKCH(linkedChannel);
-        EDMA_TCD_CITER(tcd, EDMA_TCD_TYPE(base)) = tmpreg;
-        tmpreg = EDMA_TCD_BITER(tcd, EDMA_TCD_TYPE(base)) & MCUX_MASK_INVERT_16(DMA_BITER_ELINKYES_LINKCH_MASK);
+        EDMA_TCD_SET16(base, EDMA_TCD_CITER(tcd, EDMA_TCD_TYPE(base)), tmpreg);
+        tmpreg = EDMA_TCD_GET16(base, EDMA_TCD_BITER(tcd, EDMA_TCD_TYPE(base))) &
+                 MCUX_MASK_INVERT_16(DMA_BITER_ELINKYES_LINKCH_MASK);
         tmpreg |= DMA_BITER_ELINKYES_LINKCH(linkedChannel);
-        EDMA_TCD_BITER(tcd, EDMA_TCD_TYPE(base)) = tmpreg;
+        EDMA_TCD_SET16(base, EDMA_TCD_BITER(tcd, EDMA_TCD_TYPE(base)), tmpreg);
     }
     else if (type == kEDMA_MajorLink) /* Major link config */
     {
         uint16_t tmpreg;
 
         /* Enable major link */
-        EDMA_TCD_CSR(tcd, EDMA_TCD_TYPE(base)) |= DMA_CSR_MAJORELINK_MASK;
+        EDMA_TCD_SET16(base, EDMA_TCD_CSR(tcd, EDMA_TCD_TYPE(base)),
+                       EDMA_TCD_GET16(base, EDMA_TCD_CSR(tcd, EDMA_TCD_TYPE(base))) | (DMA_CSR_MAJORELINK_MASK));
         /* Set major linked channel */
-        tmpreg = EDMA_TCD_CSR(tcd, EDMA_TCD_TYPE(base)) & MCUX_MASK_INVERT_16(DMA_CSR_MAJORLINKCH_MASK);
-        EDMA_TCD_CSR(tcd, EDMA_TCD_TYPE(base)) = tmpreg | DMA_CSR_MAJORLINKCH(linkedChannel);
+        tmpreg = EDMA_TCD_GET16(base, EDMA_TCD_CSR(tcd, EDMA_TCD_TYPE(base))) &
+                 MCUX_MASK_INVERT_16(DMA_CSR_MAJORLINKCH_MASK);
+        EDMA_TCD_SET16(base, EDMA_TCD_CSR(tcd, EDMA_TCD_TYPE(base)), tmpreg | DMA_CSR_MAJORLINKCH(linkedChannel));
     }
     else /* Link none */
     {
-        EDMA_TCD_CITER(tcd, EDMA_TCD_TYPE(base)) &= MCUX_MASK_INVERT_16(DMA_CITER_ELINKYES_ELINK_MASK);
-        EDMA_TCD_BITER(tcd, EDMA_TCD_TYPE(base)) &= MCUX_MASK_INVERT_16(DMA_BITER_ELINKYES_ELINK_MASK);
-        EDMA_TCD_CSR(tcd, EDMA_TCD_TYPE(base)) &= MCUX_MASK_INVERT_16(DMA_CSR_MAJORELINK_MASK);
+        EDMA_TCD_SET16(base, EDMA_TCD_CITER(tcd, EDMA_TCD_TYPE(base)),
+                       EDMA_TCD_GET16(base, EDMA_TCD_CITER(tcd, EDMA_TCD_TYPE(base))) &
+                           (MCUX_MASK_INVERT_16(DMA_CITER_ELINKYES_ELINK_MASK)));
+        EDMA_TCD_SET16(base, EDMA_TCD_BITER(tcd, EDMA_TCD_TYPE(base)),
+                       EDMA_TCD_GET16(base, EDMA_TCD_BITER(tcd, EDMA_TCD_TYPE(base))) &
+                           (MCUX_MASK_INVERT_16(DMA_BITER_ELINKYES_ELINK_MASK)));
+        EDMA_TCD_SET16(base, EDMA_TCD_CSR(tcd, EDMA_TCD_TYPE(base)),
+                       EDMA_TCD_GET16(base, EDMA_TCD_CSR(tcd, EDMA_TCD_TYPE(base))) &
+                           (MCUX_MASK_INVERT_16(DMA_CSR_MAJORELINK_MASK)));
     }
 }
 
@@ -943,8 +988,10 @@ void EDMA_TcdSetModuloExt(EDMA_Type *base, edma_tcd_t *tcd, edma_modulo_t srcMod
 
     uint16_t tmpreg;
 
-    tmpreg = EDMA_TCD_ATTR(tcd, EDMA_TCD_TYPE(base)) & MCUX_MASK_INVERT_16(DMA_ATTR_SMOD_MASK | DMA_ATTR_DMOD_MASK);
-    EDMA_TCD_ATTR(tcd, EDMA_TCD_TYPE(base)) = tmpreg | DMA_ATTR_DMOD(destModulo) | DMA_ATTR_SMOD(srcModulo);
+    tmpreg = EDMA_TCD_GET16(base, EDMA_TCD_ATTR(tcd, EDMA_TCD_TYPE(base))) &
+             MCUX_MASK_INVERT_16(DMA_ATTR_SMOD_MASK | DMA_ATTR_DMOD_MASK);
+    EDMA_TCD_SET16(base, EDMA_TCD_ATTR(tcd, EDMA_TCD_TYPE(base)),
+                   tmpreg | DMA_ATTR_DMOD(destModulo) | DMA_ATTR_SMOD(srcModulo));
 }
 
 /*!
@@ -962,13 +1009,15 @@ void EDMA_TcdEnableInterruptsExt(EDMA_Type *base, edma_tcd_t *tcd, uint32_t mask
     /* Enable Major interrupt */
     if (0U != (mask & (uint32_t)kEDMA_MajorInterruptEnable))
     {
-        EDMA_TCD_CSR(tcd, EDMA_TCD_TYPE(base)) |= DMA_CSR_INTMAJOR_MASK;
+        EDMA_TCD_SET16(base, EDMA_TCD_CSR(tcd, EDMA_TCD_TYPE(base)),
+                       EDMA_TCD_GET16(base, EDMA_TCD_CSR(tcd, EDMA_TCD_TYPE(base))) | (DMA_CSR_INTMAJOR_MASK));
     }
 
     /* Enable Half major interrupt */
     if (0U != (mask & (uint32_t)kEDMA_HalfInterruptEnable))
     {
-        EDMA_TCD_CSR(tcd, EDMA_TCD_TYPE(base)) |= DMA_CSR_INTHALF_MASK;
+        EDMA_TCD_SET16(base, EDMA_TCD_CSR(tcd, EDMA_TCD_TYPE(base)),
+                       EDMA_TCD_GET16(base, EDMA_TCD_CSR(tcd, EDMA_TCD_TYPE(base))) | (DMA_CSR_INTHALF_MASK));
     }
 }
 
@@ -987,13 +1036,17 @@ void EDMA_TcdDisableInterruptsExt(EDMA_Type *base, edma_tcd_t *tcd, uint32_t mas
     /* Disable Major interrupt */
     if (0U != (mask & (uint32_t)kEDMA_MajorInterruptEnable))
     {
-        EDMA_TCD_CSR(tcd, EDMA_TCD_TYPE(base)) &= MCUX_MASK_INVERT_16(DMA_CSR_INTMAJOR_MASK);
+        EDMA_TCD_SET16(base, EDMA_TCD_CSR(tcd, EDMA_TCD_TYPE(base)),
+                       EDMA_TCD_GET16(base, EDMA_TCD_CSR(tcd, EDMA_TCD_TYPE(base))) &
+                           (MCUX_MASK_INVERT_16(DMA_CSR_INTMAJOR_MASK)));
     }
 
     /* Disable Half major interrupt */
     if (0U != (mask & (uint32_t)kEDMA_HalfInterruptEnable))
     {
-        EDMA_TCD_CSR(tcd, EDMA_TCD_TYPE(base)) &= MCUX_MASK_INVERT_16(DMA_CSR_INTHALF_MASK);
+        EDMA_TCD_SET16(
+            base, EDMA_TCD_CSR(tcd, EDMA_TCD_TYPE(base)),
+            EDMA_TCD_GET16(base, EDMA_TCD_CSR(tcd, EDMA_TCD_TYPE(base))) & (MCUX_MASK_INVERT_16(DMA_CSR_INTHALF_MASK)));
     }
 }
 
@@ -1406,17 +1459,20 @@ uint32_t EDMA_GetRemainingMajorLoopCount(EDMA_Type *base, uint32_t channel)
     uint32_t remainingCount = 0;
 
     /* Calculate the unfinished bytes */
-    if (0U != (EDMA_TCD_CITER(EDMA_TCD_BASE(base, channel), EDMA_TCD_TYPE(base)) & DMA_CITER_ELINKNO_ELINK_MASK))
+    if (0U != (EDMA_TCD_GET16(base, EDMA_TCD_CITER(EDMA_TCD_BASE(base, channel), EDMA_TCD_TYPE(base))) &
+               DMA_CITER_ELINKNO_ELINK_MASK))
     {
-        remainingCount = (((uint32_t)EDMA_TCD_CITER(EDMA_TCD_BASE(base, channel), EDMA_TCD_TYPE(base)) &
-                           DMA_CITER_ELINKYES_CITER_MASK) >>
-                          DMA_CITER_ELINKYES_CITER_SHIFT);
+        remainingCount =
+            (((uint32_t)EDMA_TCD_GET16(base, EDMA_TCD_CITER(EDMA_TCD_BASE(base, channel), EDMA_TCD_TYPE(base))) &
+              DMA_CITER_ELINKYES_CITER_MASK) >>
+             DMA_CITER_ELINKYES_CITER_SHIFT);
     }
     else
     {
-        remainingCount = (((uint32_t)EDMA_TCD_CITER(EDMA_TCD_BASE(base, channel), EDMA_TCD_TYPE(base)) &
-                           DMA_CITER_ELINKNO_CITER_MASK) >>
-                          DMA_CITER_ELINKNO_CITER_SHIFT);
+        remainingCount =
+            (((uint32_t)EDMA_TCD_GET16(base, EDMA_TCD_CITER(EDMA_TCD_BASE(base, channel), EDMA_TCD_TYPE(base))) &
+              DMA_CITER_ELINKNO_CITER_MASK) >>
+             DMA_CITER_ELINKNO_CITER_SHIFT);
     }
 
     return ((0U != DMA_GET_DONE_STATUS(base, channel)) ? 0U : remainingCount);
@@ -1555,16 +1611,16 @@ void EDMA_TcdInit(EDMA_Type *base, edma_tcd_t *tcdRegs)
        EDMA_SubmitTransfer, CSR must be set 0.
     */
     EDMA_TCD_SADDR(tcdRegs, EDMA_TCD_TYPE(base))     = 0;
-    EDMA_TCD_SOFF(tcdRegs, EDMA_TCD_TYPE(base))      = 0;
-    EDMA_TCD_ATTR(tcdRegs, EDMA_TCD_TYPE(base))      = 0;
+    EDMA_TCD_SET16(base, EDMA_TCD_SOFF(tcdRegs, EDMA_TCD_TYPE(base)), 0);
+    EDMA_TCD_SET16(base, EDMA_TCD_ATTR(tcdRegs, EDMA_TCD_TYPE(base)), 0);
     EDMA_TCD_NBYTES(tcdRegs, EDMA_TCD_TYPE(base))    = 0;
     EDMA_TCD_SLAST(tcdRegs, EDMA_TCD_TYPE(base))     = 0;
     EDMA_TCD_DADDR(tcdRegs, EDMA_TCD_TYPE(base))     = 0;
-    EDMA_TCD_DOFF(tcdRegs, EDMA_TCD_TYPE(base))      = 0;
-    EDMA_TCD_CITER(tcdRegs, EDMA_TCD_TYPE(base))     = 0;
+    EDMA_TCD_SET16(base, EDMA_TCD_DOFF(tcdRegs, EDMA_TCD_TYPE(base)), 0);
+    EDMA_TCD_SET16(base, EDMA_TCD_CITER(tcdRegs, EDMA_TCD_TYPE(base)), 0);
     EDMA_TCD_DLAST_SGA(tcdRegs, EDMA_TCD_TYPE(base)) = 0;
-    EDMA_TCD_CSR(tcdRegs, EDMA_TCD_TYPE(base))       = 0;
-    EDMA_TCD_BITER(tcdRegs, EDMA_TCD_TYPE(base))     = 0;
+    EDMA_TCD_SET16(base, EDMA_TCD_CSR(tcdRegs, EDMA_TCD_TYPE(base)), 0);
+    EDMA_TCD_SET16(base, EDMA_TCD_BITER(tcdRegs, EDMA_TCD_TYPE(base)), 0);
 }
 
 /*!
@@ -1941,21 +1997,24 @@ void EDMA_PrepareTransferTCD(edma_handle_t *handle,
     /* destination address */
     EDMA_TCD_DADDR(tcd, EDMA_TCD_TYPE(handle->base)) = CONVERT_TO_DMA_ADDRESS(destAddr);
     /* Source data and destination data transfer size */
-    EDMA_TCD_ATTR(tcd, EDMA_TCD_TYPE(handle->base)) = DMA_ATTR_SSIZE(srcTransferSize) | DMA_ATTR_DSIZE(destTransferSize);
+    EDMA_TCD_SET16(handle->base, EDMA_TCD_ATTR(tcd, EDMA_TCD_TYPE(handle->base)),
+                   DMA_ATTR_SSIZE(srcTransferSize) | DMA_ATTR_DSIZE(destTransferSize));
 
     /* Source address signed offset */
-    EDMA_TCD_SOFF(tcd, EDMA_TCD_TYPE(handle->base)) = (uint16_t)srcOffset;
+    EDMA_TCD_SET16(handle->base, EDMA_TCD_SOFF(tcd, EDMA_TCD_TYPE(handle->base)), (uint16_t)srcOffset);
     /* Destination address signed offset */
-    EDMA_TCD_DOFF(tcd, EDMA_TCD_TYPE(handle->base)) = (uint16_t)destOffset;
+    EDMA_TCD_SET16(handle->base, EDMA_TCD_DOFF(tcd, EDMA_TCD_TYPE(handle->base)), (uint16_t)destOffset);
 
     EDMA_TCD_NBYTES(tcd, EDMA_TCD_TYPE(handle->base)) = DMA_NBYTES_MLOFFNO_NBYTES(bytesEachRequest);
 
     /* Current major iteration count */
-    EDMA_TCD_CITER(tcd, EDMA_TCD_TYPE(handle->base)) = (uint16_t)(transferBytes / bytesEachRequest);
+    EDMA_TCD_SET16(handle->base, EDMA_TCD_CITER(tcd, EDMA_TCD_TYPE(handle->base)),
+                   (uint16_t)(transferBytes / bytesEachRequest));
     /* Starting major iteration count */
-    EDMA_TCD_BITER(tcd, EDMA_TCD_TYPE(handle->base)) = (uint16_t)(transferBytes / bytesEachRequest);
+    EDMA_TCD_SET16(handle->base, EDMA_TCD_BITER(tcd, EDMA_TCD_TYPE(handle->base)),
+                   (uint16_t)(transferBytes / bytesEachRequest));
     /* reset CSR firstly */
-    EDMA_TCD_CSR(tcd, EDMA_TCD_TYPE(handle->base)) = DMA_CSR_DREQ(1U);
+    EDMA_TCD_SET16(handle->base, EDMA_TCD_CSR(tcd, EDMA_TCD_TYPE(handle->base)), DMA_CSR_DREQ(1U));
     /* Enable scatter/gather processing */
     if (nextTcd != NULL)
     {
@@ -1969,14 +2028,18 @@ void EDMA_PrepareTransferTCD(edma_handle_t *handle,
             previous transfer is not the last transfer, and channel request should
             be enabled at the next transfer(the next TCD).
         */
-        EDMA_TCD_CSR(tcd, EDMA_TCD_TYPE(handle->base)) =
-            (EDMA_TCD_CSR(tcd, EDMA_TCD_TYPE(handle->base)) | (uint16_t)DMA_CSR_ESG_MASK) & MCUX_MASK_INVERT_16(DMA_CSR_DREQ_MASK);
+        EDMA_TCD_SET16(handle->base, EDMA_TCD_CSR(tcd, EDMA_TCD_TYPE(handle->base)),
+                       (EDMA_TCD_GET16(handle->base, EDMA_TCD_CSR(tcd, EDMA_TCD_TYPE(handle->base))) |
+                        (uint16_t)DMA_CSR_ESG_MASK) &
+                           MCUX_MASK_INVERT_16(DMA_CSR_DREQ_MASK));
     }
 
     /* configure interrupt/auto disable channel request, enable major interrupt by default */
-    EDMA_TCD_CSR(tcd, EDMA_TCD_TYPE(handle->base)) |=
-        (uint16_t)((EDMA_TCD_CSR(tcd, EDMA_TCD_TYPE(handle->base)) & MCUX_MASK_INVERT_16(kEDMA_ErrorInterruptEnable)) |
-        (uint16_t)kEDMA_MajorInterruptEnable);
+    EDMA_TCD_SET16(handle->base, EDMA_TCD_CSR(tcd, EDMA_TCD_TYPE(handle->base)),
+                   EDMA_TCD_GET16(handle->base, EDMA_TCD_CSR(tcd, EDMA_TCD_TYPE(handle->base))) |
+                       ((uint16_t)((EDMA_TCD_GET16(handle->base, EDMA_TCD_CSR(tcd, EDMA_TCD_TYPE(handle->base))) &
+                                    MCUX_MASK_INVERT_16(kEDMA_ErrorInterruptEnable)) |
+                                   (uint16_t)kEDMA_MajorInterruptEnable)));
 }
 
 /* Deadlock backstop for the ACTIVE drain spin (worst case one in-flight minor loop); SoC-overridable. */
@@ -2081,9 +2144,9 @@ static bool EDMA_ResolveDynamicSubmitLink(edma_handle_t *handle, uintptr_t nextT
     }
 
     /* Still on the previous TCD: arm scatter/gather with one coherent store, keep DREQ clear, resume. */
-    csr = EDMA_TCD_CSR(tcdRegs, EDMA_TCD_TYPE(handle->base));
+    csr = EDMA_TCD_GET16(handle->base, EDMA_TCD_CSR(tcdRegs, EDMA_TCD_TYPE(handle->base)));
     csr = (uint16_t)((csr | (uint16_t)DMA_CSR_ESG_MASK) & MCUX_MASK_INVERT_16(DMA_CSR_DREQ_MASK));
-    EDMA_TCD_CSR(tcdRegs, EDMA_TCD_TYPE(handle->base)) = csr;
+    EDMA_TCD_SET16(handle->base, EDMA_TCD_CSR(tcdRegs, EDMA_TCD_TYPE(handle->base)), csr);
     if (wasEnabled)
     {
         EDMA_DynamicLinkResumeRequest(handle);
@@ -2157,8 +2220,10 @@ status_t EDMA_SubmitTransferTCD(edma_handle_t *handle, edma_tcd_t *tcd)
     {
 
         /* Avoiding misra_c_2012_rule_13_5_violation event */
-        uint16_t citerStatus = EDMA_TCD_CITER(tcdRegs, EDMA_TCD_TYPE(handle->base)) & DMA_CITER_ELINKNO_CITER_MASK;
-        uint16_t biterStatus = EDMA_TCD_BITER(tcdRegs, EDMA_TCD_TYPE(handle->base)) & DMA_BITER_ELINKNO_BITER_MASK;
+        uint16_t citerStatus = EDMA_TCD_GET16(handle->base, EDMA_TCD_CITER(tcdRegs, EDMA_TCD_TYPE(handle->base))) &
+                               DMA_CITER_ELINKNO_CITER_MASK;
+        uint16_t biterStatus = EDMA_TCD_GET16(handle->base, EDMA_TCD_BITER(tcdRegs, EDMA_TCD_TYPE(handle->base))) &
+                               DMA_BITER_ELINKNO_BITER_MASK;
 
         /*
          *    Check if EDMA channel is busy:
@@ -2231,10 +2296,14 @@ status_t EDMA_SubmitTransferTCD(edma_handle_t *handle, edma_tcd_t *tcd)
         (void)memcpy(&handle->tcdPool[currentTcd], tcd, sizeof(edma_tcd_t));
 
         /* Enable major interrupt */
-        EDMA_TCD_CSR((&handle->tcdPool[currentTcd]), EDMA_TCD_TYPE(handle->base)) |= DMA_CSR_INTMAJOR_MASK;
+        EDMA_TCD_SET16(
+            handle->base, EDMA_TCD_CSR((&handle->tcdPool[currentTcd]), EDMA_TCD_TYPE(handle->base)),
+            EDMA_TCD_GET16(handle->base, EDMA_TCD_CSR((&handle->tcdPool[currentTcd]), EDMA_TCD_TYPE(handle->base))) |
+                (DMA_CSR_INTMAJOR_MASK));
 
         /* Avoiding misra_c_2012_rule_13_5_violation event */
-        uint16_t esgStatus = EDMA_TCD_CSR(tcd, EDMA_TCD_TYPE(handle->base)) & DMA_CSR_ESG_MASK;
+        uint16_t esgStatus =
+            EDMA_TCD_GET16(handle->base, EDMA_TCD_CSR(tcd, EDMA_TCD_TYPE(handle->base))) & DMA_CSR_ESG_MASK;
 
         if ((EDMA_TCD_DLAST_SGA(tcd, EDMA_TCD_TYPE(handle->base)) == 0U) || ((esgStatus) == 0U))
         {
@@ -2253,10 +2322,12 @@ status_t EDMA_SubmitTransferTCD(edma_handle_t *handle, edma_tcd_t *tcd)
             }
 #endif
             /* Enable scatter/gather feature in the previous TCD block. */
-            csr = EDMA_TCD_CSR((&handle->tcdPool[previousTcd]), EDMA_TCD_TYPE(handle->base)) |
+            csr = EDMA_TCD_GET16(handle->base,
+                                 EDMA_TCD_CSR((&handle->tcdPool[previousTcd]), EDMA_TCD_TYPE(handle->base))) |
                   ((uint16_t)DMA_CSR_ESG_MASK);
             csr &= MCUX_MASK_INVERT_16(DMA_CSR_DREQ_MASK);
-            EDMA_TCD_CSR((&handle->tcdPool[previousTcd]), EDMA_TCD_TYPE(handle->base)) = csr;
+            EDMA_TCD_SET16(handle->base, EDMA_TCD_CSR((&handle->tcdPool[previousTcd]), EDMA_TCD_TYPE(handle->base)),
+                           csr);
             /*
                 Check if the TCD block in the registers is the previous one (points to current TCD block). It
                 is used to check if the previous TCD linked has been loaded in TCD register. If so, it need to
@@ -2325,8 +2396,10 @@ status_t EDMA_SubmitTransfer(edma_handle_t *handle, const edma_transfer_config_t
     if (handle->tcdPool == NULL)
     {
         /* Avoiding misra_c_2012_rule_13_5_violation event */
-        uint16_t citerStatus = EDMA_TCD_CITER(tcdRegs, EDMA_TCD_TYPE(handle->base)) & DMA_CITER_ELINKNO_CITER_MASK;
-        uint16_t biterStatus = EDMA_TCD_BITER(tcdRegs, EDMA_TCD_TYPE(handle->base)) & DMA_BITER_ELINKNO_BITER_MASK;
+        uint16_t citerStatus = EDMA_TCD_GET16(handle->base, EDMA_TCD_CITER(tcdRegs, EDMA_TCD_TYPE(handle->base))) &
+                               DMA_CITER_ELINKNO_CITER_MASK;
+        uint16_t biterStatus = EDMA_TCD_GET16(handle->base, EDMA_TCD_BITER(tcdRegs, EDMA_TCD_TYPE(handle->base))) &
+                               DMA_BITER_ELINKNO_BITER_MASK;
         /*
          *    Check if EDMA channel is busy:
          *    1. if channel active bit is set, it implies that minor loop is executing, then channel is busy
@@ -2352,9 +2425,13 @@ status_t EDMA_SubmitTransfer(edma_handle_t *handle, const edma_transfer_config_t
         {
             EDMA_TcdSetTransferConfigExt(handle->base, tcdRegs, config, NULL);
             /* Enable auto disable request feature */
-            EDMA_TCD_CSR(tcdRegs, EDMA_TCD_TYPE(handle->base)) |= DMA_CSR_DREQ_MASK;
+            EDMA_TCD_SET16(
+                handle->base, EDMA_TCD_CSR(tcdRegs, EDMA_TCD_TYPE(handle->base)),
+                EDMA_TCD_GET16(handle->base, EDMA_TCD_CSR(tcdRegs, EDMA_TCD_TYPE(handle->base))) | (DMA_CSR_DREQ_MASK));
             /* Enable major interrupt */
-            EDMA_TCD_CSR(tcdRegs, EDMA_TCD_TYPE(handle->base)) |= DMA_CSR_INTMAJOR_MASK;
+            EDMA_TCD_SET16(handle->base, EDMA_TCD_CSR(tcdRegs, EDMA_TCD_TYPE(handle->base)),
+                           EDMA_TCD_GET16(handle->base, EDMA_TCD_CSR(tcdRegs, EDMA_TCD_TYPE(handle->base))) |
+                               (DMA_CSR_INTMAJOR_MASK));
 
             return kStatus_Success;
         }
@@ -2396,7 +2473,10 @@ status_t EDMA_SubmitTransfer(edma_handle_t *handle, const edma_transfer_config_t
         EDMA_TcdResetExt(handle->base, &handle->tcdPool[currentTcd]);
         EDMA_TcdSetTransferConfigExt(handle->base, &handle->tcdPool[currentTcd], config, NULL);
         /* Enable major interrupt */
-        EDMA_TCD_CSR((&handle->tcdPool[currentTcd]), EDMA_TCD_TYPE(handle->base)) |= DMA_CSR_INTMAJOR_MASK;
+        EDMA_TCD_SET16(
+            handle->base, EDMA_TCD_CSR((&handle->tcdPool[currentTcd]), EDMA_TCD_TYPE(handle->base)),
+            EDMA_TCD_GET16(handle->base, EDMA_TCD_CSR((&handle->tcdPool[currentTcd]), EDMA_TCD_TYPE(handle->base))) |
+                (DMA_CSR_INTMAJOR_MASK));
         /* Link current TCD with next TCD for identification of current TCD */
         EDMA_TCD_DLAST_SGA((&handle->tcdPool[currentTcd]), EDMA_TCD_TYPE(handle->base)) =
             CONVERT_TO_DMA_ADDRESS(&handle->tcdPool[nextTcd]);
@@ -2410,10 +2490,12 @@ status_t EDMA_SubmitTransfer(edma_handle_t *handle, const edma_transfer_config_t
             }
 #endif
             /* Enable scatter/gather feature in the previous TCD block. */
-            csr = EDMA_TCD_CSR((&handle->tcdPool[previousTcd]), EDMA_TCD_TYPE(handle->base)) |
+            csr = EDMA_TCD_GET16(handle->base,
+                                 EDMA_TCD_CSR((&handle->tcdPool[previousTcd]), EDMA_TCD_TYPE(handle->base))) |
                   ((uint16_t)DMA_CSR_ESG_MASK);
             csr &= MCUX_MASK_INVERT_16(DMA_CSR_DREQ_MASK);
-            EDMA_TCD_CSR((&handle->tcdPool[previousTcd]), EDMA_TCD_TYPE(handle->base)) = csr;
+            EDMA_TCD_SET16(handle->base, EDMA_TCD_CSR((&handle->tcdPool[previousTcd]), EDMA_TCD_TYPE(handle->base)),
+                           csr);
             /*
                 Check if the TCD block in the registers is the previous one (points to current TCD block). It
                 is used to check if the previous TCD linked has been loaded in TCD register. If so, it need to
@@ -2488,8 +2570,10 @@ status_t EDMA_SubmitLoopTransfer(edma_handle_t *handle, edma_transfer_config_t *
 
     uint32_t i = 0U;
     /* Avoiding misra_c_2012_rule_13_5_violation event */
-    uint16_t citerStatus = EDMA_TCD_CITER(handle->tcdBase, EDMA_TCD_TYPE(handle->base)) & DMA_CITER_ELINKNO_CITER_MASK;
-    uint16_t biterStatus = EDMA_TCD_BITER(handle->tcdBase, EDMA_TCD_TYPE(handle->base)) & DMA_BITER_ELINKNO_BITER_MASK;
+    uint16_t citerStatus = EDMA_TCD_GET16(handle->base, EDMA_TCD_CITER(handle->tcdBase, EDMA_TCD_TYPE(handle->base))) &
+                           DMA_CITER_ELINKNO_CITER_MASK;
+    uint16_t biterStatus = EDMA_TCD_GET16(handle->base, EDMA_TCD_BITER(handle->tcdBase, EDMA_TCD_TYPE(handle->base))) &
+                           DMA_BITER_ELINKNO_BITER_MASK;
 
     assert(transferLoopCount <= 127U);
     if (handle->tcdSize < (int8_t)(transferLoopCount & 0x7F))
@@ -2622,7 +2706,9 @@ void EDMA_StartTransfer(edma_handle_t *handle)
 
     if (ch_mux_configured)
     {
-        EDMA_TCD_CSR(tcdRegs, EDMA_TCD_TYPE(handle->base)) |= DMA_CSR_START_MASK;
+        EDMA_TCD_SET16(
+            handle->base, EDMA_TCD_CSR(tcdRegs, EDMA_TCD_TYPE(handle->base)),
+            EDMA_TCD_GET16(handle->base, EDMA_TCD_CSR(tcdRegs, EDMA_TCD_TYPE(handle->base))) | (DMA_CSR_START_MASK));
     }
     else
     {
@@ -2636,7 +2722,8 @@ void EDMA_StartTransfer(edma_handle_t *handle)
             if ((handle->channelBase->CH_CSR & DMA_CH_CSR_ERQ_MASK) == 0U)
             {
                 /* Avoiding misra_c_2012_rule_13_5_violation event */
-                uint16_t esgStatus = EDMA_TCD_CSR(tcdRegs, EDMA_TCD_TYPE(handle->base)) & DMA_CSR_ESG_MASK;
+                uint16_t esgStatus =
+                    EDMA_TCD_GET16(handle->base, EDMA_TCD_CSR(tcdRegs, EDMA_TCD_TYPE(handle->base))) & DMA_CSR_ESG_MASK;
                 /* Check if transfer is paused. */
                 if ((!((handle->channelBase->CH_CSR & DMA_CH_CSR_DONE_MASK) != 0U)) || (esgStatus != 0U))
                 {
@@ -2763,7 +2850,8 @@ void EDMA_HandleIRQ(edma_handle_t *handle)
         uint32_t sga_index;
         int32_t tcds_done;
         uint8_t new_header;
-        bool esg = ((EDMA_TCD_CSR(handle->tcdBase, EDMA_TCD_TYPE(handle->base)) & DMA_CSR_ESG_MASK) != 0U);
+        bool esg = ((EDMA_TCD_GET16(handle->base, EDMA_TCD_CSR(handle->tcdBase, EDMA_TCD_TYPE(handle->base))) &
+                     DMA_CSR_ESG_MASK) != 0U);
 
         /* Get the offset of the next transfer TCD blocks to be loaded into the eDMA engine. */
         assert(sga >= CONVERT_TO_DMA_ADDRESS(handle->tcdPool));
@@ -2838,7 +2926,8 @@ void EDMA_HandleIRQ(edma_handle_t *handle)
          */
         if (transfer_done)
         {
-            if ((EDMA_TCD_CSR(handle->tcdBase, EDMA_TCD_TYPE(handle->base)) & DMA_CSR_ESG_MASK) != 0U)
+            if ((EDMA_TCD_GET16(handle->base, EDMA_TCD_CSR(handle->tcdBase, EDMA_TCD_TYPE(handle->base))) &
+                 DMA_CSR_ESG_MASK) != 0U)
             {
 #if defined FSL_EDMA_SOC_IP_EDMA && FSL_EDMA_SOC_IP_EDMA
                 handle->base->CDNE = handle->channel;

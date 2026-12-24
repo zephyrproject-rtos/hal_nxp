@@ -1,5 +1,5 @@
 /*
- * Copyright 2016-2021 NXP
+ * Copyright 2016-2021, 2026 NXP
  * All rights reserved.
  *
  * SPDX-License-Identifier: BSD-3-Clause
@@ -20,8 +20,8 @@
 
 /*! @name Driver version */
 /*! @{ */
-/*! @brief cache driver version 2.0.6. */
-#define FSL_CACHE_DRIVER_VERSION (MAKE_VERSION(2, 0, 6))
+/*! @brief cache driver version 2.0.7. */
+#define FSL_CACHE_DRIVER_VERSION (MAKE_VERSION(2, 0, 7))
 /*! @} */
 
 #if defined(FSL_FEATURE_SOC_L2CACHEC_COUNT) && FSL_FEATURE_SOC_L2CACHEC_COUNT
@@ -120,12 +120,12 @@ extern "C" {
 #endif
 
 /*!
- * @name Control for cortex-m7 L1 cache
+ * @name Control for Cortex-M7/Cortex-M85 L1 cache
  *@{
  */
 
 /*!
- * @brief Enables cortex-m7 L1 instruction cache.
+ * @brief Enables L1 instruction cache.
  *
  */
 static inline void L1CACHE_EnableICache(void)
@@ -134,7 +134,7 @@ static inline void L1CACHE_EnableICache(void)
 }
 
 /*!
- * @brief Disables cortex-m7 L1 instruction cache.
+ * @brief Disables L1 instruction cache.
  *
  */
 static inline void L1CACHE_DisableICache(void)
@@ -146,7 +146,7 @@ static inline void L1CACHE_DisableICache(void)
 }
 
 /*!
- * @brief Invalidate cortex-m7 L1 instruction cache.
+ * @brief Invalidate L1 instruction cache.
  *
  */
 static inline void L1CACHE_InvalidateICache(void)
@@ -155,7 +155,7 @@ static inline void L1CACHE_InvalidateICache(void)
 }
 
 /*!
- * @brief Invalidate cortex-m7 L1 instruction cache by range.
+ * @brief Invalidate L1 instruction cache by range.
  *
  * @param address  The start address of the memory to be invalidated.
  * @param size_byte  The memory size.
@@ -167,7 +167,7 @@ static inline void L1CACHE_InvalidateICache(void)
 void L1CACHE_InvalidateICacheByRange(uint32_t address, uint32_t size_byte);
 
 /*!
- * @brief Enables cortex-m7 L1 data cache.
+ * @brief Enables L1 data cache.
  *
  */
 static inline void L1CACHE_EnableDCache(void)
@@ -176,7 +176,7 @@ static inline void L1CACHE_EnableDCache(void)
 }
 
 /*!
- * @brief Disables cortex-m7 L1 data cache.
+ * @brief Disables L1 data cache.
  *
  */
 static inline void L1CACHE_DisableDCache(void)
@@ -188,7 +188,7 @@ static inline void L1CACHE_DisableDCache(void)
 }
 
 /*!
- * @brief Invalidates cortex-m7 L1 data cache.
+ * @brief Invalidates L1 data cache.
  *
  */
 static inline void L1CACHE_InvalidateDCache(void)
@@ -197,7 +197,7 @@ static inline void L1CACHE_InvalidateDCache(void)
 }
 
 /*!
- * @brief Cleans cortex-m7 L1 data cache.
+ * @brief Cleans L1 data cache.
  *
  */
 static inline void L1CACHE_CleanDCache(void)
@@ -206,7 +206,7 @@ static inline void L1CACHE_CleanDCache(void)
 }
 
 /*!
- * @brief Cleans and Invalidates cortex-m7 L1 data cache.
+ * @brief Cleans and Invalidates L1 data cache.
  *
  */
 static inline void L1CACHE_CleanInvalidateDCache(void)
@@ -215,7 +215,7 @@ static inline void L1CACHE_CleanInvalidateDCache(void)
 }
 
 /*!
- * @brief Invalidates cortex-m7 L1 data cache by range.
+ * @brief Invalidates L1 data cache by range.
  *
  * @param address  The start address of the memory to be invalidated.
  * @param size_byte  The memory size.
@@ -235,7 +235,7 @@ static inline void L1CACHE_InvalidateDCacheByRange(uint32_t address, uint32_t si
 }
 
 /*!
- * @brief Cleans cortex-m7 L1 data cache by range.
+ * @brief Cleans L1 data cache by range.
  *
  * @param address  The start address of the memory to be cleaned.
  * @param size_byte  The memory size.
@@ -255,7 +255,7 @@ static inline void L1CACHE_CleanDCacheByRange(uint32_t address, uint32_t size_by
 }
 
 /*!
- * @brief Cleans and Invalidates cortex-m7 L1 data cache by range.
+ * @brief Cleans and Invalidates L1 data cache by range.
  *
  * @param address  The start address of the memory to be clean and invalidated.
  * @param size_byte  The memory size.
@@ -406,15 +406,17 @@ void L2CACHE_LockdownByWayEnable(uint32_t masterId, uint32_t mask, bool enable);
 #endif /* FSL_FEATURE_SOC_L2CACHEC_COUNT */
 
 /*!
- * @name Unified Cache Control for all caches (cortex-m7 L1 cache + l2 pl310)
+ * @name Unified Cache Control for all caches (L1 cache + L2 PL310)
  * Mainly used for many drivers for easy cache operation.
+ * These functions do not maintain the LLC (Last Level Cache). Use the LLC driver
+ * (fsl_llc.h) for LLC maintenance.
  *@{
  */
 
 /*!
  * @brief Invalidates all instruction caches by range.
  *
- * Both cortex-m7 L1 cache line and L2 PL310 cache line length is 32-byte.
+ * Both L1 cache line (Cortex-M7 and Cortex-M85) and L2 PL310 cache line length is 32-byte.
  *
  * @param address The physical address.
  * @param size_byte size of the memory to be invalidated.
@@ -428,7 +430,7 @@ void ICACHE_InvalidateByRange(uint32_t address, uint32_t size_byte);
 /*!
  * @brief Invalidates all data caches by range.
  *
- * Both cortex-m7 L1 cache line and L2 PL310 cache line length is 32-byte.
+ * Both L1 cache line (Cortex-M7 and Cortex-M85) and L2 PL310 cache line length is 32-byte.
  *
  * @param address The physical address.
  * @param size_byte size of the memory to be invalidated.
@@ -442,7 +444,7 @@ void DCACHE_InvalidateByRange(uint32_t address, uint32_t size_byte);
 /*!
  * @brief Cleans all data caches by range.
  *
- * Both cortex-m7 L1 cache line and L2 PL310 cache line length is 32-byte.
+ * Both L1 cache line (Cortex-M7 and Cortex-M85) and L2 PL310 cache line length is 32-byte.
  *
  * @param address The physical address.
  * @param size_byte size of the memory to be cleaned.
@@ -456,7 +458,7 @@ void DCACHE_CleanByRange(uint32_t address, uint32_t size_byte);
 /*!
  * @brief Cleans and Invalidates all data caches by range.
  *
- * Both cortex-m7 L1 cache line and L2 PL310 cache line length is 32-byte.
+ * Both L1 cache line (Cortex-M7 and Cortex-M85) and L2 PL310 cache line length is 32-byte.
  *
  * @param address The physical address.
  * @param size_byte size of the memory to be cleaned and invalidated.

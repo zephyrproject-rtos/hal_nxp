@@ -1,5 +1,5 @@
 /*
- * Copyright 2019-2025 NXP.
+ * Copyright 2019-2026 NXP.
  * All rights reserved.
  *
  * SPDX-License-Identifier: BSD-3-Clause
@@ -21,7 +21,9 @@
 #define WUU_PMC_REG_BIT_FIELD_MASK 0x01UL
 
 #define WUU_ME_REG_WUME_FIELD_MASK 0x01UL
+#if !(defined(FSL_FEATURE_WUU_HAS_DE) && (FSL_FEATURE_WUU_HAS_DE == 0))
 #define WUU_DE_REG_WUME_FIELD_MASK 0x01UL
+#endif
 
 #define WUU_FILT_REG_FILTE_FIELD_MASK   0x60U
 #define WUU_FILT_REG_FILTSET_FIELD_MASK 0x1FU
@@ -163,9 +165,11 @@ void WUU_SetInternalWakeUpModulesConfig(WUU_Type *base, uint8_t moduleIndex, wuu
         case kWUU_InternalModuleInterrupt:
             base->ME |= WUU_SET_BIT_FIELD_IN_REG(WUU_ME_REG_WUME_FIELD_MASK, moduleIndex);
             break;
+#if !(defined(FSL_FEATURE_WUU_HAS_DE) && (FSL_FEATURE_WUU_HAS_DE == 0))
         case kWUU_InternalModuleDMATrigger:
             base->DE |= WUU_SET_BIT_FIELD_IN_REG(WUU_DE_REG_WUME_FIELD_MASK, moduleIndex);
             break;
+#endif
         default:
             assert(false);
             break;
@@ -186,9 +190,11 @@ void WUU_ClearInternalWakeUpModulesConfig(WUU_Type *base, uint8_t moduleIndex, w
         case kWUU_InternalModuleInterrupt:
             base->ME &= ~WUU_SET_BIT_FIELD_IN_REG(WUU_ME_REG_WUME_FIELD_MASK, moduleIndex);
             break;
+#if !(defined(FSL_FEATURE_WUU_HAS_DE) && (FSL_FEATURE_WUU_HAS_DE == 0))
         case kWUU_InternalModuleDMATrigger:
             base->DE &= ~WUU_SET_BIT_FIELD_IN_REG(WUU_DE_REG_WUME_FIELD_MASK, moduleIndex);
             break;
+#endif
         default:
             assert(false);
             break;

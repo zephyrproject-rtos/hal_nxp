@@ -1,5 +1,11 @@
 # CACHE ARMv7-M7
 
+## [2.0.7]
+
+- Other Changes
+  - Updated the Kconfig help, doxygen and comments: the driver also covers the Cortex-M85 L1 cache,
+    and the unified cache APIs do not maintain the LLC.
+
 ## [2.0.6]
 
 - Bug Fixes

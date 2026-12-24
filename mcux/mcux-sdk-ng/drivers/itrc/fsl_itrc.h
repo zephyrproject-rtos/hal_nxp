@@ -22,9 +22,12 @@
 
 /*! @name Driver version */
 /*! @{ */
-/*! @brief Defines ITRC driver version 2.4.2.
+/*! @brief Defines ITRC driver version 2.5.0.
  *
  * Change log:
+ * - Version 2.5.0
+ *   - Restore the itrc_out_signals_t names removed in 2.4.2 as aliases of
+ *     kITRC_Out_0..6 for backward compatibility
  * - Version 2.4.2
  *   - Update to KW43 ITRC offering
  * - Version 2.4.1
@@ -40,7 +43,7 @@
  * - Version 2.0.0
  *   - initial version
  */
-#define FSL_ITRC_DRIVER_VERSION (MAKE_VERSION(2, 4, 2))
+#define FSL_ITRC_DRIVER_VERSION (MAKE_VERSION(2, 5, 0))
 /*! @} */
 
 /* Mapping to input signals can be found in reference manual */
@@ -214,6 +217,15 @@ typedef enum _itrc_out_signals
     kITRC_Out_4 = 4u,
     kITRC_Out_5 = 5u,
     kITRC_Out_6 = 6u,
+
+    /* Legacy names used up to driver version 2.4.1, kept for backward compatibility. */
+    kITRC_Irq        = kITRC_Out_0,
+    kITRC_ElsReset   = kITRC_Out_1,
+    kITRC_PufZeroize = kITRC_Out_2,
+    kITRC_RamZeroize = kITRC_Out_3,
+    kITRC_ChipReset  = kITRC_Out_4,
+    kITRC_TamperOut  = kITRC_Out_5,
+    kITRC_TamperOut1 = kITRC_Out_6,
 } itrc_out_signals_t;
 
 /* Macros to avoid build failures because some platforms don't implement some IN signals */

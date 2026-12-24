@@ -121,3 +121,10 @@
 
 - Rename the internal BUILD_ASSERT macro to HASHCRYPT_BUILD_ASSERT to
   avoid conflicts with environment-specific implementations.
+
+## [2.2.19]
+
+- Fix HASHCRYPT_AES_CryptCtr() producing wrong output when the counter rolls over a
+  16-bit boundary (e.g. ...FFFF to ...0000). The AES engine implements only a 16-bit
+  counter (CRYPTCFG[AESCTRPOS]), so the driver now splits the data at 16-bit counter
+  boundaries and restarts the engine with the correctly incremented 128-bit counter.

@@ -22,7 +22,7 @@
 /*! @name Driver version */
 /*! @{ */
 /*! @brief QSCI driver version. */
-#define FSL_QSCI_DRIVER_VERSION (MAKE_VERSION(2, 0, 5))
+#define FSL_QSCI_DRIVER_VERSION (MAKE_VERSION(2, 0, 6))
 /*! @} */
 
 /*******************************************************************************
@@ -519,7 +519,7 @@ typedef struct _qsci_transfer
 typedef void (*qsci_isr_t)(void *handle);
 
 /* Array of QSCI handle. */
-extern qsci_isr_t s_pfQsciIsr;
+extern qsci_isr_t s_pfQsciIsr[];
 extern void *s_psQsciHandles[];
 
 /* Array of QSCI TX IDLE IRQ number. */

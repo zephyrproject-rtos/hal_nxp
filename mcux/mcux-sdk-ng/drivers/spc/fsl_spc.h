@@ -27,8 +27,8 @@
 
 /*! @name Driver version */
 /*! @{ */
-/*! @brief SPC driver version 2.10.0. */
-#define FSL_SPC_DRIVER_VERSION (MAKE_VERSION(2, 10, 1))
+/*! @brief SPC driver version 2.10.2. */
+#define FSL_SPC_DRIVER_VERSION (MAKE_VERSION(2, 10, 2))
 /*! @} */
 
 /*! @name Configuration */
@@ -682,6 +682,7 @@ static inline void SPC_ClearLowPowerRequest(SPC_Type *base)
 }
 #endif /* FSL_FEATURE_SPC_HAS_SC_SPC_LP_REQ_BIT */
 
+#if !(defined(FSL_FEATURE_SPC_HAS_SC_SWITCH_STATE_BIT) && (FSL_FEATURE_SPC_HAS_SC_SWITCH_STATE_BIT == 0U))
 /*!
  * @brief Checks power switch state.
  *
@@ -694,6 +695,7 @@ static inline bool SPC_CheckPowerSwitchState(SPC_Type *base)
 {
     return ((base->SC & SPC_SC_SWITCH_STATE_MASK) == SPC_SC_SWITCH_STATE_MASK);
 }
+#endif /* FSL_FEATURE_SPC_HAS_SC_SWITCH_STATE_BIT */
 
 /*!
  * @brief Gets selected power domain's requested low power mode.
@@ -748,6 +750,7 @@ void SPC_SetLowPowerRequestConfig(SPC_Type *base, const spc_lowpower_request_con
 
 /*! @} */
 
+#if !(defined(FSL_FEATURE_SPC_HAS_CFG_REGISTER) && (FSL_FEATURE_SPC_HAS_CFG_REGISTER == 0U))
 /*!
  * @name Smart Power Switch Control Interfaces
  * @{
@@ -787,6 +790,7 @@ static inline void SPC_PowerModeControlPowerSwitch(SPC_Type *base)
 }
 
 /*! @} */
+#endif /* FSL_FEATURE_SPC_HAS_CFG_REGISTER */
 
 /*!
  * @name Wake up configuration.
@@ -2202,8 +2206,10 @@ status_t SPC_SetActiveModeCoreLDORegulatorConfig(SPC_Type *base, const spc_activ
  * If CORE LDO VDD Drive Strength is set to Normal, the CORE LDO VDD regulator voltage
  * level in Active mode must be equal to the voltage level in Low power mode. And the Bandgap
  * must be programmed to select bandgap enabled.
- * Core VDD voltage levels for the Core LDO low power regulator can only be changed when the CORE
- * LDO Drive Strength set as Normal.
+ * On devices with ACTIVE_CFG[CORELDO_VDD_DS], this function also programs the voltage for
+ * Low drive strength. Active drive strength must be Normal to change the voltage, regardless
+ * of the LP drive strength. If both modes select Low drive strength, the voltage must already
+ * match both modes.
  *
  * @param base SPC peripheral base address.
  * @param option Pointer to the spc_lowpower_mode_core_ldo_option_t structure.
@@ -2211,7 +2217,8 @@ status_t SPC_SetActiveModeCoreLDORegulatorConfig(SPC_Type *base, const spc_activ
  * @retval #kStatus_Success Config Core LDO regulator in power mode successfully.
  * @retval #kStatus_SPC_Busy The SPC instance is busy to execute any type of power mode transition.
  * @retval #kStatus_SPC_CORELDOLowDriveStrengthIgnore Set driver strength to low will be ignored.
- * @retval #kStatus_SPC_CORELDOVoltageSetFail Fail to change Core LDO voltage level.
+ * @retval #kStatus_SPC_CORELDOVoltageSetFail Active drive strength does not permit the voltage change,
+ * or modes using the same drive strength would select different voltage levels.
  * @retval #kStatus_Timeout Timeout occurs while waiting completion.
  */
 status_t SPC_SetLowPowerModeCoreLDORegulatorConfig(SPC_Type *base, const spc_lowpower_mode_core_ldo_option_t *option);

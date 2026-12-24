@@ -1,5 +1,11 @@
 # ITRC
 
+## [2.5.0]
+
+- Restore the itrc_out_signals_t names removed in 2.4.2 (kITRC_Irq, kITRC_ElsReset,
+  kITRC_PufZeroize, kITRC_RamZeroize, kITRC_ChipReset, kITRC_TamperOut, kITRC_TamperOut1)
+  as aliases of kITRC_Out_0..6 for backward compatibility.
+
 ## [2.4.2]
 
 - Update to KW43 ITRC offering

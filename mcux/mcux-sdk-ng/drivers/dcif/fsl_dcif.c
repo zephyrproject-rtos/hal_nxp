@@ -24,7 +24,9 @@
  *
  * @param base DCIF peripheral base address
  */
+#if !(defined(FSL_SDK_DISABLE_DRIVER_CLOCK_CONTROL) && (0 != FSL_SDK_DISABLE_DRIVER_CLOCK_CONTROL))
 static uint32_t DCIF_GetInstance(const DCIF_Type *base);
+#endif /* FSL_SDK_DISABLE_DRIVER_CLOCK_CONTROL */
 
 /*!
  * @brief Reset register value to default status.
@@ -45,6 +47,7 @@ static const clock_ip_name_t s_dcifClocks[] = DCIF_CLOCKS;
 /*******************************************************************************
  * Codes
  ******************************************************************************/
+#if !(defined(FSL_SDK_DISABLE_DRIVER_CLOCK_CONTROL) && FSL_SDK_DISABLE_DRIVER_CLOCK_CONTROL)
 static uint32_t DCIF_GetInstance(const DCIF_Type *base)
 {
     static DCIF_Type *const s_dcifBases[] = DCIF_BASE_PTRS;
@@ -64,6 +67,7 @@ static uint32_t DCIF_GetInstance(const DCIF_Type *base)
 
     return instance;
 }
+#endif /* FSL_SDK_DISABLE_DRIVER_CLOCK_CONTROL */
 
 static void DCIF_ResetRegister(DCIF_Type *base)
 {

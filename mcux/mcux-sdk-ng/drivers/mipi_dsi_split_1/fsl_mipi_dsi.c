@@ -590,7 +590,7 @@ void DSI_SetDbiConfig(const MIPI_DSI_Type *base, const dsi_dbi_config_t *config)
 
     DSI2_HOST_DBI_IF_Type *dbi = base->dbi;
 
-    dbi->CFG_DBI_ENABLE = config->enable;
+    dbi->CFG_DBI_ENABLE = config->enable ? 1U : 0U;
     dbi->CFG_DBI_HOST_VC = config->virtualChannel;
     dbi->CFG_DBI_PIXEL_FORMAT = config->format;
 }
@@ -886,7 +886,7 @@ void DSI_WriteApbTxPayloadExt(
 {
     uint32_t firstWord;
     uint16_t i;
-    uint16_t payloadSizeLocal   = payloadSize;
+    uint32_t payloadSizeLocal   = (uint32_t)payloadSize;
     const uint8_t *payloadLocal = payload;
 
     DSI2_HOST_APB_PKT_IF_Type *apb = base->apb;

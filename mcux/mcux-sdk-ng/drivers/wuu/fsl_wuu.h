@@ -1,5 +1,5 @@
 /*
- * Copyright 2019-2025 NXP.
+ * Copyright 2019-2026 NXP.
  * All rights reserved.
  *
  * SPDX-License-Identifier: BSD-3-Clause
@@ -18,8 +18,8 @@
 
 /*! @name Driver version */
 /*! @{ */
-/*! @brief Defines WUU driver version 2.4.2. */
-#define FSL_WUU_DRIVER_VERSION (MAKE_VERSION(2, 4, 2))
+/*! @brief Defines WUU driver version 2.5.0. */
+#define FSL_WUU_DRIVER_VERSION (MAKE_VERSION(2, 5, 0))
 /*! @} */
 
 /*!
@@ -61,7 +61,9 @@ typedef enum _wuu_external_wakeup_pin_mode
 typedef enum _wuu_internal_wakeup_module_event
 {
     kWUU_InternalModuleInterrupt  = 0x0U, /*!< Internal modules' interrupt as a wakeup source. */
+#if !(defined(FSL_FEATURE_WUU_HAS_DE) && (FSL_FEATURE_WUU_HAS_DE == 0))
     kWUU_InternalModuleDMATrigger = 0x1U, /*!< Internal modules' DMA/Trigger as a wakeup source. */
+#endif
 } wuu_internal_wakeup_module_event_t;
 
 /*!
@@ -186,6 +188,8 @@ static inline void WUU_ClearExternalWakeUpPinsFlag(WUU_Type *base, uint32_t mask
  *
  * This function configs the internal modules event as the wake up sources.
  *
+ * @note DMA/Trigger events are only supported on devices with a DE register.
+ *
  * @param base WUU peripheral base address.
  * @param moduleIndex The selected internal module. See the Reference Manual for the details.
  * @param event Select interrupt or DMA/Trigger of the internal module as the wake up source.
@@ -195,6 +199,8 @@ void WUU_SetInternalWakeUpModulesConfig(WUU_Type *base, uint8_t moduleIndex, wuu
 /*!
  * @brief Disable an on-chip internal modules' event as the wakeup sources.
  * 
+ * @note DMA/Trigger events are only supported on devices with a DE register.
+ *
  * @param base WUU peripheral base address.
  * @param moduleIndex The selected internal module. See the Reference Manual for the details.
  * @param event The event(interrupt or DMA/trigger) of the internal module to disable.

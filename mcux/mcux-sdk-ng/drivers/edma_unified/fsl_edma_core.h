@@ -146,14 +146,22 @@
 #endif /*FSL_EDMA_SOC_IP_EDMA*/
 
 /*! @brief enable/dsiable MAJOR/HALF INT*/
-#define DMA_ENABLE_MAJOR_INT(base, channel) \
-    (EDMA_TCD_CSR(EDMA_TCD_BASE(base, channel), EDMA_TCD_TYPE(base)) |= DMA_CSR_INTMAJOR_MASK)
-#define DMA_ENABLE_HALF_INT(base, channel) \
-    (EDMA_TCD_CSR(EDMA_TCD_BASE(base, channel), EDMA_TCD_TYPE(base)) |= DMA_CSR_INTHALF_MASK)
-#define DMA_DISABLE_MAJOR_INT(base, channel) \
-    (EDMA_TCD_CSR(EDMA_TCD_BASE(base, channel), EDMA_TCD_TYPE(base)) &= MCUX_MASK_INVERT_16(DMA_CSR_INTMAJOR_MASK))
-#define DMA_DISABLE_HALF_INT(base, channel) \
-    (EDMA_TCD_CSR(EDMA_TCD_BASE(base, channel), EDMA_TCD_TYPE(base)) &= MCUX_MASK_INVERT_16(DMA_CSR_INTHALF_MASK))
+#define DMA_ENABLE_MAJOR_INT(base, channel)                                    \
+    EDMA_TCD_SET16(                                                            \
+        base, EDMA_TCD_CSR(EDMA_TCD_BASE(base, channel), EDMA_TCD_TYPE(base)), \
+        EDMA_TCD_GET16(base, EDMA_TCD_CSR(EDMA_TCD_BASE(base, channel), EDMA_TCD_TYPE(base))) | DMA_CSR_INTMAJOR_MASK)
+#define DMA_ENABLE_HALF_INT(base, channel)                                     \
+    EDMA_TCD_SET16(                                                            \
+        base, EDMA_TCD_CSR(EDMA_TCD_BASE(base, channel), EDMA_TCD_TYPE(base)), \
+        EDMA_TCD_GET16(base, EDMA_TCD_CSR(EDMA_TCD_BASE(base, channel), EDMA_TCD_TYPE(base))) | DMA_CSR_INTHALF_MASK)
+#define DMA_DISABLE_MAJOR_INT(base, channel)                                                               \
+    EDMA_TCD_SET16(base, EDMA_TCD_CSR(EDMA_TCD_BASE(base, channel), EDMA_TCD_TYPE(base)),                  \
+                   EDMA_TCD_GET16(base, EDMA_TCD_CSR(EDMA_TCD_BASE(base, channel), EDMA_TCD_TYPE(base))) & \
+                       MCUX_MASK_INVERT_16(DMA_CSR_INTMAJOR_MASK))
+#define DMA_DISABLE_HALF_INT(base, channel)                                                                \
+    EDMA_TCD_SET16(base, EDMA_TCD_CSR(EDMA_TCD_BASE(base, channel), EDMA_TCD_TYPE(base)),                  \
+                   EDMA_TCD_GET16(base, EDMA_TCD_CSR(EDMA_TCD_BASE(base, channel), EDMA_TCD_TYPE(base))) & \
+                       MCUX_MASK_INVERT_16(DMA_CSR_INTHALF_MASK))
 
 /*!@brief EDMA tcd align size */
 #define EDMA_TCD_ALIGN_SIZE (32U)
@@ -365,6 +373,50 @@ typedef void EDMA_Type;
 
 #define EDMA_TCD_BITER(tcd, flag) (((edma4_core_tcd_t *)(&(tcd)->TCD_REGS.edma4_tcd))->BITER)
 #endif /* FSL_EDMA_SOC_IP_DMA5 */
+
+/*!@brief EDMA TCD 16-bit field access macros
+ *
+ * Write or read one of the 16-bit TCD fields (SOFF, ATTR, DOFF, CITER, CSR, BITER) of a TCD of instance base.
+ * On an instance with FSL_FEATURE_EDMA_INSTANCE_HAS_TCD_32BIT_ACCESS_ONLYn set, the TCD only takes 32-bit
+ * accesses: a 16-bit access is a bus error and a 16-bit write clears the other half of the 32-bit word. There
+ * the field is accessed as part of its 32-bit word, so the neighbouring field keeps its value. Elsewhere these
+ * are the plain 16-bit assignment and read.
+ */
+#if defined(FSL_FEATURE_EDMA_HAS_TCD_32BIT_ACCESS_ONLY) && FSL_FEATURE_EDMA_HAS_TCD_32BIT_ACCESS_ONLY
+static inline void EDMA_TcdSet16(EDMA_Type *base, volatile uint16_t *field, uint16_t value)
+{
+    if ((uint32_t)FSL_FEATURE_EDMA_INSTANCE_HAS_TCD_32BIT_ACCESS_ONLYn(base) == 1U)
+    {
+        volatile uint32_t *word = (volatile uint32_t *)((uintptr_t)field & ~(uintptr_t)3U);
+        uint32_t shift          = ((uint32_t)(uintptr_t)field & 2U) * 8U;
+
+        *word = (*word & ~(0xFFFFUL << shift)) | ((uint32_t)value << shift);
+    }
+    else
+    {
+        *field = value;
+    }
+}
+static inline uint16_t EDMA_TcdGet16(EDMA_Type *base, volatile const uint16_t *field)
+{
+    if ((uint32_t)FSL_FEATURE_EDMA_INSTANCE_HAS_TCD_32BIT_ACCESS_ONLYn(base) == 1U)
+    {
+        volatile const uint32_t *word = (volatile const uint32_t *)((uintptr_t)field & ~(uintptr_t)3U);
+        uint32_t shift                = ((uint32_t)(uintptr_t)field & 2U) * 8U;
+
+        return (uint16_t)(*word >> shift);
+    }
+    else
+    {
+        return *field;
+    }
+}
+#define EDMA_TCD_SET16(base, field, value) EDMA_TcdSet16((base), &(field), (uint16_t)(value))
+#define EDMA_TCD_GET16(base, field)        EDMA_TcdGet16((base), &(field))
+#else
+#define EDMA_TCD_SET16(base, field, value) ((field) = (uint16_t)(value))
+#define EDMA_TCD_GET16(base, field)        (field)
+#endif /* FSL_FEATURE_EDMA_HAS_TCD_32BIT_ACCESS_ONLY */
 /*******************************************************************************
  * API
  ******************************************************************************/

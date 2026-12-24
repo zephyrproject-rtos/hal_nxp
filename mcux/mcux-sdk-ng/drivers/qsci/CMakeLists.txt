@@ -12,7 +12,7 @@ if(CONFIG_MCUX_COMPONENT_driver.qsci_dma)
 endif()
 
 if(CONFIG_MCUX_COMPONENT_driver.qsci_edma)
-    mcux_component_version(2.0.1)
+    mcux_component_version(2.0.2)
 
     mcux_add_source(SOURCES fsl_qsci_edma.h fsl_qsci_edma.c)
 
@@ -21,7 +21,7 @@ if(CONFIG_MCUX_COMPONENT_driver.qsci_edma)
 endif()
 
 if(CONFIG_MCUX_COMPONENT_driver.qsci)
-    mcux_component_version(2.0.5)
+    mcux_component_version(2.0.6)
 
     mcux_add_source(SOURCES fsl_qsci.h fsl_qsci.c)
 

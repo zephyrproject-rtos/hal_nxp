@@ -2464,11 +2464,13 @@ RAMFUNC status_t XSPI_SetAhbBufferConfig(XSPI_Type *base,
                 base->BUF_ADDR_RANGE[i][j] =
                     XSPI_BUF_ADDR_RANGE_STARTADR(subBufferStartAddr) | XSPI_BUF_ADDR_RANGE_ENDADR(subBufferEndAddr);
 
+#if !(defined(FSL_FEATURE_XSPI_HAS_PERF) && (FSL_FEATURE_XSPI_HAS_PERF == 0))
                 if (curSubBufferConfig->enableAhbMonitor)
                 {
                     /* Enable AHB monitor to current sub division. */
                     XSPI_EnableAhbBufferPerfMonitor(base, i, j);
                 }
+#endif /* !(defined(FSL_FEATURE_XSPI_HAS_PERF) && (FSL_FEATURE_XSPI_HAS_PERF == 0)) */
             }
         }
     }
@@ -2929,6 +2931,7 @@ RAMFUNC xspi_ahb_sub_buffer_status_t XSPI_GetAhbSubBufferStatus(XSPI_Type *base,
     return (xspi_ahb_sub_buffer_status_t)((tmp32 >> shift) & 0x3UL);
 }
 
+#if !(defined(FSL_FEATURE_XSPI_HAS_PERF) && (FSL_FEATURE_XSPI_HAS_PERF == 0))
 /*!
  * brief Enable AHB buffer performance monitor for selected AHB buffer's sub buffer.
  *
@@ -2949,6 +2952,8 @@ RAMFUNC void XSPI_EnableAhbBufferPerfMonitor(XSPI_Type *base, uint8_t ahbBufferI
 
     base->AHB_PERF_CTRL = tmp32;
 }
+#endif /* !(defined(FSL_FEATURE_XSPI_HAS_PERF) && (FSL_FEATURE_XSPI_HAS_PERF == 0)) */
+        
 /***************************** AHB Access Control Low-Level Interfaces End ********************************/
 
 /***************************** AHB Access Control Functional Interfaces Start ********************************/

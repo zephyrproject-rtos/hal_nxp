@@ -1,5 +1,10 @@
 # LPSPI_EDMA
 
+## [2.4.12]
+
+- Bug Fixes
+  - Adjust CFGR1 PINCFG for receive in half-duplex mode to avoid driving the shared data pin.
+
 ## [2.4.11]
 
 - Bug Fixes

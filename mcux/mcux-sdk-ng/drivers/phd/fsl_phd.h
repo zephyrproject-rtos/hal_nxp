@@ -313,7 +313,7 @@ static inline void PHD_EnableComparator(PHD_Type *base)
  */
 static inline void PHD_DisableComparator(PHD_Type *base)
 {
-    base->PHASECTRL &= MCUX_MASK_INVERT_32(PHD_PHASECTRL_CMP_EN_MASK);
+    base->PHASECTRL &= ~(PHD_PHASECTRL_CMP_EN_MASK);
 }
 
 /*!
@@ -326,8 +326,7 @@ static inline void PHD_DisableComparator(PHD_Type *base)
 static inline void PHD_SetPhaseSelect(PHD_Type *base, uint32_t phaseMask)
 {
     uint32_t reg = base->PHASECTRL;
-    reg &= MCUX_MASK_INVERT_32(PHD_PHASECTRL_PHSEL0_MASK | PHD_PHASECTRL_PHSEL1_MASK |
-                               PHD_PHASECTRL_PHSEL2_MASK);
+    reg &= ~(PHD_PHASECTRL_PHSEL0_MASK | PHD_PHASECTRL_PHSEL1_MASK | PHD_PHASECTRL_PHSEL2_MASK);
     reg |= (phaseMask & (PHD_PHASECTRL_PHSEL0_MASK | PHD_PHASECTRL_PHSEL1_MASK |
                          PHD_PHASECTRL_PHSEL2_MASK));
     base->PHASECTRL = reg;
@@ -359,7 +358,7 @@ static inline void PHD_EnableComparator0Interrupts(PHD_Type *base, uint32_t mask
  */
 static inline void PHD_DisableComparator0Interrupts(PHD_Type *base, uint32_t mask)
 {
-    base->PHCMP0SCR &= MCUX_MASK_INVERT_32(mask & (PHD_PHCMP0SCR_CFF_IE_MASK | PHD_PHCMP0SCR_CFR_IE_MASK));
+    base->PHCMP0SCR &= ~(mask & (PHD_PHCMP0SCR_CFF_IE_MASK | PHD_PHCMP0SCR_CFR_IE_MASK));
 }
 
 /*!
@@ -381,7 +380,7 @@ static inline void PHD_EnableComparator1Interrupts(PHD_Type *base, uint32_t mask
  */
 static inline void PHD_DisableComparator1Interrupts(PHD_Type *base, uint32_t mask)
 {
-    base->PHCMP1SCR &= MCUX_MASK_INVERT_32(mask & (PHD_PHCMP1SCR_CFF_IE_MASK | PHD_PHCMP1SCR_CFR_IE_MASK));
+    base->PHCMP1SCR &= ~(mask & (PHD_PHCMP1SCR_CFF_IE_MASK | PHD_PHCMP1SCR_CFR_IE_MASK));
 }
 
 /*!
@@ -403,7 +402,7 @@ static inline void PHD_EnableComparator2Interrupts(PHD_Type *base, uint32_t mask
  */
 static inline void PHD_DisableComparator2Interrupts(PHD_Type *base, uint32_t mask)
 {
-    base->PHCMP2SCR &= MCUX_MASK_INVERT_32(mask & (PHD_PHCMP2SCR_CFF_IE_MASK | PHD_PHCMP2SCR_CFR_IE_MASK));
+    base->PHCMP2SCR &= ~(mask & (PHD_PHCMP2SCR_CFF_IE_MASK | PHD_PHCMP2SCR_CFR_IE_MASK));
 }
 
 /*! @} */
@@ -436,7 +435,7 @@ static inline void PHD_ClearComparator0StatusFlags(PHD_Type *base, uint32_t mask
 {
     uint32_t reg = base->PHCMP0SCR;
 
-    reg &= MCUX_MASK_INVERT_32(PHD_PHCMP0SCR_CFF_MASK | PHD_PHCMP0SCR_CFR_MASK);
+    reg &= ~(PHD_PHCMP0SCR_CFF_MASK | PHD_PHCMP0SCR_CFR_MASK);
     reg |= (mask & (PHD_PHCMP0SCR_CFF_MASK | PHD_PHCMP0SCR_CFR_MASK));
     base->PHCMP0SCR = reg;
 }
@@ -462,7 +461,7 @@ static inline void PHD_ClearComparator1StatusFlags(PHD_Type *base, uint32_t mask
 {
     uint32_t reg = base->PHCMP1SCR;
 
-    reg &= MCUX_MASK_INVERT_32(PHD_PHCMP1SCR_CFF_MASK | PHD_PHCMP1SCR_CFR_MASK);
+    reg &= ~(PHD_PHCMP1SCR_CFF_MASK | PHD_PHCMP1SCR_CFR_MASK);
     reg |= (mask & (PHD_PHCMP1SCR_CFF_MASK | PHD_PHCMP1SCR_CFR_MASK));
     base->PHCMP1SCR = reg;
 }
@@ -488,7 +487,7 @@ static inline void PHD_ClearComparator2StatusFlags(PHD_Type *base, uint32_t mask
 {
     uint32_t reg = base->PHCMP2SCR;
 
-    reg &= MCUX_MASK_INVERT_32(PHD_PHCMP2SCR_CFF_MASK | PHD_PHCMP2SCR_CFR_MASK);
+    reg &= ~(PHD_PHCMP2SCR_CFF_MASK | PHD_PHCMP2SCR_CFR_MASK);
     reg |= (mask & (PHD_PHCMP2SCR_CFF_MASK | PHD_PHCMP2SCR_CFR_MASK));
     base->PHCMP2SCR = reg;
 }

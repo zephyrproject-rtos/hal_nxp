@@ -127,11 +127,11 @@ status_t PHD_Init(PHD_Type *base, const phd_config_t *config)
      */
     uint32_t reg = base->PHASECTRL;
 
-    reg &= MCUX_MASK_INVERT_32(PHD_PHASECTRL_CMP_EN_MASK | PHD_PHASECTRL_CMP_STOP_EN_MASK |
-                               PHD_PHASECTRL_HYSTCTR_MASK | PHD_PHASECTRL_FUNC_CLK_SEL_MASK |
-                               PHD_PHASECTRL_EXTSEL_MASK | PHD_PHASECTRL_INTSEL_MASK |
-                               PHD_PHASECTRL_VNEN_MASK | PHD_PHASECTRL_IBIAS_TRIM_MASK |
-                               PHD_PHASECTRL_FILT_CNT_MASK | PHD_PHASECTRL_FILT_PER_MASK);
+    reg &= ~(PHD_PHASECTRL_CMP_EN_MASK | PHD_PHASECTRL_CMP_STOP_EN_MASK |
+             PHD_PHASECTRL_HYSTCTR_MASK | PHD_PHASECTRL_FUNC_CLK_SEL_MASK |
+             PHD_PHASECTRL_EXTSEL_MASK | PHD_PHASECTRL_INTSEL_MASK |
+             PHD_PHASECTRL_VNEN_MASK | PHD_PHASECTRL_IBIAS_TRIM_MASK |
+             PHD_PHASECTRL_FILT_CNT_MASK | PHD_PHASECTRL_FILT_PER_MASK);
 
     /*
      * CMP_EN and PHSEL0/1/2 intentionally omitted: use PHD_EnableComparator()
@@ -216,9 +216,9 @@ void PHD_ConfigComparator0(PHD_Type *base, const phd_comparator_config_t *config
     /* Configure PHCMP0CR via RMW. */
     reg = base->PHCMP0CR;
 
-    reg &= MCUX_MASK_INVERT_32(PHD_PHCMP0CR_COUT_PEN_MASK | PHD_PHCMP0CR_COUT_SEL_MASK |
-                               PHD_PHCMP0CR_COUT_INV_MASK | PHD_PHCMP0CR_WINDOW_EN_MASK |
-                               PHD_PHCMP0CR_SAMPLE_EN_MASK);
+    reg &= ~(PHD_PHCMP0CR_COUT_PEN_MASK | PHD_PHCMP0CR_COUT_SEL_MASK |
+             PHD_PHCMP0CR_COUT_INV_MASK | PHD_PHCMP0CR_WINDOW_EN_MASK |
+             PHD_PHCMP0CR_SAMPLE_EN_MASK);
 
     reg |= PHD_PHCMP0CR_COUT_SEL(config->outputSelect);
     reg |= (config->enableOutputPin) ? PHD_PHCMP0CR_COUT_PEN_MASK : 0U;
@@ -247,9 +247,9 @@ void PHD_ConfigComparator1(PHD_Type *base, const phd_comparator_config_t *config
     /* Configure PHCMP1CR via RMW. */
     reg = base->PHCMP1CR;
 
-    reg &= MCUX_MASK_INVERT_32(PHD_PHCMP1CR_COUT_PEN_MASK | PHD_PHCMP1CR_COUT_SEL_MASK |
-                               PHD_PHCMP1CR_COUT_INV_MASK | PHD_PHCMP1CR_WINDOW_EN_MASK |
-                               PHD_PHCMP1CR_SAMPLE_EN_MASK);
+    reg &= ~(PHD_PHCMP1CR_COUT_PEN_MASK | PHD_PHCMP1CR_COUT_SEL_MASK |
+             PHD_PHCMP1CR_COUT_INV_MASK | PHD_PHCMP1CR_WINDOW_EN_MASK |
+             PHD_PHCMP1CR_SAMPLE_EN_MASK);
 
     reg |= PHD_PHCMP1CR_COUT_SEL(config->outputSelect);
     reg |= (config->enableOutputPin) ? PHD_PHCMP1CR_COUT_PEN_MASK : 0U;
@@ -278,9 +278,9 @@ void PHD_ConfigComparator2(PHD_Type *base, const phd_comparator_config_t *config
     /* Configure PHCMP2CR via RMW. */
     reg = base->PHCMP2CR;
 
-    reg &= MCUX_MASK_INVERT_32(PHD_PHCMP2CR_COUT_PEN_MASK | PHD_PHCMP2CR_COUT_SEL_MASK |
-                               PHD_PHCMP2CR_COUT_INV_MASK | PHD_PHCMP2CR_WINDOW_EN_MASK |
-                               PHD_PHCMP2CR_SAMPLE_EN_MASK);
+    reg &= ~(PHD_PHCMP2CR_COUT_PEN_MASK | PHD_PHCMP2CR_COUT_SEL_MASK |
+             PHD_PHCMP2CR_COUT_INV_MASK | PHD_PHCMP2CR_WINDOW_EN_MASK |
+             PHD_PHCMP2CR_SAMPLE_EN_MASK);
 
     reg |= PHD_PHCMP2CR_COUT_SEL(config->outputSelect);
     reg |= (config->enableOutputPin) ? PHD_PHCMP2CR_COUT_PEN_MASK : 0U;

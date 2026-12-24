@@ -1078,9 +1078,10 @@ status_t SPC_SetActiveModeCoreLDORegulatorConfig(SPC_Type *base, const spc_activ
  * If CORE LDO VDD Drive Strength is set to Normal, the CORE LDO VDD regulator voltage
  * level in Active mode must be equal to the voltage level in Low power mode. And the Bandgap
  * must be programmed to select bandgap enabled.
- * Core VDD voltage levels for the Core LDO low power regulator can only be changed when the CORE
- * LDO Drive Strength is set as Normal in ACTIVE_CFG. When the Core LDO Drive Strength is set to
- * Low, the requested voltage level is ignored and LP_CFG[CORELDO_VDD_LVL] keeps its current value.
+ * On devices with ACTIVE_CFG[CORELDO_VDD_DS], this function also programs the voltage for
+ * Low drive strength. Active drive strength must be Normal to change the voltage, regardless
+ * of the LP drive strength. If both modes select Low drive strength, the voltage must already
+ * match both modes.
  *
  * param base SPC peripheral base address.
  * param option Pointer to the spc_lowpower_mode_Core_LDO_option_t structure.
@@ -1090,8 +1091,8 @@ status_t SPC_SetActiveModeCoreLDORegulatorConfig(SPC_Type *base, const spc_activ
  * retval kStatus_SPC_CORELDOVoltageWrong The selected voltage level is wrong.
  * retval kStatus_SPC_CORELDOLowDriveStrengthIgnore Set driver strength to low will be ignored.
  * retval kStatus_SPC_CORELDOVoltageSetFail. Fail to change Core LDO voltage level, either because
- * ACTIVE_CFG[CORELDO_VDD_DS] is not normal, or because the requested voltage level does not match
- * ACTIVE_CFG[CORELDO_VDD_LVL].
+ * ACTIVE_CFG[CORELDO_VDD_DS] does not permit the voltage change, or because modes using the same
+ * drive strength would select different voltage levels.
  * retval kStatus_Timeout Timeout occurs while waiting completion.
  */
 status_t SPC_SetLowPowerModeCoreLDORegulatorConfig(SPC_Type *base, const spc_lowpower_mode_core_ldo_option_t *option)
@@ -1131,9 +1132,10 @@ status_t SPC_SetLowPowerModeCoreLDORegulatorConfig(SPC_Type *base, const spc_low
         }
 #endif /* FSL_FEATURE_SPC_HAS_CORELDO_VDD_DS */
 
-        base->LP_CFG |= SPC_LP_CFG_CORELDO_VDD_DS_MASK;
+        /* Update both fields together to avoid a transient same-drive voltage mismatch. */
         base->LP_CFG =
-            ((base->LP_CFG & (~SPC_LP_CFG_CORELDO_VDD_LVL_MASK)) | SPC_LP_CFG_CORELDO_VDD_LVL(option->CoreLDOVoltage));
+            ((base->LP_CFG & ~(SPC_LP_CFG_CORELDO_VDD_DS_MASK | SPC_LP_CFG_CORELDO_VDD_LVL_MASK)) |
+             SPC_LP_CFG_CORELDO_VDD_DS_MASK | SPC_LP_CFG_CORELDO_VDD_LVL(option->CoreLDOVoltage));
     }
     else
     {
@@ -1148,13 +1150,24 @@ status_t SPC_SetLowPowerModeCoreLDORegulatorConfig(SPC_Type *base, const spc_low
             return kStatus_SPC_CORELDOLowDriveStrengthIgnore; /* GCOVR_EXCL_LINE */
         }
 
-        /* Core LDO voltage level can only be changed when the Core LDO Drive Strength is Normal, so
-         * LP_CFG[CORELDO_VDD_LVL] is intentionally left untouched here. */
+#if defined(FSL_FEATURE_SPC_HAS_CORELDO_VDD_DS) && FSL_FEATURE_SPC_HAS_CORELDO_VDD_DS
+        /* With Active drive strength Low, the LP voltage cannot change and must match Active. */
+        if (((base->ACTIVE_CFG & SPC_ACTIVE_CFG_CORELDO_VDD_DS_MASK) == 0UL) &&
+            ((SPC_GetLowPowerCoreLDOVDDVoltageLevel(base) != option->CoreLDOVoltage) ||
+             (SPC_GetActiveModeCoreLDOVDDVoltageLevel(base) != option->CoreLDOVoltage)))
+        {
+            return kStatus_SPC_CORELDOVoltageSetFail;
+        }
+        base->LP_CFG =
+            ((base->LP_CFG & ~(SPC_LP_CFG_CORELDO_VDD_DS_MASK | SPC_LP_CFG_CORELDO_VDD_LVL_MASK)) |
+             SPC_LP_CFG_CORELDO_VDD_LVL(option->CoreLDOVoltage));
+#else
         /*
          * $Line Coverage Justification$
          * $ref spc_c_ref_1$.
          */
         base->LP_CFG &= ~SPC_LP_CFG_CORELDO_VDD_DS_MASK; /* GCOVR_EXCL_LINE */
+#endif /* FSL_FEATURE_SPC_HAS_CORELDO_VDD_DS */
     }
 
     /*

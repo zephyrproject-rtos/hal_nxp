@@ -1,5 +1,12 @@
 # FREQME
 
+## [2.3.0]
+
+- Improvements
+  - Add FREQME deinitialization API `FREQME_DeInit`.
+  - Add reference clock scaling factor configuration API `FREQME_SetReferenceClkScaleValue`.
+  - Add enumeration `kFREQME_PulseWidthMeasurementMode` to fix typo.
+
 ## [2.2.0]
 
 - Improvements

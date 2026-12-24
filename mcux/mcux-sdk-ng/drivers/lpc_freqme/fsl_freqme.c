@@ -104,6 +104,23 @@ void FREQME_Init(FREQME_Type *base, const freq_measure_config_t *config)
 }
 
 /*!
+ * @brief Deinitialize the FREQME module.
+ *
+ * @param base FREQME peripheral base address.
+ */
+void FREQME_DeInit(FREQME_Type *base)
+{
+#if !(defined(FSL_SDK_DISABLE_DRIVER_CLOCK_CONTROL) && FSL_SDK_DISABLE_DRIVER_CLOCK_CONTROL)
+    /* Disable FREQME clock. */
+    CLOCK_DisableClock(s_freqmeClocks[FREQME_GetInstance(base)]);
+#endif /* FSL_SDK_DISABLE_DRIVER_CLOCK_CONTROL */
+
+#if defined(FREQME_RESETS_ARRAY)
+    RESET_PeripheralReset(s_freqmeResets[FREQME_GetInstance(base)]);
+#endif
+}
+
+/*!
  * @brief Get default configuration.
  *
  * @code

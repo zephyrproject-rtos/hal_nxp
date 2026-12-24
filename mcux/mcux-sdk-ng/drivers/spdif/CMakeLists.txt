@@ -12,7 +12,7 @@ if(CONFIG_MCUX_COMPONENT_driver.spdif_edma)
 endif()
 
 if(CONFIG_MCUX_COMPONENT_driver.spdif)
-    mcux_component_version(2.0.11)
+    mcux_component_version(2.0.12)
 
     mcux_add_source(SOURCES fsl_spdif.h fsl_spdif.c)
 
