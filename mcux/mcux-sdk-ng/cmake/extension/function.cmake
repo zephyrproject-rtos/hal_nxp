@@ -2879,55 +2879,80 @@ function(_get_subfolder_file OUTPUT_VAR CURRENT_DIR PATTERN LEVEL)
 
 endfunction()
 
+# _mcux_find_config_mex(<output-variable> <directory>)
+# Config Tools consumes a directory, so it must contain exactly one MEX file.
+# Search only this directory, never a child example or a sibling core.
+function(_mcux_find_config_mex output_variable directory)
+  set(${output_variable} "" PARENT_SCOPE)
+  file(GLOB mex_files LIST_DIRECTORIES FALSE CONFIGURE_DEPENDS "${directory}/*.mex")
+  list(LENGTH mex_files mex_count)
+  if(mex_count EQUAL 0)
+    log_debug("No .mex file found in ${directory}" ${CMAKE_CURRENT_LIST_FILE})
+    return()
+  endif()
+
+  set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS ${mex_files})
+  if(mex_count GREATER 1)
+    log_warn("Multiple .mex files found in ${directory}; Config Tools requires a directory containing exactly one .mex file" ${CMAKE_CURRENT_LIST_FILE})
+    return()
+  endif()
+
+  list(GET mex_files 0 mex_file)
+  if(DEFINED core_id AND NOT "${core_id}" STREQUAL "")
+    file(READ "${mex_file}" mex_content)
+    string(REGEX MATCH "<cores[ \t\r\n]+[^>]*>" mex_cores "${mex_content}")
+    string(REGEX MATCH "[ \t\r\n]selected[ \t\r\n]*=[ \t\r\n]*[\"']([^\"']*)[\"']" mex_selected "${mex_cores}")
+    set(mex_core "${CMAKE_MATCH_1}")
+    if("${mex_core}" STREQUAL "")
+      log_warn("MEX file ${mex_file} does not select a core; provide a MEX configuration for core ${core_id}" ${CMAKE_CURRENT_LIST_FILE})
+      return()
+    elseif(NOT "${mex_core}" STREQUAL "${core_id}")
+      log_warn("MEX file ${mex_file} selects core ${mex_core}, but the project uses core ${core_id}; provide a core-specific MEX configuration" ${CMAKE_CURRENT_LIST_FILE})
+      return()
+    endif()
+  endif()
+
+  set(${output_variable} "${directory}" PARENT_SCOPE)
+endfunction()
+
+# PATH identifies a directory, not a MEX filename. An explicit path overrides
+# automatic selection and must contain one MEX matching core_id when specified.
+# Invalid explicit paths clear the previous selection and report an error.
 function(mcux_add_config_mex_path)
+  unset(MCUXPRESSO_CONFIG_TOOL_MEX_PATH CACHE)
+  unset(MCUXPRESSO_CONFIG_TOOL_MEX_PATH PARENT_SCOPE)
+  set(options)
   set(single_value BASE_PATH PATH)
   set(multi_value)
   cmake_parse_arguments(_ "${options}" "${single_value}" "${multi_value}" ${ARGN})
 
-  # Validate that PATH is provided
   if(NOT __PATH)
     log_error("PATH parameter is required for mcux_add_config_mex_path" ${CMAKE_CURRENT_LIST_FILE})
     return()
   endif()
 
-  # Resolve directory path
-  if(__BASE_PATH)
-    set(dir_abs_path ${__BASE_PATH}/${__PATH})
+  if(IS_ABSOLUTE "${__PATH}")
+    set(dir_abs_path "${__PATH}")
+  elseif(__BASE_PATH)
+    set(dir_abs_path "${__BASE_PATH}/${__PATH}")
   else()
-    set(dir_abs_path ${CMAKE_CURRENT_LIST_DIR}/${__PATH})
+    set(dir_abs_path "${CMAKE_CURRENT_LIST_DIR}/${__PATH}")
   endif()
 
-  file(TO_CMAKE_PATH ${dir_abs_path} dir_abs_path)
-  get_filename_component(dir_abs_path ${dir_abs_path} ABSOLUTE)
+  file(TO_CMAKE_PATH "${dir_abs_path}" dir_abs_path)
+  get_filename_component(dir_abs_path "${dir_abs_path}" ABSOLUTE)
 
-  if(NOT IS_DIRECTORY ${dir_abs_path})
-    if(DEFINED MCUXPRESSO_CONFIG_TOOL_MEX_PATH)
-      unset(MCUXPRESSO_CONFIG_TOOL_MEX_PATH CACHE)
-      log_debug("Cleared MCUXPRESSO_CONFIG_TOOL_MEX_PATH (not a directory)" ${CMAKE_CURRENT_LIST_FILE})
-      log_warn("Config MEX directory ${dir_abs_path} does not exist or is not a directory" ${CMAKE_CURRENT_LIST_FILE})
-    endif()
+  if(NOT IS_DIRECTORY "${dir_abs_path}")
+    log_error("Config MEX directory ${dir_abs_path} does not exist or is not a directory" ${CMAKE_CURRENT_LIST_FILE})
     return()
   endif()
 
-  # Non-recursive search for *.mex in the given directory
-  file(GLOB mex_files "${dir_abs_path}/*.mex")
-
-  list(LENGTH mex_files mex_count)
-  if(mex_count EQUAL 0)
-    log_error("No .mex file found in ${dir_abs_path}" ${CMAKE_CURRENT_LIST_FILE})
+  _mcux_find_config_mex(mex_dir "${dir_abs_path}")
+  if(NOT mex_dir)
+    log_error("No usable .mex configuration found in ${dir_abs_path}" ${CMAKE_CURRENT_LIST_FILE})
     return()
   endif()
 
-  list(GET mex_files 0 mex_file)
-  if(mex_count GREATER 1)
-    log_warn("Multiple .mex files found in ${dir_abs_path}" ${CMAKE_CURRENT_LIST_FILE})
-  endif()
-
-  # Re-configure when mex changes in this directory
-  set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS ${mex_files})
-
-  # Set cache var to the directory that contains the .mex file
-  get_filename_component(mex_dir "${mex_file}" DIRECTORY)
   set(MCUXPRESSO_CONFIG_TOOL_MEX_PATH "${mex_dir}" CACHE STRING "Directory containing the MEX file consumed by MCUXpresso Config Tool" FORCE)
   log_debug("Set MCUXPRESSO_CONFIG_TOOL_MEX_PATH ${mex_dir}" ${CMAKE_CURRENT_LIST_FILE})
 endfunction()
