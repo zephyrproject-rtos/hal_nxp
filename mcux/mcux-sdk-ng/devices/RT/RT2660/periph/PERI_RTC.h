@@ -31,8 +31,8 @@
 **                          MIMXRT2663XVV8A
 **                          MIMXRT2663XVVAA
 **
-**     Version:             rev. 1.0, 2024-11-05
-**     Build:               b260818
+**     Version:             rev. 1.0, 2026-11-02
+**     Build:               b261103
 **
 **     Abstract:
 **         CMSIS Peripheral Access Layer for RTC
@@ -45,8 +45,8 @@
 **     mail:                 support@nxp.com
 **
 **     Revisions:
-**     - rev. 1.0 (2024-11-05)
-**         Initial version.
+**     - rev. 1.0 (2026-11-02)
+**         Initial version based on RM Rev1.
 **
 ** ###################################################################
 */
@@ -54,7 +54,7 @@
 /*!
  * @file PERI_RTC.h
  * @version 1.0
- * @date 2024-11-05
+ * @date 2026-11-02
  * @brief CMSIS Peripheral Access Layer for RTC
  *
  * CMSIS Peripheral Access Layer for RTC
@@ -380,7 +380,7 @@ typedef struct {
 #define RTC_STATUS_BUS_ERR_SHIFT                 (8U)
 /*! BUS_ERR - Bus Error
  *  0b0..Read and write accesses are normal.
- *  0b1..Read or write accesses occurred when STATUS[INVAL_BIT] was asserted.
+ *  0b1..Read and write accesses occurred when STATUS[INVAL_BIT] was asserted.
  */
 #define RTC_STATUS_BUS_ERR(x)                    (((uint16_t)(((uint16_t)(x)) << RTC_STATUS_BUS_ERR_SHIFT)) & RTC_STATUS_BUS_ERR_MASK)
 

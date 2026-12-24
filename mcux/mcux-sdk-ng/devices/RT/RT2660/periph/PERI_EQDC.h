@@ -31,8 +31,8 @@
 **                          MIMXRT2663XVV8A
 **                          MIMXRT2663XVVAA
 **
-**     Version:             rev. 1.0, 2024-11-05
-**     Build:               b260818
+**     Version:             rev. 1.0, 2026-11-02
+**     Build:               b261103
 **
 **     Abstract:
 **         CMSIS Peripheral Access Layer for EQDC
@@ -45,8 +45,8 @@
 **     mail:                 support@nxp.com
 **
 **     Revisions:
-**     - rev. 1.0 (2024-11-05)
-**         Initial version.
+**     - rev. 1.0 (2026-11-02)
+**         Initial version based on RM Rev1.
 **
 ** ###################################################################
 */
@@ -54,7 +54,7 @@
 /*!
  * @file PERI_EQDC.h
  * @version 1.0
- * @date 2024-11-05
+ * @date 2026-11-02
  * @brief CMSIS Peripheral Access Layer for EQDC
  *
  * CMSIS Peripheral Access Layer for EQDC
@@ -285,10 +285,10 @@ typedef struct {
 #define EQDC_CTRL_HNE_MASK                       (0x1000U)
 #define EQDC_CTRL_HNE_SHIFT                      (12U)
 /*! HNE - Use Negative Edge of HOME/ENABLE Input
- *  0b0..When CTRL[OPMODE] = 0,use HOME positive edge to trigger initialization of position counters. When
- *       CTRL[OPMODE] = 1,use ENABLE high level to enable POS/POSD/WDG/REV counters
- *  0b1..When CTRL[OPMODE] = 0,use HOME negative edge to trigger initialization of position counters. When
- *       CTRL[OPMODE] = 1,use ENABLE low level to enable POS/POSD/WDG/REV counters
+ *  0b0..When CTRL2[OPMODE] = 0,use HOME positive edge to trigger initialization of position counters. When
+ *       CTRL2[OPMODE] = 1,use ENABLE high level to enable POS/POSD/WDG/REV counters
+ *  0b1..When CTRL2[OPMODE] = 0,use HOME negative edge to trigger initialization of position counters. When
+ *       CTRL2[OPMODE] = 1,use ENABLE low level to enable POS/POSD/WDG/REV counters
  */
 #define EQDC_CTRL_HNE(x)                         (((uint16_t)(((uint16_t)(x)) << EQDC_CTRL_HNE_SHIFT)) & EQDC_CTRL_HNE_MASK)
 
@@ -388,7 +388,7 @@ typedef struct {
 #define EQDC_CTRL2_ONCE_SHIFT                    (13U)
 /*! ONCE - Count Once
  *  0b0..Position counter counts repeatedly
- *  0b1..Position counter counts until roll-over or roll-under, then stop.
+ *  0b1..Position counter counts until roll-over or roll-under, then stops.
  */
 #define EQDC_CTRL2_ONCE(x)                       (((uint16_t)(((uint16_t)(x)) << EQDC_CTRL2_ONCE_SHIFT)) & EQDC_CTRL2_ONCE_MASK)
 

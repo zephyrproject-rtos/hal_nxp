@@ -1,18 +1,22 @@
 /*
 ** ###################################################################
-**     Processors:          MIMXRT1151DHM8B
+**     Processors:          MIMXRT1151CHM8B
+**                          MIMXRT1151CVM8B
+**                          MIMXRT1151DHM8B
 **                          MIMXRT1151DVM8B
 **                          MIMXRT1151XHM8B
 **                          MIMXRT1151XVM8B
 **                          MIMXRT1152AHM6B
 **                          MIMXRT1152AVM6B
+**                          MIMXRT1152CHM8B
+**                          MIMXRT1152CVM8B
 **                          MIMXRT1152DHM8B
 **                          MIMXRT1152DVM8B
 **                          MIMXRT1152XHM8B
 **                          MIMXRT1152XVM8B
 **
-**     Version:             rev. 0.2, 2026-02-26
-**     Build:               b260707
+**     Version:             rev. 0.3, 2026-10-23
+**     Build:               b261029
 **
 **     Abstract:
 **         CMSIS Peripheral Access Layer for IOMUXC
@@ -29,14 +33,16 @@
 **         Initial version.
 **     - rev. 0.2 (2026-02-26)
 **         Update header file based on RM Rev1.
+**     - rev. 0.3 (2026-10-23)
+**         Update header file based on RM Rev1.1.
 **
 ** ###################################################################
 */
 
 /*!
  * @file PERI_IOMUXC.h
- * @version 0.2
- * @date 2026-02-26
+ * @version 0.3
+ * @date 2026-10-23
  * @brief CMSIS Peripheral Access Layer for IOMUXC
  *
  * CMSIS Peripheral Access Layer for IOMUXC
@@ -45,9 +51,9 @@
 #if !defined(PERI_IOMUXC_H_)
 #define PERI_IOMUXC_H_                           /**< Symbol preventing repeated inclusion */
 
-#if (defined(CPU_MIMXRT1151DHM8B) || defined(CPU_MIMXRT1151DVM8B) || defined(CPU_MIMXRT1151XHM8B) || defined(CPU_MIMXRT1151XVM8B))
+#if (defined(CPU_MIMXRT1151CHM8B) || defined(CPU_MIMXRT1151CVM8B) || defined(CPU_MIMXRT1151DHM8B) || defined(CPU_MIMXRT1151DVM8B) || defined(CPU_MIMXRT1151XHM8B) || defined(CPU_MIMXRT1151XVM8B))
 #include "MIMXRT1151_COMMON.h"
-#elif (defined(CPU_MIMXRT1152AHM6B) || defined(CPU_MIMXRT1152AVM6B) || defined(CPU_MIMXRT1152DHM8B) || defined(CPU_MIMXRT1152DVM8B) || defined(CPU_MIMXRT1152XHM8B) || defined(CPU_MIMXRT1152XVM8B))
+#elif (defined(CPU_MIMXRT1152AHM6B) || defined(CPU_MIMXRT1152AVM6B) || defined(CPU_MIMXRT1152CHM8B) || defined(CPU_MIMXRT1152CVM8B) || defined(CPU_MIMXRT1152DHM8B) || defined(CPU_MIMXRT1152DVM8B) || defined(CPU_MIMXRT1152XHM8B) || defined(CPU_MIMXRT1152XVM8B))
 #include "MIMXRT1152_COMMON.h"
 #else
   #error "No valid CPU defined!"
@@ -623,18 +629,18 @@ typedef struct {
 #define IOMUXC_SW_MUX_CTL_PAD_MUX_MODE_MASK      (0xFU)
 #define IOMUXC_SW_MUX_CTL_PAD_MUX_MODE_SHIFT     (0U)
 /*! MUX_MODE - MUX Mode Select Field.
- *  0b0000..Select mux mode: ALT0 mux port: SEMC_DATA17 of instance: SEMC
- *  0b0001..Select mux mode: ALT1 mux port: USDHC2_CD_B of instance: USDHC2
- *  0b0010..Select mux mode: ALT2 mux port: TMR4_TIMER1 of instance: TMR4
- *  0b0011..Select mux mode: ALT3 mux port: LPUART6_RTS_B of instance: LPUART6
- *  0b0100..Select mux mode: ALT4 mux port: FLEXSPI2_B_DATA05 of instance: FLEXSPI2
- *  0b0101..Select mux mode: ALT5 mux port: GPIO_MUX2_IO11 of instance: GPIO_MUX2
- *  0b0110..Select mux mode: ALT6 mux port: XBAR1_INOUT21 of instance: XBAR1
- *  0b0111..Select mux mode: ALT7 mux port: ENET_QOS_1588_EVENT1_IN of instance: ENET_QOS
- *  0b1000..Select mux mode: ALT8 mux port: LPSPI1_PCS0 of instance: LPSPI1
- *  0b1001..Select mux mode: ALT9 mux port: LPI2C2_SDA of instance: LPI2C2
- *  0b1010..Select mux mode: ALT10 mux port: GPIO8_IO11 of instance: GPIO8
- *  0b1011..Select mux mode: ALT11 mux port: FLEXPWM3_PWM0_B of instance: FLEXPWM3
+ *  0b0000..Select mux mode: ALT0 mux port: SEMC_DATA16 of instance: SEMC
+ *  0b0001..Select mux mode: ALT1 mux port: CCM_ENET_REF_CLK_25 of instance: CCM
+ *  0b0010..Select mux mode: ALT2 mux port: TMR3_TIMER1 of instance: TMR3
+ *  0b0011..Select mux mode: ALT3 mux port: LPUART6_CTS_B of instance: LPUART6
+ *  0b0100..Select mux mode: ALT4 mux port: FLEXSPI2_B_DATA06 of instance: FLEXSPI2
+ *  0b0101..Select mux mode: ALT5 mux port: GPIO_MUX2_IO10 of instance: GPIO_MUX2
+ *  0b0110..Select mux mode: ALT6 mux port: XBAR1_INOUT20 of instance: XBAR1
+ *  0b0111..Select mux mode: ALT7 mux port: ENET_QOS_1588_EVENT1_OUT of instance: ENET_QOS
+ *  0b1000..Select mux mode: ALT8 mux port: LPSPI1_SCK of instance: LPSPI1
+ *  0b1001..Select mux mode: ALT9 mux port: LPI2C2_SCL of instance: LPI2C2
+ *  0b1010..Select mux mode: ALT10 mux port: GPIO8_IO10 of instance: GPIO8
+ *  0b1011..Select mux mode: ALT11 mux port: FLEXPWM3_PWM0_A of instance: FLEXPWM3
  */
 #define IOMUXC_SW_MUX_CTL_PAD_MUX_MODE(x)        (((uint32_t)(((uint32_t)(x)) << IOMUXC_SW_MUX_CTL_PAD_MUX_MODE_SHIFT)) & IOMUXC_SW_MUX_CTL_PAD_MUX_MODE_MASK)
 

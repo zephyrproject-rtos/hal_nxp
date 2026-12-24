@@ -31,8 +31,8 @@
 **                          MIMXRT2663XVV8A
 **                          MIMXRT2663XVVAA
 **
-**     Version:             rev. 1.0, 2024-11-05
-**     Build:               b260818
+**     Version:             rev. 1.0, 2026-11-02
+**     Build:               b261103
 **
 **     Abstract:
 **         CMSIS Peripheral Access Layer for MODCON
@@ -45,8 +45,8 @@
 **     mail:                 support@nxp.com
 **
 **     Revisions:
-**     - rev. 1.0 (2024-11-05)
-**         Initial version.
+**     - rev. 1.0 (2026-11-02)
+**         Initial version based on RM Rev1.
 **
 ** ###################################################################
 */
@@ -54,7 +54,7 @@
 /*!
  * @file PERI_MODCON.h
  * @version 1.0
- * @date 2024-11-05
+ * @date 2026-11-02
  * @brief CMSIS Peripheral Access Layer for MODCON
  *
  * CMSIS Peripheral Access Layer for MODCON
@@ -252,10 +252,10 @@ typedef enum _main_modcon_ip
     kModCon_MAIN_CAN0               = 24|0x300U,   /**< modcon3 ip index */
     kModCon_MAIN_CAN1               = 25|0x300U,   /**< modcon3 ip index */
     kModCon_MAIN_CAN2               = 26|0x300U,   /**< modcon3 ip index */
-    kModCon_MAIN_QDEC0              = 27|0x300U,   /**< modcon3 ip index */
-    kModCon_MAIN_QDEC1              = 28|0x300U,   /**< modcon3 ip index */
-    kModCon_MAIN_QDEC2              = 29|0x300U,   /**< modcon3 ip index */
-    kModCon_MAIN_QDEC3              = 30|0x300U,   /**< modcon3 ip index */
+    kModCon_MAIN_EQDC0              = 27|0x300U,   /**< modcon3 ip index */
+    kModCon_MAIN_EQDC1              = 28|0x300U,   /**< modcon3 ip index */
+    kModCon_MAIN_EQDC2              = 29|0x300U,   /**< modcon3 ip index */
+    kModCon_MAIN_EQDC3              = 30|0x300U,   /**< modcon3 ip index */
     kModCon_MAIN_GPIO               = 31|0x300U,   /**< modcon3 ip index */
     kModCon_MAIN_LPIT0              = 32|0x300U,   /**< modcon3 ip index */
     kModCon_MAIN_LPIT1              = 33|0x300U,   /**< modcon3 ip index */
@@ -1235,7 +1235,11 @@ typedef struct {
 
 #define MODCON_CFG_ENET_QOS_INTF_SEL_MASK        (0x38U)
 #define MODCON_CFG_ENET_QOS_INTF_SEL_SHIFT       (3U)
-/*! ENET_QOS_INTF_SEL - ENET_QOS PHY Interface Select */
+/*! ENET_QOS_INTF_SEL - ENET_QOS PHY Interface Select
+ *  0b000..MII
+ *  0b001..RGMII
+ *  0b100..RMII
+ */
 #define MODCON_CFG_ENET_QOS_INTF_SEL(x)          (((uint32_t)(((uint32_t)(x)) << MODCON_CFG_ENET_QOS_INTF_SEL_SHIFT)) & MODCON_CFG_ENET_QOS_INTF_SEL_MASK)
 
 #define MODCON_CFG_LMDA_SYS_FAIL_MASK            (0x8U)

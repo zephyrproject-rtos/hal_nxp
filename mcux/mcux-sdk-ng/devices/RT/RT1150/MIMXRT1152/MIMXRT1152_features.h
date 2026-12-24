@@ -1,7 +1,7 @@
 /*
 ** ###################################################################
 **     Version:             rev. 0.2, 2026-02-26
-**     Build:               b260918
+**     Build:               b261023
 **
 **     Abstract:
 **         Chip specific module features.

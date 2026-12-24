@@ -10,7 +10,7 @@
 **
 **     Reference manual:    IMXRTL345_EAR
 **     Version:             rev. 1.0, 2026-06-19
-**     Build:               b261015
+**     Build:               b261110
 **
 **     Abstract:
 **         CMSIS Peripheral Access Layer for IMXRTL3459AAA_cm55_core0
@@ -3131,7 +3131,7 @@ typedef enum IRQn {
 #define DMA1            CTRLSS__DMA_1
 #define PINT            CTRLSS__PINT
 #define SECPINT         CTRLSS__SECPINT
-#define UTICK0          CTRLSS__UTICK_0
+#define UTICK           CTRLSS__UTICK_0
 #define INPUTMUX        CTRLSS__INPUTMUX_0
 
 /*!

@@ -31,8 +31,8 @@
 **                          MIMXRT2663XVV8A
 **                          MIMXRT2663XVVAA
 **
-**     Version:             rev. 1.0, 2024-11-05
-**     Build:               b260818
+**     Version:             rev. 1.0, 2026-11-02
+**     Build:               b261103
 **
 **     Abstract:
 **         CMSIS Peripheral Access Layer for SWT
@@ -45,8 +45,8 @@
 **     mail:                 support@nxp.com
 **
 **     Revisions:
-**     - rev. 1.0 (2024-11-05)
-**         Initial version.
+**     - rev. 1.0 (2026-11-02)
+**         Initial version based on RM Rev1.
 **
 ** ###################################################################
 */
@@ -54,7 +54,7 @@
 /*!
  * @file PERI_SWT.h
  * @version 1.0
- * @date 2024-11-05
+ * @date 2026-11-02
  * @brief CMSIS Peripheral Access Layer for SWT
  *
  * CMSIS Peripheral Access Layer for SWT
@@ -122,7 +122,6 @@ typedef struct {
   __IO uint32_t SR;                                /**< Service, offset: 0x10 */
   __I  uint32_t CO;                                /**< Counter Output, offset: 0x14 */
   __IO uint32_t SK;                                /**< Service Key, offset: 0x18 */
-  __IO uint32_t RRR;                               /**< Event Request, offset: 0x1C */
 } SWT_Type;
 
 /* ----------------------------------------------------------------------------
@@ -331,18 +330,6 @@ typedef struct {
 #define SWT_SK_SK_SHIFT                          (0U)
 /*! SK - Service Key */
 #define SWT_SK_SK(x)                             (((uint32_t)(((uint32_t)(x)) << SWT_SK_SK_SHIFT)) & SWT_SK_SK_MASK)
-/*! @} */
-
-/*! @name RRR - Event Request */
-/*! @{ */
-
-#define SWT_RRR_RRF_MASK                         (0x1U)
-#define SWT_RRR_RRF_SHIFT                        (0U)
-/*! RRF - Reset Request Flag
- *  0b0..No reset request
- *  0b1..Any reset request initiated
- */
-#define SWT_RRR_RRF(x)                           (((uint32_t)(((uint32_t)(x)) << SWT_RRR_RRF_SHIFT)) & SWT_RRR_RRF_MASK)
 /*! @} */
 
 

@@ -19,8 +19,8 @@
 
 /*! @name Driver version */
 /*@{*/
-/*! @brief ROMAPI_RUNBOOTLOADER driver version 1.0.0. */
-#define FSL_ROMAPI_RUNBOOTLOADER_DRIVER_VERSION (MAKE_VERSION(1, 0, 0))
+/*! @brief ROMAPI_RUNBOOTLOADER driver version 1.1.0. */
+#define FSL_ROMAPI_RUNBOOTLOADER_DRIVER_VERSION (MAKE_VERSION(1, 1, 0))
 /*@}*/
 
 /*   API prototype fields definition.
@@ -37,7 +37,7 @@
 */
 
 #define BOOT_ARG_TAG (0xEBu)
-
+#define BOOT_LC_ADV_TAG (0xDCu)
 /*!
  * @brief Boot mode can be selected by user application
  * @note  For master boot, valid boot insterfaces for user application are USART I2C SPI USB-HID USB-DFU SD MMC
@@ -65,6 +65,18 @@ enum
     kUserAppBootPeripheral_Auto = 0xFu,
 };
 
+enum
+{
+    kUserAppLc_NxpFab = 0x1u,
+    kUserAppLc_Develop = 0x3u,
+    kUserAppLc_Develop2 = 0x7u,
+    kUserAppLc_InField = 0xFu,
+    kUserAppLc_InFieldLocked = 0xCFu,
+    kUserAppLc_OemFa = 0x1Fu,
+    kUserAppLc_NxpFa = 0x7Fu,
+    kUserAppLc_NxpDev = 0xFCu,
+};
+
 typedef struct
 {
     union
@@ -80,6 +92,12 @@ typedef struct
             uint32_t mode : 4;
             uint32_t tag : 8;
         } B;
+        struct 
+        {
+            uint32_t reserved : 16;
+            uint32_t next_lc : 8;
+            uint32_t tag : 8;
+        } LC;
         uint32_t U;
     } option;
 } user_app_boot_invoke_option_t;

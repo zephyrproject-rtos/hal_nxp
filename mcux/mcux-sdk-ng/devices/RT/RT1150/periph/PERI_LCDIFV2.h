@@ -1,18 +1,22 @@
 /*
 ** ###################################################################
-**     Processors:          MIMXRT1151DHM8B
+**     Processors:          MIMXRT1151CHM8B
+**                          MIMXRT1151CVM8B
+**                          MIMXRT1151DHM8B
 **                          MIMXRT1151DVM8B
 **                          MIMXRT1151XHM8B
 **                          MIMXRT1151XVM8B
 **                          MIMXRT1152AHM6B
 **                          MIMXRT1152AVM6B
+**                          MIMXRT1152CHM8B
+**                          MIMXRT1152CVM8B
 **                          MIMXRT1152DHM8B
 **                          MIMXRT1152DVM8B
 **                          MIMXRT1152XHM8B
 **                          MIMXRT1152XVM8B
 **
-**     Version:             rev. 0.2, 2026-02-26
-**     Build:               b260622
+**     Version:             rev. 0.3, 2026-10-23
+**     Build:               b261029
 **
 **     Abstract:
 **         CMSIS Peripheral Access Layer for LCDIFV2
@@ -29,14 +33,16 @@
 **         Initial version.
 **     - rev. 0.2 (2026-02-26)
 **         Update header file based on RM Rev1.
+**     - rev. 0.3 (2026-10-23)
+**         Update header file based on RM Rev1.1.
 **
 ** ###################################################################
 */
 
 /*!
  * @file PERI_LCDIFV2.h
- * @version 0.2
- * @date 2026-02-26
+ * @version 0.3
+ * @date 2026-10-23
  * @brief CMSIS Peripheral Access Layer for LCDIFV2
  *
  * CMSIS Peripheral Access Layer for LCDIFV2
@@ -45,9 +51,9 @@
 #if !defined(PERI_LCDIFV2_H_)
 #define PERI_LCDIFV2_H_                          /**< Symbol preventing repeated inclusion */
 
-#if (defined(CPU_MIMXRT1151DHM8B) || defined(CPU_MIMXRT1151DVM8B) || defined(CPU_MIMXRT1151XHM8B) || defined(CPU_MIMXRT1151XVM8B))
+#if (defined(CPU_MIMXRT1151CHM8B) || defined(CPU_MIMXRT1151CVM8B) || defined(CPU_MIMXRT1151DHM8B) || defined(CPU_MIMXRT1151DVM8B) || defined(CPU_MIMXRT1151XHM8B) || defined(CPU_MIMXRT1151XVM8B))
 #include "MIMXRT1151_COMMON.h"
-#elif (defined(CPU_MIMXRT1152AHM6B) || defined(CPU_MIMXRT1152AVM6B) || defined(CPU_MIMXRT1152DHM8B) || defined(CPU_MIMXRT1152DVM8B) || defined(CPU_MIMXRT1152XHM8B) || defined(CPU_MIMXRT1152XVM8B))
+#elif (defined(CPU_MIMXRT1152AHM6B) || defined(CPU_MIMXRT1152AVM6B) || defined(CPU_MIMXRT1152CHM8B) || defined(CPU_MIMXRT1152CVM8B) || defined(CPU_MIMXRT1152DHM8B) || defined(CPU_MIMXRT1152DVM8B) || defined(CPU_MIMXRT1152XHM8B) || defined(CPU_MIMXRT1152XVM8B))
 #include "MIMXRT1152_COMMON.h"
 #else
   #error "No valid CPU defined!"
@@ -113,7 +119,7 @@ typedef struct {
     __IO uint32_t INT_ENABLE;                        /**< Interrupt Enable Register for domain 0..Interrupt Enable Register for domain 1, array offset: 0x24, array step: 0x10 */
          uint8_t RESERVED_0[8];
   } INT[LCDIFV2_INT_COUNT];
-       uint32_t PDI_PARA;                          /**< Reserved, offset: 0x40 */
+  __I  uint32_t PDI_PARA;                          /**< Reserved, offset: 0x40 */
        uint8_t RESERVED_0[444];
   struct {                                         /* offset: 0x200, array step: 0x40 */
     __IO uint32_t CTRLDESCL1;                        /**< Control Descriptor Layer 1 Register, array offset: 0x200, array step: 0x40 */

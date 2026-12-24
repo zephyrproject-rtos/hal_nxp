@@ -31,8 +31,8 @@
 **                          MIMXRT2663XVV8A
 **                          MIMXRT2663XVVAA
 **
-**     Version:             rev. 1.0, 2024-11-05
-**     Build:               b260818
+**     Version:             rev. 1.0, 2026-11-02
+**     Build:               b261103
 **
 **     Abstract:
 **         CMSIS Peripheral Access Layer for USBHS
@@ -45,8 +45,8 @@
 **     mail:                 support@nxp.com
 **
 **     Revisions:
-**     - rev. 1.0 (2024-11-05)
-**         Initial version.
+**     - rev. 1.0 (2026-11-02)
+**         Initial version based on RM Rev1.
 **
 ** ###################################################################
 */
@@ -54,7 +54,7 @@
 /*!
  * @file PERI_USBHS.h
  * @version 1.0
- * @date 2024-11-05
+ * @date 2026-11-02
  * @brief CMSIS Peripheral Access Layer for USBHS
  *
  * CMSIS Peripheral Access Layer for USBHS
@@ -1928,7 +1928,7 @@ typedef struct {
 #define USBHS_EPCR_TXE_SHIFT                     USBHS_ENDPTCTRL_TXE_SHIFT
 #define USBHS_EPCR_TXE(x)                        USBHS_ENDPTCTRL_TXE(x)
 #define USBHS_EPCR_COUNT                         USBHS_ENDPTCTRL_COUNT
-#define USBHS_IRQHandler                         COMM_USB0_IRQHandler
+#define USBHS_IRQHandler                         COMM__USBHS_IRQHandler
 #define USBHS_STACK_BASE_ADDRS                   { COMM__USBC_BASE }
 
 

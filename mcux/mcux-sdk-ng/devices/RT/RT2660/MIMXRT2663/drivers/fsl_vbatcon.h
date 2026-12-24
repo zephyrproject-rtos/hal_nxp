@@ -23,8 +23,8 @@
 
 /*! @name Driver version */
 /*@{*/
-/*! @brief VBATCON driver version 1.0.0. */
-#define FSL_VBATCON_DRIVER_VERSION (MAKE_VERSION(1, 0, 0))
+/*! @brief VBATCON driver version 2.0.0. */
+#define FSL_VBATCON_DRIVER_VERSION (MAKE_VERSION(2, 0, 0))
 /*! @} */
 
 /*!
@@ -100,11 +100,9 @@ typedef enum _vbatcon_ulp32k_source
 enum _vbatcon_event_flags
 {
     kVBATCON_EventEmergencyOff = VBATCON_EVENTS_EMG_OFF_MASK,  /*!< Emergency power-off requested. */
-    kVBATCON_EventPowerOff     = VBATCON_EVENTS_PWR_OFF_MASK,  /*!< Power-off interrupt requested. */
     kVBATCON_EventPowerOn      = VBATCON_EVENTS_PWR_ON_MASK,   /*!< Power-on interrupt requested. */
     kVBATCON_EventOscError     = VBATCON_EVENTS_OSC_ERROR_MASK,/*!< OSC32K error interrupt requested. */
     kVBATCON_EventAll          = VBATCON_EVENTS_EMG_OFF_MASK |
-                                 VBATCON_EVENTS_PWR_OFF_MASK |
                                  VBATCON_EVENTS_PWR_ON_MASK  |
                                  VBATCON_EVENTS_OSC_ERROR_MASK, /*!< All event flags. */
 };
@@ -118,11 +116,9 @@ enum _vbatcon_event_flags
 enum _vbatcon_interrupt_enable
 {
     kVBATCON_IrqEmergencyOff = VBATCON_EVENTS_EMG_OFF_EN_MASK,   /*!< Emergency power-off enable. */
-    kVBATCON_IrqPowerOff     = VBATCON_EVENTS_PWR_OFF_EN_MASK,   /*!< Power-off interrupt enable. */
     kVBATCON_IrqPowerOn      = VBATCON_EVENTS_PWR_ON_EN_MASK,    /*!< Power-on interrupt enable. */
     kVBATCON_IrqOscError     = VBATCON_EVENTS_OSC_ERROR_EN_MASK, /*!< OSC32K error interrupt enable. */
     kVBATCON_IrqAll          = VBATCON_EVENTS_EMG_OFF_EN_MASK |
-                               VBATCON_EVENTS_PWR_OFF_EN_MASK |
                                VBATCON_EVENTS_PWR_ON_EN_MASK  |
                                VBATCON_EVENTS_OSC_ERROR_EN_MASK, /*!< All interrupt sources. */
 };

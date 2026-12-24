@@ -31,8 +31,8 @@
 **                          MIMXRT2663XVV8A
 **                          MIMXRT2663XVVAA
 **
-**     Version:             rev. 1.0, 2024-11-05
-**     Build:               b260818
+**     Version:             rev. 1.0, 2026-11-02
+**     Build:               b261103
 **
 **     Abstract:
 **         CMSIS Peripheral Access Layer for XSPI
@@ -45,8 +45,8 @@
 **     mail:                 support@nxp.com
 **
 **     Revisions:
-**     - rev. 1.0 (2024-11-05)
-**         Initial version.
+**     - rev. 1.0 (2026-11-02)
+**         Initial version based on RM Rev1.
 **
 ** ###################################################################
 */
@@ -54,7 +54,7 @@
 /*!
  * @file PERI_XSPI.h
  * @version 1.0
- * @date 2024-11-05
+ * @date 2026-11-02
  * @brief CMSIS Peripheral Access Layer for XSPI
  *
  * CMSIS Peripheral Access Layer for XSPI
@@ -125,7 +125,6 @@
 #define XSPI_LUT_COUNT                            80u
 #define XSPI_BUFN_M_ADDR_RANGE_COUNT              4u
 #define XSPI_BUFN_M_ADDR_RANGE_BUFN_M_ADDR_RANGE_COUNT 4u
-#define XSPI_AHB_PERF_BUFN_COUNT                  4u
 #define XSPI_IPEDCTXXIV_IPEDCTXXIVY_COUNT         2u
 #define XSPI_IPEDCTXXIV_IPEDCTXXAADY_COUNT        2u
 #define XSPI_IPEDCTXXIV_COUNT                     16u
@@ -193,9 +192,7 @@ typedef struct {
        uint8_t RESERVED_13[48];
   __IO uint32_t BUF_ADDR_RANGE[XSPI_BUFN_M_ADDR_RANGE_COUNT][XSPI_BUFN_M_ADDR_RANGE_BUFN_M_ADDR_RANGE_COUNT]; /**< AHB Buffer 0 Sub Buffer 0 Start and End Address Range..AHB Buffer 3 Sub Buffer 3 Start and End Address Range, array offset: 0x480, array step: index*0x10, index2*0x4 */
   __I  uint32_t AHB_BUF_STATUS;                    /**< AHB Buffer Status, offset: 0x4C0 */
-  __IO uint32_t AHB_PERF_CTRL;                     /**< AHB Buffer Hit/Miss Performance Monitor Control, offset: 0x4C4 */
-  __I  uint32_t AHB_PERF_TIME_CNT;                 /**< AHB Performance Monitor Time Counter, offset: 0x4C8 */
-  __I  uint32_t AHB_PERF_BUF[XSPI_AHB_PERF_BUFN_COUNT]; /**< AHB Buffer 0 Performance Monitor..AHB Buffer 3 Performance Monitor, array offset: 0x4CC, array step: 0x4 */
+       uint8_t RESERVED_14[24];
   __IO uint32_t AHRDYTO;                           /**< AHB HREADY Timeout, offset: 0x4DC */
   __IO uint32_t AHB_ERR_PAYLOAD_HI;                /**< AHB Error Payload High, offset: 0x4E0 */
   __IO uint32_t AHB_ERR_PAYLOAD_LO;                /**< AHB Error Payload Low, offset: 0x4E4 */
@@ -204,7 +201,7 @@ typedef struct {
   __I  uint32_t SPNDST_ADDR;                       /**< Suspend Transaction Address, offset: 0x4F0 */
   __IO uint32_t PPWF_TCNT;                         /**< Page Program Wait Time Counter, offset: 0x4F4 */
   __IO uint32_t PPW_RDSR;                          /**< Page Program Wait Read Status, offset: 0x4F8 */
-       uint8_t RESERVED_14[36];
+       uint8_t RESERVED_15[36];
   struct {                                         /* offset: 0x520, array step: 0x20 */
     __IO uint32_t IPEDCTXIV[XSPI_IPEDCTXXIV_IPEDCTXXIVY_COUNT];   /**< IPED Context Initial Vector, array offset: 0x520, array step: index*0x20, index2*0x4, available only on: MAIN__XSPI_0.XSPI/MAIN__XSPI_0 (missing on MAIN__XSPI_1.XSPI/MAIN__XSPI_1) */
     __IO uint32_t IPEDCTXSTART;                      /**< IPED Start Address Region, array offset: 0x528, array step: 0x20, available only on: MAIN__XSPI_0.XSPI/MAIN__XSPI_0 (missing on MAIN__XSPI_1.XSPI/MAIN__XSPI_1) */
@@ -213,83 +210,83 @@ typedef struct {
          uint8_t RESERVED_0[8];
   } IPEDCTXXIV[XSPI_IPEDCTXXIV_COUNT];
   __IO uint32_t IPEDCTRL;                          /**< IPED Function Control, offset: 0x720, available only on: MAIN__XSPI_0.XSPI/MAIN__XSPI_0 (missing on MAIN__XSPI_1.XSPI/MAIN__XSPI_1) */
-       uint8_t RESERVED_15[4];
+       uint8_t RESERVED_16[4];
   __IO uint32_t IPEDCTXCTRL[XSPI_IPEDCTXCTRLX_COUNT]; /**< IPED Context Control 0..IPED Context Control 1, array offset: 0x728, array step: 0x4, available only on: MAIN__XSPI_0.XSPI/MAIN__XSPI_0 (missing on MAIN__XSPI_1.XSPI/MAIN__XSPI_1) */
-       uint8_t RESERVED_16[80];
+       uint8_t RESERVED_17[80];
   __I  uint32_t AWR_WRAP_STATUS;                   /**< AHB Write Wrap Status, offset: 0x780 */
   __I  uint32_t AHB_WW_ERR_ADDR_EBT;               /**< Write Wrap Burst Error Address due to Early Termination, offset: 0x784 */
   __I  uint32_t AHB_WW_ERR_ADDR_ARL;               /**< Write Wrap Burst Error Address due to Arbitration Lock, offset: 0x788 */
   __I  uint32_t AHB_WW_ERR_ADDR;                   /**< AHB Write Wrap Burst Error Address, offset: 0x78C */
   __IO uint32_t FR2;                               /**< Flag 2, offset: 0x790 */
   __IO uint32_t RSER2;                             /**< Interrupt and DMA Request Enable 2, offset: 0x794 */
-       uint8_t RESERVED_17[64];
+       uint8_t RESERVED_18[64];
   __I  uint32_t ARSWRST_ADDR;                      /**< AHB Read Burst Address on Soft Reset, offset: 0x7D8 */
   __I  uint32_t ARSWRST_MID;                       /**< AHB Read Burst Initiator ID on Soft Reset, offset: 0x7DC */
   __I  uint32_t AWSWRST_ADDR;                      /**< AHB Write Burst Address on Soft Reset, offset: 0x7E0 */
-       uint8_t RESERVED_18[28];
+       uint8_t RESERVED_19[28];
   __IO uint32_t FRAD0_WORD0;                       /**< Flash Region Word 0 - Start Address, offset: 0x800 */
   __IO uint32_t FRAD0_WORD1;                       /**< Flash Region Word 1 - End Address, offset: 0x804 */
   __IO uint32_t FRAD0_WORD2;                       /**< Flash Region Word 2 - Privileges, offset: 0x808 */
   __IO uint32_t FRAD0_WORD3;                       /**< Flash Region Word 3 - Lock Control, offset: 0x80C */
   __I  uint32_t FRAD0_WORD4;                       /**< Flash Region Word 4 - Compare Address Status, offset: 0x810 */
   __I  uint32_t FRAD0_WORD5;                       /**< Flash Region Word 5 - Compare Status Data, offset: 0x814 */
-       uint8_t RESERVED_19[8];
+       uint8_t RESERVED_20[8];
   __IO uint32_t FRAD1_WORD0;                       /**< Flash Region Word 0 - Start Address, offset: 0x820 */
   __IO uint32_t FRAD1_WORD1;                       /**< Flash Region Word 1 - End Address, offset: 0x824 */
   __IO uint32_t FRAD1_WORD2;                       /**< Flash Region Word 2 - Privileges, offset: 0x828 */
   __IO uint32_t FRAD1_WORD3;                       /**< Flash Region Word 3 - Lock Control, offset: 0x82C */
   __I  uint32_t FRAD1_WORD4;                       /**< Flash Region Word 4 - Compare Address Status, offset: 0x830 */
   __I  uint32_t FRAD1_WORD5;                       /**< Flash Region Word 5 - Compare Status Data, offset: 0x834 */
-       uint8_t RESERVED_20[8];
+       uint8_t RESERVED_21[8];
   __IO uint32_t FRAD2_WORD0;                       /**< Flash Region Word 0 - Start Address, offset: 0x840 */
   __IO uint32_t FRAD2_WORD1;                       /**< Flash Region Word 1 - End Address, offset: 0x844 */
   __IO uint32_t FRAD2_WORD2;                       /**< Flash Region Word 2 - Privileges, offset: 0x848 */
   __IO uint32_t FRAD2_WORD3;                       /**< Flash Region Word 3 - Lock Control, offset: 0x84C */
   __I  uint32_t FRAD2_WORD4;                       /**< Flash Region Word 4 - Compare Address Status, offset: 0x850 */
   __I  uint32_t FRAD2_WORD5;                       /**< Flash Region Word 5 - Compare Status Data, offset: 0x854 */
-       uint8_t RESERVED_21[8];
+       uint8_t RESERVED_22[8];
   __IO uint32_t FRAD3_WORD0;                       /**< Flash Region Word 0 - Start Address, offset: 0x860 */
   __IO uint32_t FRAD3_WORD1;                       /**< Flash Region Word 1 - End Address, offset: 0x864 */
   __IO uint32_t FRAD3_WORD2;                       /**< Flash Region Word 2 - Privileges, offset: 0x868 */
   __IO uint32_t FRAD3_WORD3;                       /**< Flash Region Word 3 - Lock Control, offset: 0x86C */
   __I  uint32_t FRAD3_WORD4;                       /**< Flash Region Word 4 - Compare Address Status, offset: 0x870 */
   __I  uint32_t FRAD3_WORD5;                       /**< Flash Region Word 5 - Compare Status Data, offset: 0x874 */
-       uint8_t RESERVED_22[8];
+       uint8_t RESERVED_23[8];
   __IO uint32_t FRAD4_WORD0;                       /**< Flash Region Word 0 - Start Address, offset: 0x880 */
   __IO uint32_t FRAD4_WORD1;                       /**< Flash Region Word 1 - End Address, offset: 0x884 */
   __IO uint32_t FRAD4_WORD2;                       /**< Flash Region Word 2 - Privileges, offset: 0x888 */
   __IO uint32_t FRAD4_WORD3;                       /**< Flash Region Word 3 - Lock Control, offset: 0x88C */
   __I  uint32_t FRAD4_WORD4;                       /**< Flash Region Word 4 - Compare Address Status, offset: 0x890 */
   __I  uint32_t FRAD4_WORD5;                       /**< Flash Region Word 5 - Compare Status Data, offset: 0x894 */
-       uint8_t RESERVED_23[8];
+       uint8_t RESERVED_24[8];
   __IO uint32_t FRAD5_WORD0;                       /**< Flash Region Word 0 - Start Address, offset: 0x8A0 */
   __IO uint32_t FRAD5_WORD1;                       /**< Flash Region Word 1 - End Address, offset: 0x8A4 */
   __IO uint32_t FRAD5_WORD2;                       /**< Flash Region Word 2 - Privileges, offset: 0x8A8 */
   __IO uint32_t FRAD5_WORD3;                       /**< Flash Region Word 3 - Lock Control, offset: 0x8AC */
   __I  uint32_t FRAD5_WORD4;                       /**< Flash Region Word 4 - Compare Address Status, offset: 0x8B0 */
   __I  uint32_t FRAD5_WORD5;                       /**< Flash Region Word 5 - Compare Status Data, offset: 0x8B4 */
-       uint8_t RESERVED_24[8];
+       uint8_t RESERVED_25[8];
   __IO uint32_t FRAD6_WORD0;                       /**< Flash Region Word 0 - Start Address, offset: 0x8C0 */
   __IO uint32_t FRAD6_WORD1;                       /**< Flash Region Word 1 - End Address, offset: 0x8C4 */
   __IO uint32_t FRAD6_WORD2;                       /**< Flash Region Word 2 - Privileges, offset: 0x8C8 */
   __IO uint32_t FRAD6_WORD3;                       /**< Flash Region Word 3 - Lock Control, offset: 0x8CC */
   __I  uint32_t FRAD6_WORD4;                       /**< Flash Region Word 4 - Compare Address Status, offset: 0x8D0 */
   __I  uint32_t FRAD6_WORD5;                       /**< Flash Region Word 5 - Compare Status Data, offset: 0x8D4 */
-       uint8_t RESERVED_25[8];
+       uint8_t RESERVED_26[8];
   __IO uint32_t FRAD7_WORD0;                       /**< Flash Region Word 0 - Start Address, offset: 0x8E0 */
   __IO uint32_t FRAD7_WORD1;                       /**< Flash Region Word 1 - End Address, offset: 0x8E4 */
   __IO uint32_t FRAD7_WORD2;                       /**< Flash Region Word 2 - Privileges, offset: 0x8E8 */
   __IO uint32_t FRAD7_WORD3;                       /**< Flash Region Word 3 - Lock Control, offset: 0x8EC */
   __I  uint32_t FRAD7_WORD4;                       /**< Flash Region Word 4 - Compare Address Status, offset: 0x8F0 */
   __I  uint32_t FRAD7_WORD5;                       /**< Flash Region Word 5 - Compare Status Data, offset: 0x8F4 */
-       uint8_t RESERVED_26[4];
+       uint8_t RESERVED_27[4];
   __IO uint32_t SFP_ARB_TIMEOUT;                   /**< SFP Arbitration Lock Timeout Counter, offset: 0x8FC */
   __IO uint32_t TG0MDAD;                           /**< Target Group Initiator Domain Access Descriptor, offset: 0x900 */
   __I  uint32_t TGSFAR;                            /**< Target Group SFAR Address, offset: 0x904 */
   __IO uint32_t TGSFARS;                           /**< Target Group SFAR Status, offset: 0x908 */
   __IO uint32_t TGIPCRS;                           /**< Target Group IP Configuration Status, offset: 0x90C */
   __IO uint32_t TG1MDAD;                           /**< Target Group Initiator Domain Access Descriptor, offset: 0x910 */
-       uint8_t RESERVED_27[12];
+       uint8_t RESERVED_28[12];
   __IO uint32_t MGC;                               /**< Initiator Global Configuration, offset: 0x920 */
   __IO uint32_t MRC;                               /**< Initiator Read Command, offset: 0x924 */
   __IO uint32_t MTO;                               /**< Initiator Timeout, offset: 0x928 */
@@ -298,11 +295,11 @@ typedef struct {
   __IO uint32_t IPSERROR;                          /**< IPS Error, offset: 0x934 */
   __IO uint32_t ERRSTAT;                           /**< Error Status, offset: 0x938 */
   __IO uint32_t INT_EN;                            /**< Interrupt Enable, offset: 0x93C */
-       uint8_t RESERVED_28[24];
+       uint8_t RESERVED_29[24];
   __IO uint32_t SFP_TG_IPCR;                       /**< IP Configuration, offset: 0x958 */
   __IO uint32_t SFP_TG_SFAR;                       /**< Serial Flash Memory Address, offset: 0x95C */
   __IO uint32_t SFP_LUT_EN[XSPI_SFP_LUT_EN_ARRAY_COUNT]; /**< LUT Access Enable, array offset: 0x960, array step: 0x4 */
-       uint8_t RESERVED_29[276];
+       uint8_t RESERVED_30[276];
   __I  uint32_t SFP_LOCK_ERR_ADDR;                 /**< SFP Lock Error Address, offset: 0xA7C */
   struct {                                         /* offset: 0xA80, array step: 0x14 */
     __IO uint32_t SFP_TG_SUB_IPCR;                   /**< IP Configuration, array offset: 0xA80, array step: 0x14 */
@@ -1563,16 +1560,6 @@ typedef struct {
  */
 #define XSPI_FR_RDADDR(x)                        (((uint32_t)(((uint32_t)(x)) << XSPI_FR_RDADDR_SHIFT)) & XSPI_FR_RDADDR_MASK)
 
-#define XSPI_FR_PERFOVF_MASK                     (0x4U)
-#define XSPI_FR_PERFOVF_SHIFT                    (2U)
-/*! PERFOVF - AHB Performance Monitor Overflow Flag
- *  0b0..No action
- *  0b0..No overflow
- *  0b1..Clears flags
- *  0b1..Overflow
- */
-#define XSPI_FR_PERFOVF(x)                       (((uint32_t)(((uint32_t)(x)) << XSPI_FR_PERFOVF_SHIFT)) & XSPI_FR_PERFOVF_MASK)
-
 #define XSPI_FR_IPEDERR_MASK                     (0x20U)
 #define XSPI_FR_IPEDERR_SHIFT                    (5U)
 /*! IPEDERR - IPED RX Decryption Error Flag
@@ -1782,14 +1769,6 @@ typedef struct {
  *  0b1..Enables
  */
 #define XSPI_RSER_RDADDRIE(x)                    (((uint32_t)(((uint32_t)(x)) << XSPI_RSER_RDADDRIE_SHIFT)) & XSPI_RSER_RDADDRIE_MASK)
-
-#define XSPI_RSER_PERFOVIE_MASK                  (0x4U)
-#define XSPI_RSER_PERFOVIE_SHIFT                 (2U)
-/*! PERFOVIE - AHB Performance Monitor Overflow Interrupt Enable
- *  0b0..Disables
- *  0b1..Enables
- */
-#define XSPI_RSER_PERFOVIE(x)                    (((uint32_t)(((uint32_t)(x)) << XSPI_RSER_PERFOVIE_SHIFT)) & XSPI_RSER_PERFOVIE_MASK)
 
 #define XSPI_RSER_IPEDIE_MASK                    (0x20U)
 #define XSPI_RSER_IPEDIE_SHIFT                   (5U)
@@ -2025,14 +2004,6 @@ typedef struct {
  *  0b1..Enabled
  */
 #define XSPI_SPTRCLR_OSD4GBIT(x)                 (((uint32_t)(((uint32_t)(x)) << XSPI_SPTRCLR_OSD4GBIT_SHIFT)) & XSPI_SPTRCLR_OSD4GBIT_MASK)
-
-#define XSPI_SPTRCLR_OTFAD_BNDRY_MASK            (0x3000000U)
-#define XSPI_SPTRCLR_OTFAD_BNDRY_SHIFT           (24U)
-/*! OTFAD_BNDRY - OTFAD Prefetch Address Boundary
- *  0b00..No prefetch address boundary
- *  0b01..Prefetch address boundary is 1K.
- */
-#define XSPI_SPTRCLR_OTFAD_BNDRY(x)              (((uint32_t)(((uint32_t)(x)) << XSPI_SPTRCLR_OTFAD_BNDRY_SHIFT)) & XSPI_SPTRCLR_OTFAD_BNDRY_MASK)
 
 #define XSPI_SPTRCLR_OS4GASFT_MASK               (0xC000000U)
 #define XSPI_SPTRCLR_OS4GASFT_SHIFT              (26U)
@@ -2333,196 +2304,6 @@ typedef struct {
  */
 #define XSPI_AHB_BUF_STATUS_BUF3_3(x)            (((uint32_t)(((uint32_t)(x)) << XSPI_AHB_BUF_STATUS_BUF3_3_SHIFT)) & XSPI_AHB_BUF_STATUS_BUF3_3_MASK)
 /*! @} */
-
-/*! @name AHB_PERF_CTRL - AHB Buffer Hit/Miss Performance Monitor Control */
-/*! @{ */
-
-#define XSPI_AHB_PERF_CTRL_BUF0_EN_MASK          (0x1U)
-#define XSPI_AHB_PERF_CTRL_BUF0_EN_SHIFT         (0U)
-/*! BUF0_EN - Buffer 0 Counter Enable
- *  0b0..Disables
- *  0b1..Enables
- */
-#define XSPI_AHB_PERF_CTRL_BUF0_EN(x)            (((uint32_t)(((uint32_t)(x)) << XSPI_AHB_PERF_CTRL_BUF0_EN_SHIFT)) & XSPI_AHB_PERF_CTRL_BUF0_EN_MASK)
-
-#define XSPI_AHB_PERF_CTRL_BUF1_EN_MASK          (0x2U)
-#define XSPI_AHB_PERF_CTRL_BUF1_EN_SHIFT         (1U)
-/*! BUF1_EN - Buffer 1 Counter Enable
- *  0b0..Disables
- *  0b1..Enables
- */
-#define XSPI_AHB_PERF_CTRL_BUF1_EN(x)            (((uint32_t)(((uint32_t)(x)) << XSPI_AHB_PERF_CTRL_BUF1_EN_SHIFT)) & XSPI_AHB_PERF_CTRL_BUF1_EN_MASK)
-
-#define XSPI_AHB_PERF_CTRL_BUF2_EN_MASK          (0x4U)
-#define XSPI_AHB_PERF_CTRL_BUF2_EN_SHIFT         (2U)
-/*! BUF2_EN - Buffer 2 Counter Enable
- *  0b0..Disables
- *  0b1..Enables
- */
-#define XSPI_AHB_PERF_CTRL_BUF2_EN(x)            (((uint32_t)(((uint32_t)(x)) << XSPI_AHB_PERF_CTRL_BUF2_EN_SHIFT)) & XSPI_AHB_PERF_CTRL_BUF2_EN_MASK)
-
-#define XSPI_AHB_PERF_CTRL_BUF3_EN_MASK          (0x8U)
-#define XSPI_AHB_PERF_CTRL_BUF3_EN_SHIFT         (3U)
-/*! BUF3_EN - Buffer 3 Counter Enable
- *  0b0..Disables
- *  0b1..Enables
- */
-#define XSPI_AHB_PERF_CTRL_BUF3_EN(x)            (((uint32_t)(((uint32_t)(x)) << XSPI_AHB_PERF_CTRL_BUF3_EN_SHIFT)) & XSPI_AHB_PERF_CTRL_BUF3_EN_MASK)
-
-#define XSPI_AHB_PERF_CTRL_CNTSTP_MASK           (0x10U)
-#define XSPI_AHB_PERF_CTRL_CNTSTP_SHIFT          (4U)
-/*! CNTSTP - Performance Counter Stop
- *  0b0..No effect
- *  0b1..Stops counter
- */
-#define XSPI_AHB_PERF_CTRL_CNTSTP(x)             (((uint32_t)(((uint32_t)(x)) << XSPI_AHB_PERF_CTRL_CNTSTP_SHIFT)) & XSPI_AHB_PERF_CTRL_CNTSTP_MASK)
-
-#define XSPI_AHB_PERF_CTRL_CNTSTART_MASK         (0x20U)
-#define XSPI_AHB_PERF_CTRL_CNTSTART_SHIFT        (5U)
-/*! CNTSTART - Performance Counter Start
- *  0b0..No effect
- *  0b1..Starts
- */
-#define XSPI_AHB_PERF_CTRL_CNTSTART(x)           (((uint32_t)(((uint32_t)(x)) << XSPI_AHB_PERF_CTRL_CNTSTART_SHIFT)) & XSPI_AHB_PERF_CTRL_CNTSTART_MASK)
-
-#define XSPI_AHB_PERF_CTRL_BUF0_MISS_OVF_MASK    (0x1000U)
-#define XSPI_AHB_PERF_CTRL_BUF0_MISS_OVF_SHIFT   (12U)
-/*! BUF0_MISS_OVF - Buffer 0 Miss Counter Overflow
- *  0b0..No overflow
- *  0b1..Overflow
- */
-#define XSPI_AHB_PERF_CTRL_BUF0_MISS_OVF(x)      (((uint32_t)(((uint32_t)(x)) << XSPI_AHB_PERF_CTRL_BUF0_MISS_OVF_SHIFT)) & XSPI_AHB_PERF_CTRL_BUF0_MISS_OVF_MASK)
-
-#define XSPI_AHB_PERF_CTRL_BUF1_MISS_OVF_MASK    (0x2000U)
-#define XSPI_AHB_PERF_CTRL_BUF1_MISS_OVF_SHIFT   (13U)
-/*! BUF1_MISS_OVF - Buffer 1 Miss Counter Overflow
- *  0b0..No overflow
- *  0b1..Overflow
- */
-#define XSPI_AHB_PERF_CTRL_BUF1_MISS_OVF(x)      (((uint32_t)(((uint32_t)(x)) << XSPI_AHB_PERF_CTRL_BUF1_MISS_OVF_SHIFT)) & XSPI_AHB_PERF_CTRL_BUF1_MISS_OVF_MASK)
-
-#define XSPI_AHB_PERF_CTRL_BUF2_MISS_OVF_MASK    (0x4000U)
-#define XSPI_AHB_PERF_CTRL_BUF2_MISS_OVF_SHIFT   (14U)
-/*! BUF2_MISS_OVF - Buffer 2 Miss Counter Overflow
- *  0b0..No overflow
- *  0b1..Overflow
- */
-#define XSPI_AHB_PERF_CTRL_BUF2_MISS_OVF(x)      (((uint32_t)(((uint32_t)(x)) << XSPI_AHB_PERF_CTRL_BUF2_MISS_OVF_SHIFT)) & XSPI_AHB_PERF_CTRL_BUF2_MISS_OVF_MASK)
-
-#define XSPI_AHB_PERF_CTRL_BUF3_MISS_OVF_MASK    (0x8000U)
-#define XSPI_AHB_PERF_CTRL_BUF3_MISS_OVF_SHIFT   (15U)
-/*! BUF3_MISS_OVF - Buffer 3 Miss Counter Overflow
- *  0b0..No overflow
- *  0b1..Overflow
- */
-#define XSPI_AHB_PERF_CTRL_BUF3_MISS_OVF(x)      (((uint32_t)(((uint32_t)(x)) << XSPI_AHB_PERF_CTRL_BUF3_MISS_OVF_SHIFT)) & XSPI_AHB_PERF_CTRL_BUF3_MISS_OVF_MASK)
-
-#define XSPI_AHB_PERF_CTRL_BUF0_HIT_OVF_MASK     (0x10000U)
-#define XSPI_AHB_PERF_CTRL_BUF0_HIT_OVF_SHIFT    (16U)
-/*! BUF0_HIT_OVF - Buffer 0 Hit Counter Overflow
- *  0b0..No overflow
- *  0b1..Overflow
- */
-#define XSPI_AHB_PERF_CTRL_BUF0_HIT_OVF(x)       (((uint32_t)(((uint32_t)(x)) << XSPI_AHB_PERF_CTRL_BUF0_HIT_OVF_SHIFT)) & XSPI_AHB_PERF_CTRL_BUF0_HIT_OVF_MASK)
-
-#define XSPI_AHB_PERF_CTRL_BUF1_HIT_OVF_MASK     (0x20000U)
-#define XSPI_AHB_PERF_CTRL_BUF1_HIT_OVF_SHIFT    (17U)
-/*! BUF1_HIT_OVF - Buffer 1 Hit Counter Overflow
- *  0b0..No overflow
- *  0b1..Overflow
- */
-#define XSPI_AHB_PERF_CTRL_BUF1_HIT_OVF(x)       (((uint32_t)(((uint32_t)(x)) << XSPI_AHB_PERF_CTRL_BUF1_HIT_OVF_SHIFT)) & XSPI_AHB_PERF_CTRL_BUF1_HIT_OVF_MASK)
-
-#define XSPI_AHB_PERF_CTRL_BUF2_HIT_OVF_MASK     (0x40000U)
-#define XSPI_AHB_PERF_CTRL_BUF2_HIT_OVF_SHIFT    (18U)
-/*! BUF2_HIT_OVF - Buffer 2 Hit Counter Overflow
- *  0b0..No overflow
- *  0b1..Overflow
- */
-#define XSPI_AHB_PERF_CTRL_BUF2_HIT_OVF(x)       (((uint32_t)(((uint32_t)(x)) << XSPI_AHB_PERF_CTRL_BUF2_HIT_OVF_SHIFT)) & XSPI_AHB_PERF_CTRL_BUF2_HIT_OVF_MASK)
-
-#define XSPI_AHB_PERF_CTRL_BUF3_HIT_OVF_MASK     (0x80000U)
-#define XSPI_AHB_PERF_CTRL_BUF3_HIT_OVF_SHIFT    (19U)
-/*! BUF3_HIT_OVF - Buffer 3 Hit Counter Overflow
- *  0b0..No overflow
- *  0b1..Overflow
- */
-#define XSPI_AHB_PERF_CTRL_BUF3_HIT_OVF(x)       (((uint32_t)(((uint32_t)(x)) << XSPI_AHB_PERF_CTRL_BUF3_HIT_OVF_SHIFT)) & XSPI_AHB_PERF_CTRL_BUF3_HIT_OVF_MASK)
-
-#define XSPI_AHB_PERF_CTRL_TCNTO_MASK            (0x100000U)
-#define XSPI_AHB_PERF_CTRL_TCNTO_SHIFT           (20U)
-/*! TCNTO - Time Counter Overflow
- *  0b0..No overflow
- *  0b1..Overflow
- */
-#define XSPI_AHB_PERF_CTRL_TCNTO(x)              (((uint32_t)(((uint32_t)(x)) << XSPI_AHB_PERF_CTRL_TCNTO_SHIFT)) & XSPI_AHB_PERF_CTRL_TCNTO_MASK)
-
-#define XSPI_AHB_PERF_CTRL_SUB_BUF_SEL0_MASK     (0x3000000U)
-#define XSPI_AHB_PERF_CTRL_SUB_BUF_SEL0_SHIFT    (24U)
-/*! SUB_BUF_SEL0 - Sub-buffer Selection for Buffer 0 Performance Monitoring
- *  0b00..0
- *  0b01..1
- *  0b10..2
- *  0b11..3
- */
-#define XSPI_AHB_PERF_CTRL_SUB_BUF_SEL0(x)       (((uint32_t)(((uint32_t)(x)) << XSPI_AHB_PERF_CTRL_SUB_BUF_SEL0_SHIFT)) & XSPI_AHB_PERF_CTRL_SUB_BUF_SEL0_MASK)
-
-#define XSPI_AHB_PERF_CTRL_SUB_BUF_SEL1_MASK     (0xC000000U)
-#define XSPI_AHB_PERF_CTRL_SUB_BUF_SEL1_SHIFT    (26U)
-/*! SUB_BUF_SEL1 - Sub-buffer Selection for Buffer 1 Performance Monitoring
- *  0b00..0
- *  0b01..1
- *  0b10..2
- *  0b11..3
- */
-#define XSPI_AHB_PERF_CTRL_SUB_BUF_SEL1(x)       (((uint32_t)(((uint32_t)(x)) << XSPI_AHB_PERF_CTRL_SUB_BUF_SEL1_SHIFT)) & XSPI_AHB_PERF_CTRL_SUB_BUF_SEL1_MASK)
-
-#define XSPI_AHB_PERF_CTRL_SUB_BUF_SEL2_MASK     (0x30000000U)
-#define XSPI_AHB_PERF_CTRL_SUB_BUF_SEL2_SHIFT    (28U)
-/*! SUB_BUF_SEL2 - Sub-buffer Selection for Buffer 2 Performance Monitoring
- *  0b00..0
- *  0b01..1
- *  0b10..2
- *  0b11..3
- */
-#define XSPI_AHB_PERF_CTRL_SUB_BUF_SEL2(x)       (((uint32_t)(((uint32_t)(x)) << XSPI_AHB_PERF_CTRL_SUB_BUF_SEL2_SHIFT)) & XSPI_AHB_PERF_CTRL_SUB_BUF_SEL2_MASK)
-
-#define XSPI_AHB_PERF_CTRL_SUB_BUF_SEL3_MASK     (0xC0000000U)
-#define XSPI_AHB_PERF_CTRL_SUB_BUF_SEL3_SHIFT    (30U)
-/*! SUB_BUF_SEL3 - Sub-buffer Selection for Buffer 3 Performance Monitoring
- *  0b00..0
- *  0b01..1
- *  0b10..2
- *  0b11..3
- */
-#define XSPI_AHB_PERF_CTRL_SUB_BUF_SEL3(x)       (((uint32_t)(((uint32_t)(x)) << XSPI_AHB_PERF_CTRL_SUB_BUF_SEL3_SHIFT)) & XSPI_AHB_PERF_CTRL_SUB_BUF_SEL3_MASK)
-/*! @} */
-
-/*! @name AHB_PERF_TIME_CNT - AHB Performance Monitor Time Counter */
-/*! @{ */
-
-#define XSPI_AHB_PERF_TIME_CNT_PERF_TIME_COUNT_MASK (0xFFFFFFFFU)
-#define XSPI_AHB_PERF_TIME_CNT_PERF_TIME_COUNT_SHIFT (0U)
-/*! PERF_TIME_COUNT - Time Count */
-#define XSPI_AHB_PERF_TIME_CNT_PERF_TIME_COUNT(x) (((uint32_t)(((uint32_t)(x)) << XSPI_AHB_PERF_TIME_CNT_PERF_TIME_COUNT_SHIFT)) & XSPI_AHB_PERF_TIME_CNT_PERF_TIME_COUNT_MASK)
-/*! @} */
-
-/*! @name AHB_PERF_BUF - AHB Buffer 0 Performance Monitor..AHB Buffer 3 Performance Monitor */
-/*! @{ */
-
-#define XSPI_AHB_PERF_BUF_PERF_MISS_CNT_MASK     (0xFFFFU)
-#define XSPI_AHB_PERF_BUF_PERF_MISS_CNT_SHIFT    (0U)
-/*! PERF_MISS_CNT - Performance Miss Count */
-#define XSPI_AHB_PERF_BUF_PERF_MISS_CNT(x)       (((uint32_t)(((uint32_t)(x)) << XSPI_AHB_PERF_BUF_PERF_MISS_CNT_SHIFT)) & XSPI_AHB_PERF_BUF_PERF_MISS_CNT_MASK)
-
-#define XSPI_AHB_PERF_BUF_PERF_HIT_CNT_MASK      (0xFFFF0000U)
-#define XSPI_AHB_PERF_BUF_PERF_HIT_CNT_SHIFT     (16U)
-/*! PERF_HIT_CNT - Performance Hit Count */
-#define XSPI_AHB_PERF_BUF_PERF_HIT_CNT(x)        (((uint32_t)(((uint32_t)(x)) << XSPI_AHB_PERF_BUF_PERF_HIT_CNT_SHIFT)) & XSPI_AHB_PERF_BUF_PERF_HIT_CNT_MASK)
-/*! @} */
-
-/* The count of XSPI_AHB_PERF_BUF */
-#define XSPI_AHB_PERF_BUF_COUNT                  (4U)
 
 /*! @name AHRDYTO - AHB HREADY Timeout */
 /*! @{ */

@@ -94,8 +94,14 @@
 
 /* DMA module features */
 
-/* @brief Number of channels Note: This feature value is not the same on all DMA instances. */
-#define FSL_FEATURE_DMA_NUMBER_OF_CHANNELS (24)
+/* @brief Number of channels of each DMA instance: SDMA0 has 24, SDMA1 has 12. */
+#define FSL_FEATURE_DMA_NUMBER_OF_CHANNELSn(x)                                       \
+    ((MSDK_REG_NONSECURE_ADDR(x) == MSDK_REG_NONSECURE_ADDR(DMA0)) ? (24) :          \
+     ((MSDK_REG_NONSECURE_ADDR(x) == MSDK_REG_NONSECURE_ADDR(DMA1)) ? (12) : (-1)))
+/* @brief Max number of channels of one DMA instance. */
+#define FSL_FEATURE_DMA_MAX_CHANNELS (24)
+/* @brief Number of channels of all DMA instances. */
+#define FSL_FEATURE_DMA_ALL_CHANNELS (36)
 /* @brief Align size of DMA descriptor */
 #define FSL_FEATURE_DMA_DESCRIPTOR_ALIGN_SIZE (512)
 /* @brief DMA head link descriptor table align size */

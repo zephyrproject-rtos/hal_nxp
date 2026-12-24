@@ -31,8 +31,8 @@
 **                          MIMXRT2663XVV8A
 **                          MIMXRT2663XVVAA
 **
-**     Version:             rev. 1.0, 2024-11-05
-**     Build:               b260818
+**     Version:             rev. 1.0, 2026-11-02
+**     Build:               b261103
 **
 **     Abstract:
 **         CMSIS Peripheral Access Layer for CAN
@@ -45,8 +45,8 @@
 **     mail:                 support@nxp.com
 **
 **     Revisions:
-**     - rev. 1.0 (2024-11-05)
-**         Initial version.
+**     - rev. 1.0 (2026-11-02)
+**         Initial version based on RM Rev1.
 **
 ** ###################################################################
 */
@@ -54,7 +54,7 @@
 /*!
  * @file PERI_CAN.h
  * @version 1.0
- * @date 2024-11-05
+ * @date 2026-11-02
  * @brief CMSIS Peripheral Access Layer for CAN
  *
  * CMSIS Peripheral Access Layer for CAN
@@ -165,8 +165,7 @@ typedef struct {
   __IO uint32_t IMASK3;                            /**< Interrupt Masks 3, offset: 0x6C */
        uint8_t RESERVED_3[4];
   __IO uint32_t IFLAG3;                            /**< Interrupt Flags 3, offset: 0x74 */
-  __I  uint32_t ET;                                /**< External Timer, offset: 0x78 */
-  __IO uint32_t FLTCONF_IE;                        /**< Fault Confinement Interrupt Enable, offset: 0x7C */
+       uint8_t RESERVED_4[8];
   union {                                          /* offset: 0x80 */
     struct {                                         /* offset: 0x80, array step: 0x10 */
       __IO uint32_t CS;                                /**< Message Buffer 0 CS Register..Message Buffer 95 CS Register, array offset: 0x80, array step: 0x10 */
@@ -237,9 +236,9 @@ typedef struct {
       __IO uint32_t WORD1;                             /**< Message Buffer 0 WORD1 Register..Message Buffer 95 WORD1 Register, array offset: 0x8C, array step: 0x10 */
     } MB[CAN_MB_SIZE_MB_GROUP_MB_COUNT];
   };
-       uint8_t RESERVED_4[512];
+       uint8_t RESERVED_5[512];
   __IO uint32_t RXIMR[CAN_RXIMR_COUNT];            /**< Receive Individual Mask, array offset: 0x880, array step: 0x4 */
-       uint8_t RESERVED_5[224];
+       uint8_t RESERVED_6[224];
   __IO uint32_t MECR;                              /**< Memory Error Control, offset: 0xAE0 */
   __IO uint32_t ERRIAR;                            /**< Error Injection Address, offset: 0xAE4 */
   __IO uint32_t ERRIDPR;                           /**< Error Injection Data Pattern, offset: 0xAE8 */
@@ -248,7 +247,7 @@ typedef struct {
   __I  uint32_t RERRDR;                            /**< Error Report Data, offset: 0xAF4 */
   __I  uint32_t RERRSYNR;                          /**< Error Report Syndrome, offset: 0xAF8 */
   __IO uint32_t ERRSR;                             /**< Error Status, offset: 0xAFC */
-       uint8_t RESERVED_6[240];
+       uint8_t RESERVED_7[240];
   __IO uint32_t EPRS;                              /**< Enhanced CAN Bit Timing Prescalers, offset: 0xBF0 */
   __IO uint32_t ENCBT;                             /**< Enhanced Nominal CAN Bit Timing, offset: 0xBF4 */
   __IO uint32_t EDCBT;                             /**< Enhanced Data Phase CAN Bit Timing, offset: 0xBF8 */
@@ -259,9 +258,9 @@ typedef struct {
   __IO uint32_t ERFCR;                             /**< Enhanced RX FIFO Control, offset: 0xC0C */
   __IO uint32_t ERFIER;                            /**< Enhanced RX FIFO Interrupt Enable, offset: 0xC10 */
   __IO uint32_t ERFSR;                             /**< Enhanced RX FIFO Status, offset: 0xC14 */
-       uint8_t RESERVED_7[24];
+       uint8_t RESERVED_8[24];
   __IO uint32_t HR_TIME_STAMP[CAN_HR_TIME_STAMP_COUNT]; /**< High-Resolution Timestamp, array offset: 0xC30, array step: 0x4 */
-       uint8_t RESERVED_8[8784];
+       uint8_t RESERVED_9[8784];
   __IO uint32_t ERFFEL[CAN_ERFFEL_COUNT];          /**< Enhanced RX FIFO Filter Element, array offset: 0x3000, array step: 0x4 */
 } CAN_Type;
 
@@ -282,14 +281,6 @@ typedef struct {
 /*! MAXMB - Number of the Last Message Buffer */
 #define CAN_MCR_MAXMB(x)                         (((uint32_t)(((uint32_t)(x)) << CAN_MCR_MAXMB_SHIFT)) & CAN_MCR_MAXMB_MASK)
 
-#define CAN_MCR_TPOE_MASK                        (0x80U)
-#define CAN_MCR_TPOE_SHIFT                       (7U)
-/*! TPOE - TX Pin Override Enable
- *  0b0..TX pin forcing is disabled
- *  0b1..TX pin forcing is enabled
- */
-#define CAN_MCR_TPOE(x)                          (((uint32_t)(((uint32_t)(x)) << CAN_MCR_TPOE_SHIFT)) & CAN_MCR_TPOE_MASK)
-
 #define CAN_MCR_IDAM_MASK                        (0x300U)
 #define CAN_MCR_IDAM_SHIFT                       (8U)
 /*! IDAM - ID Acceptance Mode
@@ -299,14 +290,6 @@ typedef struct {
  *  0b11..Format D: All frames rejected.
  */
 #define CAN_MCR_IDAM(x)                          (((uint32_t)(((uint32_t)(x)) << CAN_MCR_IDAM_SHIFT)) & CAN_MCR_IDAM_MASK)
-
-#define CAN_MCR_TPOV_MASK                        (0x400U)
-#define CAN_MCR_TPOV_SHIFT                       (10U)
-/*! TPOV - TX Pin Override Value
- *  0b0..TX pin is forced to be dominant
- *  0b1..TX pin is forced to be recessive
- */
-#define CAN_MCR_TPOV(x)                          (((uint32_t)(((uint32_t)(x)) << CAN_MCR_TPOV_SHIFT)) & CAN_MCR_TPOV_MASK)
 
 #define CAN_MCR_FDEN_MASK                        (0x800U)
 #define CAN_MCR_FDEN_SHIFT                       (11U)
@@ -509,14 +492,6 @@ typedef struct {
  *       preceding samples. A majority rule is used.
  */
 #define CAN_CTRL1_SMP(x)                         (((uint32_t)(((uint32_t)(x)) << CAN_CTRL1_SMP_SHIFT)) & CAN_CTRL1_SMP_MASK)
-
-#define CAN_CTRL1_ROM_MASK                       (0x100U)
-#define CAN_CTRL1_ROM_SHIFT                      (8U)
-/*! ROM - Restricted Operation Mode
- *  0b0..Restricted operation is disabled
- *  0b1..Restricted operation is enabled
- */
-#define CAN_CTRL1_ROM(x)                         (((uint32_t)(((uint32_t)(x)) << CAN_CTRL1_ROM_SHIFT)) & CAN_CTRL1_ROM_MASK)
 
 #define CAN_CTRL1_RWRNMSK_MASK                   (0x400U)
 #define CAN_CTRL1_RWRNMSK_SHIFT                  (10U)
@@ -819,22 +794,6 @@ typedef struct {
  */
 #define CAN_ESR1_ERROVR(x)                       (((uint32_t)(((uint32_t)(x)) << CAN_ESR1_ERROVR_SHIFT)) & CAN_ESR1_ERROVR_MASK)
 
-#define CAN_ESR1_ATP_MASK                        (0x400000U)
-#define CAN_ESR1_ATP_SHIFT                       (22U)
-/*! ATP - Active to Passive State
- *  0b0..Does not transition
- *  0b1..Transitions
- */
-#define CAN_ESR1_ATP(x)                          (((uint32_t)(((uint32_t)(x)) << CAN_ESR1_ATP_SHIFT)) & CAN_ESR1_ATP_MASK)
-
-#define CAN_ESR1_PTA_MASK                        (0x800000U)
-#define CAN_ESR1_PTA_SHIFT                       (23U)
-/*! PTA - Passive to Active State
- *  0b0..Does not transition
- *  0b1..Transitions
- */
-#define CAN_ESR1_PTA(x)                          (((uint32_t)(((uint32_t)(x)) << CAN_ESR1_PTA_SHIFT)) & CAN_ESR1_PTA_MASK)
-
 #define CAN_ESR1_STFERR_FAST_MASK                (0x4000000U)
 #define CAN_ESR1_STFERR_FAST_SHIFT               (26U)
 /*! STFERR_FAST - Fast Stuffing Error Flag
@@ -952,20 +911,6 @@ typedef struct {
 /*! @name CTRL2 - Control 2 */
 /*! @{ */
 
-#define CAN_CTRL2_RETRY_MASK                     (0x1CU)
-#define CAN_CTRL2_RETRY_SHIFT                    (2U)
-/*! RETRY - Number of Retransmission Requests
- *  0b000..No retransmission
- *  0b001..Count of retransmission attempts
- *  0b010..Count of retransmission attempts
- *  0b011..Count of retransmission attempts
- *  0b100..Count of retransmission attempts
- *  0b101..Count of retransmission attempts
- *  0b110..Count of retransmission attempts
- *  0b111..Unlimited number of retransmissions
- */
-#define CAN_CTRL2_RETRY(x)                       (((uint32_t)(((uint32_t)(x)) << CAN_CTRL2_RETRY_SHIFT)) & CAN_CTRL2_RETRY_MASK)
-
 #define CAN_CTRL2_TSTAMPCAP_MASK                 (0xC0U)
 #define CAN_CTRL2_TSTAMPCAP_SHIFT                (6U)
 /*! TSTAMPCAP - Timestamp Capture Point
@@ -985,14 +930,6 @@ typedef struct {
  *  0b11..Reserved
  */
 #define CAN_CTRL2_MBTSBASE(x)                    (((uint32_t)(((uint32_t)(x)) << CAN_CTRL2_MBTSBASE_SHIFT)) & CAN_CTRL2_MBTSBASE_MASK)
-
-#define CAN_CTRL2_FLT_RXN_MASK                   (0x400U)
-#define CAN_CTRL2_FLT_RXN_SHIFT                  (10U)
-/*! FLT_RXN - Fault reaction
- *  0b0..Fault reaction is disabled
- *  0b1..Fault reaction is enabled
- */
-#define CAN_CTRL2_FLT_RXN(x)                     (((uint32_t)(((uint32_t)(x)) << CAN_CTRL2_FLT_RXN_SHIFT)) & CAN_CTRL2_FLT_RXN_MASK)
 
 #define CAN_CTRL2_EDFLTDIS_MASK                  (0x800U)
 #define CAN_CTRL2_EDFLTDIS_SHIFT                 (11U)
@@ -1104,14 +1041,6 @@ typedef struct {
 /*! @name ESR2 - Error and Status 2 */
 /*! @{ */
 
-#define CAN_ESR2_RX_PIN_ST_MASK                  (0x1000U)
-#define CAN_ESR2_RX_PIN_ST_SHIFT                 (12U)
-/*! RX_PIN_ST - RX Pin Status
- *  0b0..RX pin is in the dominant state
- *  0b1..RX pin is in a recessive state
- */
-#define CAN_ESR2_RX_PIN_ST(x)                    (((uint32_t)(((uint32_t)(x)) << CAN_ESR2_RX_PIN_ST_SHIFT)) & CAN_ESR2_RX_PIN_ST_MASK)
-
 #define CAN_ESR2_IMB_MASK                        (0x2000U)
 #define CAN_ESR2_IMB_SHIFT                       (13U)
 /*! IMB - Inactive Message Buffer
@@ -1219,35 +1148,6 @@ typedef struct {
 #define CAN_IFLAG3_BUF95TO64_SHIFT               (0U)
 /*! BUF95TO64 - Buffer MBi Interrupt */
 #define CAN_IFLAG3_BUF95TO64(x)                  (((uint32_t)(((uint32_t)(x)) << CAN_IFLAG3_BUF95TO64_SHIFT)) & CAN_IFLAG3_BUF95TO64_MASK)
-/*! @} */
-
-/*! @name ET - External Timer */
-/*! @{ */
-
-#define CAN_ET_TIMER_MASK                        (0xFFFFFFFFU)
-#define CAN_ET_TIMER_SHIFT                       (0U)
-/*! TIMER - Timer */
-#define CAN_ET_TIMER(x)                          (((uint32_t)(((uint32_t)(x)) << CAN_ET_TIMER_SHIFT)) & CAN_ET_TIMER_MASK)
-/*! @} */
-
-/*! @name FLTCONF_IE - Fault Confinement Interrupt Enable */
-/*! @{ */
-
-#define CAN_FLTCONF_IE_ATP_IE_MASK               (0x1U)
-#define CAN_FLTCONF_IE_ATP_IE_SHIFT              (0U)
-/*! ATP_IE - Active to Passive Interrupt Enable
- *  0b0..Disable
- *  0b1..Enable
- */
-#define CAN_FLTCONF_IE_ATP_IE(x)                 (((uint32_t)(((uint32_t)(x)) << CAN_FLTCONF_IE_ATP_IE_SHIFT)) & CAN_FLTCONF_IE_ATP_IE_MASK)
-
-#define CAN_FLTCONF_IE_PTA_IE_MASK               (0x2U)
-#define CAN_FLTCONF_IE_PTA_IE_SHIFT              (1U)
-/*! PTA_IE - Passive to Active Interrupt Enable
- *  0b0..Disable
- *  0b1..Enable
- */
-#define CAN_FLTCONF_IE_PTA_IE(x)                 (((uint32_t)(((uint32_t)(x)) << CAN_FLTCONF_IE_PTA_IE_SHIFT)) & CAN_FLTCONF_IE_PTA_IE_MASK)
 /*! @} */
 
 /* The count of CAN_CS */

@@ -92,7 +92,7 @@
 #define XSPI_SFMTA_SFM_COUNT                      2u
 #define XSPI_FAIL_ADDR_ARRAY_COUNT                1u
 #define XSPI_RBDR_ARRAY_COUNT                     64u
-#define XSPI_LUT_COUNT                            64u
+#define XSPI_LUT_COUNT                            80u /* LMI: HACK, increased from 64 to 80 until CRR generation is fixed */
 #define XSPI_BUFN_M_ADDR_RANGE_COUNT              4u
 #define XSPI_BUFN_M_ADDR_RANGE_BUFN_M_ADDR_RANGE_COUNT 4u
 #define XSPI_AHB_PERF_BUFN_COUNT                  4u
@@ -158,7 +158,7 @@ typedef struct {
   __IO uint32_t LCKCR;                             /**< LUT Lock Configuration, offset: 0x304 */
        uint8_t RESERVED_11[8];
   __IO uint32_t LUT[XSPI_LUT_COUNT];               /**< Lookup Table, array offset: 0x310, array step: 0x4 */
-       uint8_t RESERVED_12[112];
+       uint8_t RESERVED_12[48]; /* LMI: HACK, decreased from 112 to 48 due to XSPI_LUT_COUNT increase until CRR generation is fixed */
   __IO uint32_t BUF_ADDR_RANGE[XSPI_BUFN_M_ADDR_RANGE_COUNT][XSPI_BUFN_M_ADDR_RANGE_BUFN_M_ADDR_RANGE_COUNT]; /**< AHB Buffer 0 Sub Buffer 0 Start and End Address Range..AHB Buffer 3 Sub Buffer 3 Start and End Address Range, array offset: 0x480, array step: index*0x10, index2*0x4 */
   __I  uint32_t AHB_BUF_STATUS;                    /**< AHB Buffer Status, offset: 0x4C0 */
   __IO uint32_t AHB_PERF_CTRL;                     /**< AHB Buffer Hit/Miss Performance Monitor Control, offset: 0x4C4 */
@@ -5217,4 +5217,3 @@ typedef struct {
 
 
 #endif  /* PERI_XSPI_H_ */
-

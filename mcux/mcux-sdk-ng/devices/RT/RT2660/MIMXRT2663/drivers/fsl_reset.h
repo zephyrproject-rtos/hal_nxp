@@ -148,7 +148,7 @@ typedef uint32_t reset_ip_name_t;
 /* TBC :Is eqdc equal to qdec?*/
 #define EQDC_RSTS                                                                                                                          \
     {                                                                                                                                      \
-        (uint32_t)kModCon_MAIN_QDEC0, (uint32_t)kModCon_MAIN_QDEC1, (uint32_t)kModCon_MAIN_QDEC2, (uint32_t)kModCon_MAIN_QDEC3             \
+        (uint32_t)kModCon_MAIN_EQDC0, (uint32_t)kModCon_MAIN_EQDC1, (uint32_t)kModCon_MAIN_EQDC2, (uint32_t)kModCon_MAIN_EQDC3             \
     }                                                                                                                                      \
 
 /*! @brief MODCON IP name array for GPIO. */

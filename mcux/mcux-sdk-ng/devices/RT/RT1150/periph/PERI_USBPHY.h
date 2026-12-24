@@ -1,18 +1,22 @@
 /*
 ** ###################################################################
-**     Processors:          MIMXRT1151DHM8B
+**     Processors:          MIMXRT1151CHM8B
+**                          MIMXRT1151CVM8B
+**                          MIMXRT1151DHM8B
 **                          MIMXRT1151DVM8B
 **                          MIMXRT1151XHM8B
 **                          MIMXRT1151XVM8B
 **                          MIMXRT1152AHM6B
 **                          MIMXRT1152AVM6B
+**                          MIMXRT1152CHM8B
+**                          MIMXRT1152CVM8B
 **                          MIMXRT1152DHM8B
 **                          MIMXRT1152DVM8B
 **                          MIMXRT1152XHM8B
 **                          MIMXRT1152XVM8B
 **
-**     Version:             rev. 0.2, 2026-02-26
-**     Build:               b260622
+**     Version:             rev. 0.3, 2026-10-23
+**     Build:               b261029
 **
 **     Abstract:
 **         CMSIS Peripheral Access Layer for USBPHY
@@ -29,14 +33,16 @@
 **         Initial version.
 **     - rev. 0.2 (2026-02-26)
 **         Update header file based on RM Rev1.
+**     - rev. 0.3 (2026-10-23)
+**         Update header file based on RM Rev1.1.
 **
 ** ###################################################################
 */
 
 /*!
  * @file PERI_USBPHY.h
- * @version 0.2
- * @date 2026-02-26
+ * @version 0.3
+ * @date 2026-10-23
  * @brief CMSIS Peripheral Access Layer for USBPHY
  *
  * CMSIS Peripheral Access Layer for USBPHY
@@ -45,9 +51,9 @@
 #if !defined(PERI_USBPHY_H_)
 #define PERI_USBPHY_H_                           /**< Symbol preventing repeated inclusion */
 
-#if (defined(CPU_MIMXRT1151DHM8B) || defined(CPU_MIMXRT1151DVM8B) || defined(CPU_MIMXRT1151XHM8B) || defined(CPU_MIMXRT1151XVM8B))
+#if (defined(CPU_MIMXRT1151CHM8B) || defined(CPU_MIMXRT1151CVM8B) || defined(CPU_MIMXRT1151DHM8B) || defined(CPU_MIMXRT1151DVM8B) || defined(CPU_MIMXRT1151XHM8B) || defined(CPU_MIMXRT1151XVM8B))
 #include "MIMXRT1151_COMMON.h"
-#elif (defined(CPU_MIMXRT1152AHM6B) || defined(CPU_MIMXRT1152AVM6B) || defined(CPU_MIMXRT1152DHM8B) || defined(CPU_MIMXRT1152DVM8B) || defined(CPU_MIMXRT1152XHM8B) || defined(CPU_MIMXRT1152XVM8B))
+#elif (defined(CPU_MIMXRT1152AHM6B) || defined(CPU_MIMXRT1152AVM6B) || defined(CPU_MIMXRT1152CHM8B) || defined(CPU_MIMXRT1152CVM8B) || defined(CPU_MIMXRT1152DHM8B) || defined(CPU_MIMXRT1152DVM8B) || defined(CPU_MIMXRT1152XHM8B) || defined(CPU_MIMXRT1152XVM8B))
 #include "MIMXRT1152_COMMON.h"
 #else
   #error "No valid CPU defined!"
@@ -114,7 +120,7 @@ typedef struct {
   __IO uint32_t CTRL_TOG;                          /**< USB PHY General Control Register, offset: 0x3C */
   __IO uint32_t STATUS;                            /**< USB PHY Status Register, offset: 0x40 */
        uint8_t RESERVED_0[12];
-  __IO uint32_t DEBUGr;                            /**< USB PHY Debug Register, offset: 0x50, 'r' suffix has been added to avoid clash with DEBUG symbolic constant */
+  __IO uint32_t DEBUGr;                            /**< USB PHY Debug Register, offset: 0x50, suffix 'r' added to avoid clash with DEBUG symbolic constant */
   __IO uint32_t DEBUG_SET;                         /**< USB PHY Debug Register, offset: 0x54 */
   __IO uint32_t DEBUG_CLR;                         /**< USB PHY Debug Register, offset: 0x58 */
   __IO uint32_t DEBUG_TOG;                         /**< USB PHY Debug Register, offset: 0x5C */

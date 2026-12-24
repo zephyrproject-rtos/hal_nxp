@@ -31,8 +31,8 @@
 **                          MIMXRT2663XVV8A
 **                          MIMXRT2663XVVAA
 **
-**     Version:             rev. 1.0, 2024-11-05
-**     Build:               b260818
+**     Version:             rev. 1.0, 2026-11-02
+**     Build:               b261103
 **
 **     Abstract:
 **         CMSIS Peripheral Access Layer for CGUANA
@@ -45,8 +45,8 @@
 **     mail:                 support@nxp.com
 **
 **     Revisions:
-**     - rev. 1.0 (2024-11-05)
-**         Initial version.
+**     - rev. 1.0 (2026-11-02)
+**         Initial version based on RM Rev1.
 **
 ** ###################################################################
 */
@@ -54,7 +54,7 @@
 /*!
  * @file PERI_CGUANA.h
  * @version 1.0
- * @date 2024-11-05
+ * @date 2026-11-02
  * @brief CMSIS Peripheral Access Layer for CGUANA
  *
  * CMSIS Peripheral Access Layer for CGUANA
@@ -391,8 +391,8 @@ typedef struct {
 /*! CGUAD_FROTUNER_FRO12M_LOCK_CRITERIA - FROTUNER Tuning Of FRO12M Lock Criteria
  *  0b0000..Lock detector off
  *  0b0001..2 consecutive OTWT in +/-1 LSB window
- *  0b000x..N+1 consecutive OTWT in +/-1 LSB window
  *  0b0010..3 consecutive OTWT in +/-1 LSB window
+ *  0b0011-0b1111..4~16 consecutive OTWT in +/-1 LSB window
  */
 #define CGUANA_CGUAD_FROTUNER_CTRL_REG_CGUAD_FROTUNER_FRO12M_LOCK_CRITERIA(x) (((uint32_t)(((uint32_t)(x)) << CGUANA_CGUAD_FROTUNER_CTRL_REG_CGUAD_FROTUNER_FRO12M_LOCK_CRITERIA_SHIFT)) & CGUANA_CGUAD_FROTUNER_CTRL_REG_CGUAD_FROTUNER_FRO12M_LOCK_CRITERIA_MASK)
 
@@ -401,8 +401,8 @@ typedef struct {
 /*! CGUAD_FROTUNER_FRO192M_LOCK_CRITERIA - FROTUNER Tuning Of FRO192M Lock Criteria
  *  0b0000..Lock detector off
  *  0b0001..2 consecutive OTWT in +/-1 LSB window
- *  0b000x..N+1 consecutive OTWT in +/-1 LSB window
  *  0b0010..3 consecutive OTWT in +/-1 LSB window
+ *  0b0011-0b1111..4~16 consecutive OTWT in +/-1 LSB window
  */
 #define CGUANA_CGUAD_FROTUNER_CTRL_REG_CGUAD_FROTUNER_FRO192M_LOCK_CRITERIA(x) (((uint32_t)(((uint32_t)(x)) << CGUANA_CGUAD_FROTUNER_CTRL_REG_CGUAD_FROTUNER_FRO192M_LOCK_CRITERIA_SHIFT)) & CGUANA_CGUAD_FROTUNER_CTRL_REG_CGUAD_FROTUNER_FRO192M_LOCK_CRITERIA_MASK)
 /*! @} */
@@ -1535,20 +1535,6 @@ typedef struct {
  *  0b1..CKFRO24M output clock out-of-phase
  */
 #define CGUANA_CGUA_FRO192M_CTRL_REG_FRO192M_CKFRO24M_FLIP(x) (((uint32_t)(((uint32_t)(x)) << CGUANA_CGUA_FRO192M_CTRL_REG_FRO192M_CKFRO24M_FLIP_SHIFT)) & CGUANA_CGUA_FRO192M_CTRL_REG_FRO192M_CKFRO24M_FLIP_MASK)
-
-#define CGUANA_CGUA_FRO192M_CTRL_REG_FRO192M_OTWB_MASK (0x70U)
-#define CGUANA_CGUA_FRO192M_CTRL_REG_FRO192M_OTWB_SHIFT (4U)
-/*! FRO192M_OTWB - FRO192M Oscillator Triming Word Band
- *  0b000..96 MHz
- *  0b001..120 MHz
- *  0b010..144 MHz
- *  0b011..192 MHz
- *  0b100..240 MHz
- *  0b101..288 MHz (tentative)
- *  0b110..384 MHz (tentative)
- *  0b111..480 MHz (tentative)
- */
-#define CGUANA_CGUA_FRO192M_CTRL_REG_FRO192M_OTWB(x) (((uint32_t)(((uint32_t)(x)) << CGUANA_CGUA_FRO192M_CTRL_REG_FRO192M_OTWB_SHIFT)) & CGUANA_CGUA_FRO192M_CTRL_REG_FRO192M_OTWB_MASK)
 /*! @} */
 
 /*! @name CGUA_FRO192M_CTRL_STS - FRO192M Control Status */
@@ -1629,20 +1615,6 @@ typedef struct {
  *  0b1..CKFRO1M output clock out-of-phase
  */
 #define CGUANA_CGUA_FRO12M_CTRL_REG_FRO12M_CKFRO1M_FLIP(x) (((uint32_t)(((uint32_t)(x)) << CGUANA_CGUA_FRO12M_CTRL_REG_FRO12M_CKFRO1M_FLIP_SHIFT)) & CGUANA_CGUA_FRO12M_CTRL_REG_FRO12M_CKFRO1M_FLIP_MASK)
-
-#define CGUANA_CGUA_FRO12M_CTRL_REG_FRO12M_OTWB_MASK (0x1CU)
-#define CGUANA_CGUA_FRO12M_CTRL_REG_FRO12M_OTWB_SHIFT (2U)
-/*! FRO12M_OTWB - FRO12M Oscillator Triming Word Band (output Frequency Selection)
- *  0b000..8 MHz
- *  0b001..10 MHz
- *  0b010..12 MHz
- *  0b011..12.288 MHz
- *  0b100..16 MHz
- *  0b101..20 MHz (tentative)
- *  0b110..24 MHz (tentative)
- *  0b111..32 MHz (tentative)
- */
-#define CGUANA_CGUA_FRO12M_CTRL_REG_FRO12M_OTWB(x) (((uint32_t)(((uint32_t)(x)) << CGUANA_CGUA_FRO12M_CTRL_REG_FRO12M_OTWB_SHIFT)) & CGUANA_CGUA_FRO12M_CTRL_REG_FRO12M_OTWB_MASK)
 
 #define CGUANA_CGUA_FRO12M_CTRL_REG_FRO12M_CKFRO12M_WAKE_FLIP_MASK (0x20U)
 #define CGUANA_CGUA_FRO12M_CTRL_REG_FRO12M_CKFRO12M_WAKE_FLIP_SHIFT (5U)

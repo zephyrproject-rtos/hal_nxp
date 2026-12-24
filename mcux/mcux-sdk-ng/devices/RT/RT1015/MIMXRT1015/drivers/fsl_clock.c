@@ -239,7 +239,7 @@ void CLOCK_SwitchOsc(clock_osc_t osc)
  */
 void CLOCK_InitRcOsc24M(void)
 {
-    XTALOSC24M->LOWPWR_CTRL |= XTALOSC24M_LOWPWR_CTRL_RC_OSC_EN_MASK;
+    XTALOSC24M->LOWPWR_CTRL = XTALOSC24M->LOWPWR_CTRL | XTALOSC24M_LOWPWR_CTRL_RC_OSC_EN_MASK;
 }
 
 /*!
@@ -247,7 +247,7 @@ void CLOCK_InitRcOsc24M(void)
  */
 void CLOCK_DeinitRcOsc24M(void)
 {
-    XTALOSC24M->LOWPWR_CTRL &= ~XTALOSC24M_LOWPWR_CTRL_RC_OSC_EN_MASK;
+    XTALOSC24M->LOWPWR_CTRL = XTALOSC24M->LOWPWR_CTRL & ~XTALOSC24M_LOWPWR_CTRL_RC_OSC_EN_MASK;
 }
 
 /*!
@@ -476,8 +476,8 @@ uint32_t CLOCK_GetClockRootFreq(clock_root_t clockRoot)
 bool CLOCK_EnableUsbhs0Clock(clock_usb_src_t src, uint32_t freq)
 {
     uint32_t i;
-    CCM->CCGR6 |= CCM_CCGR6_CG0_MASK;
-    USB->USBCMD |= USBHS_USBCMD_RST_MASK;
+    CCM->CCGR6  = CCM->CCGR6 | CCM_CCGR6_CG0_MASK;
+    USB->USBCMD = USB->USBCMD | USBHS_USBCMD_RST_MASK;
 
     /* Add a delay between RST and RS so make sure there is a DP pullup sequence*/
     for (i = 0; i < 400000UL; i++)
@@ -503,18 +503,18 @@ bool CLOCK_EnableUsbhs0PhyPllClock(clock_usb_phy_src_t src, uint32_t freq)
     static const clock_usb_pll_config_t g_ccmConfigUsbPll = {.loopDivider = 0U};
     if ((CCM_ANALOG->PLL_USB1 & CCM_ANALOG_PLL_USB1_ENABLE_MASK) != 0UL)
     {
-        CCM_ANALOG->PLL_USB1 |= CCM_ANALOG_PLL_USB1_EN_USB_CLKS_MASK;
+        CCM_ANALOG->PLL_USB1 = CCM_ANALOG->PLL_USB1 | CCM_ANALOG_PLL_USB1_EN_USB_CLKS_MASK;
     }
     else
     {
         CLOCK_InitUsb1Pll(&g_ccmConfigUsbPll);
     }
-    USBPHY->CTRL &= ~USBPHY_CTRL_SFTRST_MASK; /* release PHY from reset */
-    USBPHY->CTRL &= ~USBPHY_CTRL_CLKGATE_MASK;
+    USBPHY->CTRL = USBPHY->CTRL & ~USBPHY_CTRL_SFTRST_MASK; /* release PHY from reset */
+    USBPHY->CTRL = USBPHY->CTRL & ~USBPHY_CTRL_CLKGATE_MASK;
 
     USBPHY->PWD = 0;
-    USBPHY->CTRL |= USBPHY_CTRL_ENAUTOCLR_PHY_PWD_MASK | USBPHY_CTRL_ENAUTOCLR_CLKGATE_MASK |
-                    USBPHY_CTRL_ENUTMILEVEL2_MASK | USBPHY_CTRL_ENUTMILEVEL3_MASK;
+    USBPHY->CTRL = USBPHY->CTRL | USBPHY_CTRL_ENAUTOCLR_PHY_PWD_MASK | USBPHY_CTRL_ENAUTOCLR_CLKGATE_MASK |
+                   USBPHY_CTRL_ENUTMILEVEL2_MASK | USBPHY_CTRL_ENUTMILEVEL3_MASK;
     return true;
 }
 
@@ -524,8 +524,8 @@ bool CLOCK_EnableUsbhs0PhyPllClock(clock_usb_phy_src_t src, uint32_t freq)
  */
 void CLOCK_DisableUsbhs0PhyPllClock(void)
 {
-    CCM_ANALOG->PLL_USB1 &= ~CCM_ANALOG_PLL_USB1_EN_USB_CLKS_MASK;
-    USBPHY->CTRL |= USBPHY_CTRL_CLKGATE_MASK; /* Set to 1U to gate clocks */
+    CCM_ANALOG->PLL_USB1 = CCM_ANALOG->PLL_USB1 & ~CCM_ANALOG_PLL_USB1_EN_USB_CLKS_MASK;
+    USBPHY->CTRL         = USBPHY->CTRL | USBPHY_CTRL_CLKGATE_MASK; /* Set to 1U to gate clocks */
 }
 
 /*!
@@ -559,7 +559,7 @@ void CLOCK_InitSysPll(const clock_sys_pll_config_t *config)
     }
 
     /* Disable Bypass */
-    CCM_ANALOG->PLL_SYS &= ~CCM_ANALOG_PLL_SYS_BYPASS_MASK;
+    CCM_ANALOG->PLL_SYS = CCM_ANALOG->PLL_SYS & ~CCM_ANALOG_PLL_SYS_BYPASS_MASK;
 }
 
 /*!
@@ -592,7 +592,7 @@ void CLOCK_InitUsb1Pll(const clock_usb_pll_config_t *config)
     }
 
     /* Disable Bypass */
-    CCM_ANALOG->PLL_USB1 &= ~CCM_ANALOG_PLL_USB1_BYPASS_MASK;
+    CCM_ANALOG->PLL_USB1 = CCM_ANALOG->PLL_USB1 & ~CCM_ANALOG_PLL_USB1_BYPASS_MASK;
 }
 
 /*!
@@ -679,7 +679,7 @@ void CLOCK_InitAudioPll(const clock_audio_pll_config_t *config)
     }
 
     /* Disable Bypass */
-    CCM_ANALOG->PLL_AUDIO &= ~CCM_ANALOG_PLL_AUDIO_BYPASS_MASK;
+    CCM_ANALOG->PLL_AUDIO = CCM_ANALOG->PLL_AUDIO & ~CCM_ANALOG_PLL_AUDIO_BYPASS_MASK;
 }
 
 /*!
@@ -717,7 +717,7 @@ void CLOCK_InitEnetPll(const clock_enet_pll_config_t *config)
     }
 
     /* Disable Bypass */
-    CCM_ANALOG->PLL_ENET &= ~CCM_ANALOG_PLL_ENET_BYPASS_MASK;
+    CCM_ANALOG->PLL_ENET = CCM_ANALOG->PLL_ENET & ~CCM_ANALOG_PLL_ENET_BYPASS_MASK;
 }
 
 /*!
@@ -912,7 +912,7 @@ void CLOCK_InitSysPfd(clock_pfd_t pfd, uint8_t pfdFrac)
  */
 void CLOCK_DeinitSysPfd(clock_pfd_t pfd)
 {
-    CCM_ANALOG->PFD_528 |= (uint32_t)CCM_ANALOG_PFD_528_PFD0_CLKGATE_MASK << (8UL * (uint32_t)pfd);
+    CCM_ANALOG->PFD_528 = CCM_ANALOG->PFD_528 | (uint32_t)CCM_ANALOG_PFD_528_PFD0_CLKGATE_MASK << (8UL * (uint32_t)pfd);
 }
 
 /*!
@@ -969,7 +969,7 @@ void CLOCK_InitUsb1Pfd(clock_pfd_t pfd, uint8_t pfdFrac)
  */
 void CLOCK_DeinitUsb1Pfd(clock_pfd_t pfd)
 {
-    CCM_ANALOG->PFD_480 |= (uint32_t)CCM_ANALOG_PFD_480_PFD0_CLKGATE_MASK << (8UL * (uint32_t)pfd);
+    CCM_ANALOG->PFD_480 = CCM_ANALOG->PFD_480 | (uint32_t)CCM_ANALOG_PFD_480_PFD0_CLKGATE_MASK << (8UL * (uint32_t)pfd);
 }
 
 /*!

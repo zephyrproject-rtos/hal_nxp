@@ -37,20 +37,20 @@
 #define EDMA_CHN_IRQS                                                                                               \
     {                                                                                                               \
         {                                                                                                           \
-            MAIN_EDMA3_CH0_IRQn, MAIN_EDMA3_CH1_IRQn, MAIN_EDMA3_CH2_IRQn, MAIN_EDMA3_CH3_IRQn, MAIN_EDMA3_CH4_IRQn, MAIN_EDMA3_CH5_IRQn, MAIN_EDMA3_CH6_IRQn, MAIN_EDMA3_CH7_IRQn, \
-                MAIN_EDMA3_CH8_IRQn, MAIN_EDMA3_CH9_IRQn, MAIN_EDMA3_CH10_IRQn, MAIN_EDMA3_CH11_IRQn, MAIN_EDMA3_CH12_IRQn, MAIN_EDMA3_CH13_IRQn, MAIN_EDMA3_CH14_IRQn, MAIN_EDMA3_CH15_IRQn, \
-                MAIN_EDMA3_CH16_IRQn, MAIN_EDMA3_CH17_IRQn, MAIN_EDMA3_CH18_IRQn, MAIN_EDMA3_CH19_IRQn, MAIN_EDMA3_CH20_IRQn, MAIN_EDMA3_CH21_IRQn, MAIN_EDMA3_CH22_IRQn, MAIN_EDMA3_CH23_IRQn, \
-                MAIN_EDMA3_CH24_IRQn, MAIN_EDMA3_CH25_IRQn, MAIN_EDMA3_CH26_IRQn, MAIN_EDMA3_CH27_IRQn, MAIN_EDMA3_CH28_IRQn, MAIN_EDMA3_CH29_IRQn, MAIN_EDMA3_CH30_IRQn, MAIN_EDMA3_CH31_IRQn, \
+            MAIN__EDMA3_CH0_IRQn, MAIN__EDMA3_CH1_IRQn, MAIN__EDMA3_CH2_IRQn, MAIN__EDMA3_CH3_IRQn, MAIN__EDMA3_CH4_IRQn, MAIN__EDMA3_CH5_IRQn, MAIN__EDMA3_CH6_IRQn, MAIN__EDMA3_CH7_IRQn, \
+                MAIN__EDMA3_CH8_IRQn, MAIN__EDMA3_CH9_IRQn, MAIN__EDMA3_CH10_IRQn, MAIN__EDMA3_CH11_IRQn, MAIN__EDMA3_CH12_IRQn, MAIN__EDMA3_CH13_IRQn, MAIN__EDMA3_CH14_IRQn, MAIN__EDMA3_CH15_IRQn, \
+                MAIN__EDMA3_CH16_IRQn, MAIN__EDMA3_CH17_IRQn, MAIN__EDMA3_CH18_IRQn, MAIN__EDMA3_CH19_IRQn, MAIN__EDMA3_CH20_IRQn, MAIN__EDMA3_CH21_IRQn, MAIN__EDMA3_CH22_IRQn, MAIN__EDMA3_CH23_IRQn, \
+                MAIN__EDMA3_CH24_IRQn, MAIN__EDMA3_CH25_IRQn, MAIN__EDMA3_CH26_IRQn, MAIN__EDMA3_CH27_IRQn, MAIN__EDMA3_CH28_IRQn, MAIN__EDMA3_CH29_IRQn, MAIN__EDMA3_CH30_IRQn, MAIN__EDMA3_CH31_IRQn, \
         },                                                                                                           \
         {                                                                                                             \
-            MAIN_EDMA5_CH0_IRQn, MAIN_EDMA5_CH1_IRQn, MAIN_EDMA5_CH2_IRQn, MAIN_EDMA5_CH3_IRQn, MAIN_EDMA5_CH4_IRQn, MAIN_EDMA5_CH5_IRQn, MAIN_EDMA5_CH6_IRQn, MAIN_EDMA5_CH7_IRQn,     \
-                MAIN_EDMA5_CH8_IRQn, MAIN_EDMA5_CH9_IRQn, MAIN_EDMA5_CH10_IRQn, MAIN_EDMA5_CH11_IRQn, MAIN_EDMA5_CH12_IRQn, MAIN_EDMA5_CH13_IRQn, MAIN_EDMA5_CH14_IRQn, MAIN_EDMA5_CH15_IRQn,   \
+            MAIN__EDMA5_CH0_IRQn, MAIN__EDMA5_CH1_IRQn, MAIN__EDMA5_CH2_IRQn, MAIN__EDMA5_CH3_IRQn, MAIN__EDMA5_CH4_IRQn, MAIN__EDMA5_CH5_IRQn, MAIN__EDMA5_CH6_IRQn, MAIN__EDMA5_CH7_IRQn,     \
+                MAIN__EDMA5_CH8_IRQn, MAIN__EDMA5_CH9_IRQn, MAIN__EDMA5_CH10_IRQn, MAIN__EDMA5_CH11_IRQn, MAIN__EDMA5_CH12_IRQn, MAIN__EDMA5_CH13_IRQn, MAIN__EDMA5_CH14_IRQn, MAIN__EDMA5_CH15_IRQn,   \
         },                                                                                                             \
         {                                                                                                             \
-            AUDIO_EDMA3_CH0_IRQn, AUDIO_EDMA3_CH1_IRQn, AUDIO_EDMA3_CH2_IRQn, AUDIO_EDMA3_CH3_IRQn, AUDIO_EDMA3_CH4_IRQn, AUDIO_EDMA3_CH5_IRQn, AUDIO_EDMA3_CH6_IRQn, AUDIO_EDMA3_CH7_IRQn, \
+            AUDIO__EDMA3_CH0_IRQn, AUDIO__EDMA3_CH1_IRQn, AUDIO__EDMA3_CH2_IRQn, AUDIO__EDMA3_CH3_IRQn, AUDIO__EDMA3_CH4_IRQn, AUDIO__EDMA3_CH5_IRQn, AUDIO__EDMA3_CH6_IRQn, AUDIO__EDMA3_CH7_IRQn, \
         },                                                                                                            \
         { \
-            WAKE_EDMA3_CH0_IRQn, WAKE_EDMA3_CH1_IRQn, WAKE_EDMA3_CH2_IRQn, WAKE_EDMA3_CH3_IRQn, WAKE_EDMA3_CH4_IRQn, WAKE_EDMA3_CH5_IRQn, WAKE_EDMA3_CH6_IRQn, WAKE_EDMA3_CH7_IRQn, \
+            WAKE__EDMA3_CH0_IRQn, WAKE__EDMA3_CH1_IRQn, WAKE__EDMA3_CH2_IRQn, WAKE__EDMA3_CH3_IRQn, WAKE__EDMA3_CH4_IRQn, WAKE__EDMA3_CH5_IRQn, WAKE__EDMA3_CH6_IRQn, WAKE__EDMA3_CH7_IRQn, \
         } \
     }
 

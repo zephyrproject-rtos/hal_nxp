@@ -1,6 +1,8 @@
 /*
 ** ###################################################################
-**     Processors:          MIMXRT1151DHM8B
+**     Processors:          MIMXRT1151CHM8B
+**                          MIMXRT1151CVM8B
+**                          MIMXRT1151DHM8B
 **                          MIMXRT1151DVM8B
 **                          MIMXRT1151XHM8B
 **                          MIMXRT1151XVM8B
@@ -11,9 +13,9 @@
 **                          Keil ARM C/C++ Compiler
 **                          MCUXpresso Compiler
 **
-**     Reference manual:    IMXRT1150RM, Rev 1, 01/2026
-**     Version:             rev. 0.2, 2026-02-26
-**     Build:               b260701
+**     Reference manual:    IMXRT1150RM, Rev 1.1, 10/2026
+**     Version:             rev. 0.3, 2026-10-23
+**     Build:               b261029
 **
 **     Abstract:
 **         CMSIS Peripheral Access Layer for MIMXRT1151
@@ -30,14 +32,16 @@
 **         Initial version.
 **     - rev. 0.2 (2026-02-26)
 **         Update header file based on RM Rev1.
+**     - rev. 0.3 (2026-10-23)
+**         Update header file based on RM Rev1.1.
 **
 ** ###################################################################
 */
 
 /*!
  * @file MIMXRT1151.h
- * @version 0.2
- * @date 2026-02-26
+ * @version 0.3
+ * @date 2026-10-23
  * @brief CMSIS Peripheral Access Layer for MIMXRT1151
  *
  * CMSIS Peripheral Access Layer for MIMXRT1151
@@ -71,10 +75,6 @@
 #include "PERI_DCIC.h"
 #include "PERI_DMA.h"
 #include "PERI_DMAMUX.h"
-#include "PERI_DSI_HOST.h"
-#include "PERI_DSI_HOST_APB_PKT_IF.h"
-#include "PERI_DSI_HOST_DPI_INTFC.h"
-#include "PERI_DSI_HOST_NXP_FDSOI28_DPHY_INTFC.h"
 #include "PERI_ENC.h"
 #include "PERI_ENET.h"
 #include "PERI_ENET_QOS.h"
@@ -106,7 +106,6 @@
 #include "PERI_LPUART.h"
 #include "PERI_MCM.h"
 #include "PERI_MECC.h"
-#include "PERI_MIPI_CSI2RX.h"
 #include "PERI_OCOTP.h"
 #include "PERI_OSC_RC_400M.h"
 #include "PERI_OTFAD.h"

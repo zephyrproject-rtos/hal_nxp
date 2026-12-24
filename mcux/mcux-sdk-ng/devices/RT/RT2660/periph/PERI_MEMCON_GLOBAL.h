@@ -31,8 +31,8 @@
 **                          MIMXRT2663XVV8A
 **                          MIMXRT2663XVVAA
 **
-**     Version:             rev. 1.0, 2024-11-05
-**     Build:               b260818
+**     Version:             rev. 1.0, 2026-11-02
+**     Build:               b261103
 **
 **     Abstract:
 **         CMSIS Peripheral Access Layer for MEMCON_GLOBAL
@@ -45,8 +45,8 @@
 **     mail:                 support@nxp.com
 **
 **     Revisions:
-**     - rev. 1.0 (2024-11-05)
-**         Initial version.
+**     - rev. 1.0 (2026-11-02)
+**         Initial version based on RM Rev1.
 **
 ** ###################################################################
 */
@@ -54,7 +54,7 @@
 /*!
  * @file PERI_MEMCON_GLOBAL.h
  * @version 1.0
- * @date 2024-11-05
+ * @date 2026-11-02
  * @brief CMSIS Peripheral Access Layer for MEMCON_GLOBAL
  *
  * CMSIS Peripheral Access Layer for MEMCON_GLOBAL
@@ -141,18 +141,17 @@ typedef struct {
 /*! @name ACCCTRL - Access Control */
 /*! @{ */
 
-#define MEMCON_GLOBAL_ACCCTRL_DID_MASK           (0xFFFFU)
+#define MEMCON_GLOBAL_ACCCTRL_DID_MASK           (0xFU)
 #define MEMCON_GLOBAL_ACCCTRL_DID_SHIFT          (0U)
 /*! DID - Domain ID
- *  0b0xxxxxxxxxxxxxxx..Disables access for Domain ID 15
- *  0b1xxxxxxxxxxxxxxx..Enables access for Domain ID 15
- *  0bx0xxxxxxxxxxxxxx..Disables access for Domain ID 14
- *  0bx1xxxxxxxxxxxxxx..Enables access for Domain ID 14
- *  0bxx0xxxxxxxxxxxxx.....
- *  0bxxxxxxxxxxxxxx0x..Disables access for Domain ID 1
- *  0bxxxxxxxxxxxxxx1x..Enables access for Domain ID 1
- *  0bxxxxxxxxxxxxxxx0..Disables access for Domain ID 0
- *  0bxxxxxxxxxxxxxxx1..Enables access for Domain ID 0
+ *  0b0xxx..Disables access for Domain ID 3
+ *  0b1xxx..Enables access for Domain ID 3
+ *  0bx0xx..Disables access for Domain ID 2
+ *  0bx1xx..Enables access for Domain ID 2
+ *  0bxx0x..Disables access for Domain ID 1
+ *  0bxx1x..Enables access for Domain ID 1
+ *  0bxxx0..Disables access for Domain ID 0
+ *  0bxxx1..Enables access for Domain ID 0
  */
 #define MEMCON_GLOBAL_ACCCTRL_DID(x)             (((uint32_t)(((uint32_t)(x)) << MEMCON_GLOBAL_ACCCTRL_DID_SHIFT)) & MEMCON_GLOBAL_ACCCTRL_DID_MASK)
 

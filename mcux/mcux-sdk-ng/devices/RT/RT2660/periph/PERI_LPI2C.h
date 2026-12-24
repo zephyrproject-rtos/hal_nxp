@@ -31,8 +31,8 @@
 **                          MIMXRT2663XVV8A
 **                          MIMXRT2663XVVAA
 **
-**     Version:             rev. 1.0, 2024-11-05
-**     Build:               b260818
+**     Version:             rev. 1.0, 2026-11-02
+**     Build:               b261103
 **
 **     Abstract:
 **         CMSIS Peripheral Access Layer for LPI2C
@@ -45,8 +45,8 @@
 **     mail:                 support@nxp.com
 **
 **     Revisions:
-**     - rev. 1.0 (2024-11-05)
-**         Initial version.
+**     - rev. 1.0 (2026-11-02)
+**         Initial version based on RM Rev1.
 **
 ** ###################################################################
 */
@@ -54,7 +54,7 @@
 /*!
  * @file PERI_LPI2C.h
  * @version 1.0
- * @date 2024-11-05
+ * @date 2026-11-02
  * @brief CMSIS Peripheral Access Layer for LPI2C
  *
  * CMSIS Peripheral Access Layer for LPI2C
@@ -507,18 +507,10 @@ typedef struct {
 #define LPI2C_MCFGR0_HRSEL_MASK                  (0x4U)
 #define LPI2C_MCFGR0_HRSEL_SHIFT                 (2U)
 /*! HRSEL - Host Request Select
- *  0b0..Host request input is pin HREQ
+ *  0b0..
  *  0b1..Host request input is input trigger
  */
 #define LPI2C_MCFGR0_HRSEL(x)                    (((uint32_t)(((uint32_t)(x)) << LPI2C_MCFGR0_HRSEL_SHIFT)) & LPI2C_MCFGR0_HRSEL_MASK)
-
-#define LPI2C_MCFGR0_HRDIR_MASK                  (0x8U)
-#define LPI2C_MCFGR0_HRDIR_SHIFT                 (3U)
-/*! HRDIR - Host Request Direction
- *  0b0..HREQ pin is input (for LPI2C controller)
- *  0b1..HREQ pin is output (for LPI2C target)
- */
-#define LPI2C_MCFGR0_HRDIR(x)                    (((uint32_t)(((uint32_t)(x)) << LPI2C_MCFGR0_HRDIR_SHIFT)) & LPI2C_MCFGR0_HRDIR_MASK)
 
 #define LPI2C_MCFGR0_CIRFIFO_MASK                (0x100U)
 #define LPI2C_MCFGR0_CIRFIFO_SHIFT               (8U)

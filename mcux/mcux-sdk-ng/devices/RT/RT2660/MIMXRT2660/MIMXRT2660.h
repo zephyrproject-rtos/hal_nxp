@@ -13,9 +13,9 @@
 **                          Keil ARM C/C++ Compiler
 **                          MCUXpresso Compiler
 **
-**     Reference manual:    iMXRT2660RM Rev.1 DraftN, 08/2026
-**     Version:             rev. 1.0, 2024-11-05
-**     Build:               b260818
+**     Reference manual:    iMXRT2660RM Rev.1, 10/2026
+**     Version:             rev. 1.0, 2026-11-02
+**     Build:               b261103
 **
 **     Abstract:
 **         CMSIS Peripheral Access Layer for MIMXRT2660
@@ -28,8 +28,8 @@
 **     mail:                 support@nxp.com
 **
 **     Revisions:
-**     - rev. 1.0 (2024-11-05)
-**         Initial version.
+**     - rev. 1.0 (2026-11-02)
+**         Initial version based on RM Rev1.
 **
 ** ###################################################################
 */
@@ -37,7 +37,7 @@
 /*!
  * @file MIMXRT2660.h
  * @version 1.0
- * @date 2024-11-05
+ * @date 2026-11-02
  * @brief CMSIS Peripheral Access Layer for MIMXRT2660
  *
  * CMSIS Peripheral Access Layer for MIMXRT2660
