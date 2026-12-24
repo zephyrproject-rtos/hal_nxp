@@ -13,13 +13,13 @@
 **
 **     Reference manual:    MCXAP144M180FS6_RM_Rev.1
 **     Version:             rev. 1.0, 2024-11-21
-**     Build:               b250730
+**     Build:               b261104
 **
 **     Abstract:
 **         CMSIS Peripheral Access Layer for MCXA366
 **
 **     Copyright 1997-2016 Freescale Semiconductor, Inc.
-**     Copyright 2016-2025 NXP
+**     Copyright 2016-2026 NXP
 **     SPDX-License-Identifier: BSD-3-Clause
 **
 **     http:                 www.nxp.com
@@ -88,7 +88,6 @@
 #include "PERI_SYSCON.h"
 #include "PERI_TRDC.h"
 #include "PERI_TRNG.h"
-#include "PERI_UDF.h"
 #include "PERI_USB.h"
 #include "PERI_UTICK.h"
 #include "PERI_VBAT.h"

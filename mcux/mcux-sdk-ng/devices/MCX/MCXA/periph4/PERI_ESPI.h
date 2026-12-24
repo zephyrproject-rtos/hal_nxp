@@ -11,7 +11,7 @@
 **                          MCXA577VPN
 **
 **     Version:             rev. 2.0, 2024-10-29
-**     Build:               b261020
+**     Build:               b261104
 **
 **     Abstract:
 **         CMSIS Peripheral Access Layer for ESPI
@@ -120,7 +120,7 @@ typedef struct {
   __IO uint32_t RPMC_SUPPORT1;                     /**< RPMC Support 1, offset: 0x50 */
   __IO uint32_t RPMC_SUPPORT2;                     /**< RPMC Support 2, offset: 0x54 */
   __I  uint32_t WIREIN_GPIO;                       /**< WIREIN_GPIO, offset: 0x58 */
-  __I  uint32_t WIREOUT_GPIO;                      /**< WIREOUT_GPIO, offset: 0x5C */
+  __IO uint32_t WIREOUT_GPIO;                      /**< WIREOUT_GPIO, offset: 0x5C */
        uint8_t RESERVED_3[160];
   struct {                                         /* offset: 0x100, array step: 0x20 */
     __IO uint32_t CFG;                               /**< Port Configuration, array offset: 0x100, array step: 0x20 */
@@ -249,7 +249,7 @@ typedef struct {
 #define ESPI_MSTAT_CRCERR_SHIFT                  (13U)
 /*! CRCERR - Cyclic Redundancy Check (CRC) Error
  *  0b0..Reserved
- *  0b1..CRC from the master did not match the computed CRC. The state of the app may be in error (due to bad data). Write 1 to clear.
+ *  0b1..CRC from the controller did not match the computed CRC. The state of the app may be in error (due to bad data). Write 1 to clear.
  */
 #define ESPI_MSTAT_CRCERR(x)                     (((uint32_t)(((uint32_t)(x)) << ESPI_MSTAT_CRCERR_SHIFT)) & ESPI_MSTAT_CRCERR_MASK)
 
@@ -1169,7 +1169,7 @@ typedef struct {
 
 #define ESPI_ESPICFG_BUSMOK_MASK                 (0x800U)
 #define ESPI_ESPICFG_BUSMOK_SHIFT                (11U)
-/*! BUSMOK - Bus Master OK */
+/*! BUSMOK - Bus Controller OK */
 #define ESPI_ESPICFG_BUSMOK(x)                   (((uint32_t)(((uint32_t)(x)) << ESPI_ESPICFG_BUSMOK_SHIFT)) & ESPI_ESPICFG_BUSMOK_MASK)
 
 #define ESPI_ESPICFG_MEMENA_MASK                 (0x1000U)
@@ -1403,8 +1403,8 @@ typedef struct {
  *  0b0001..ACPI style Endpoint
  *  0b0010..ACPI style index-and-data. Index and data byte locations. Index gives offset into implied space. Uses registers for data and index.
  *  0b0011..Reserved
- *  0b0100..Bus Master Memory Single
- *  0b0101..Bus Master Flash Single
+ *  0b0100..Bus Controller Memory Single
+ *  0b0101..Bus Controller Flash Single
  *  0b0110..Reserved
  *  0b0111..Reserved
  *  0b1000..Mailbox Shared
@@ -1578,12 +1578,12 @@ typedef struct {
 
 #define ESPI_IRULESTAT_INTRD_MASK                (0x200U)
 #define ESPI_IRULESTAT_INTRD_SHIFT               (9U)
-/*! INTRD - Interrupt If Read or First Read or Bus Master Started */
+/*! INTRD - Interrupt If Read or First Read or Bus Controller Started. */
 #define ESPI_IRULESTAT_INTRD(x)                  (((uint32_t)(((uint32_t)(x)) << ESPI_IRULESTAT_INTRD_SHIFT)) & ESPI_IRULESTAT_INTRD_MASK)
 
 #define ESPI_IRULESTAT_INTWR_MASK                (0x400U)
 #define ESPI_IRULESTAT_INTWR_SHIFT               (10U)
-/*! INTWR - Interrupt If Write or First Write or Bus Master Finished */
+/*! INTWR - Interrupt If Write or First Write or Bus Controller Finished */
 #define ESPI_IRULESTAT_INTWR(x)                  (((uint32_t)(((uint32_t)(x)) << ESPI_IRULESTAT_INTWR_SHIFT)) & ESPI_IRULESTAT_INTWR_MASK)
 
 #define ESPI_IRULESTAT_INTSPC_MASK               (0x7800U)
@@ -1697,6 +1697,11 @@ typedef struct {
 #define ESPI_DATAIN_IDX_SHIFT                    (16U)
 /*! IDX - Index of Last Access */
 #define ESPI_DATAIN_IDX(x)                       (((uint32_t)(((uint32_t)(x)) << ESPI_DATAIN_IDX_SHIFT)) & ESPI_DATAIN_IDX_MASK)
+
+#define ESPI_DATAIN_TAG_MASK                     (0x3C000000U)
+#define ESPI_DATAIN_TAG_SHIFT                    (26U)
+/*! TAG - Tag */
+#define ESPI_DATAIN_TAG(x)                       (((uint32_t)(((uint32_t)(x)) << ESPI_DATAIN_TAG_SHIFT)) & ESPI_DATAIN_TAG_MASK)
 /*! @} */
 
 /* The count of ESPI_DATAIN */

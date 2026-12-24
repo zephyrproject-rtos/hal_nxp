@@ -3218,7 +3218,7 @@ bool CLOCK_EnableUsbfsClock(void)
     CLOCK_SetClkDiv(kCLOCK_DivUsb0Clk, 1);
     SYSCON->USB0CLKDIV = SYSCON->USB0CLKDIV & (uint32_t) ~(SYSCON_USB0CLKDIV_HALT_MASK | SYSCON_USB0CLKDIV_RESET_MASK);
     /* Wait until clock change completes */
-    while ((SYSCON->USB0CLKDIV & SYSCON_SYSTICKCLKDIV_UNSTAB_MASK) != 0U)
+    while ((SYSCON->USB0CLKDIV & SYSCON_USB0CLKDIV_UNSTAB_MASK) != 0U)
     {
     }
     return true;

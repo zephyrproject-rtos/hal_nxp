@@ -1,7 +1,7 @@
 /*
 ** ###################################################################
 **     Version:             rev. 1.1, 2025-11-17
-**     Build:               b260926
+**     Build:               b261105
 **
 **     Abstract:
 **         Chip specific module features.
@@ -282,6 +282,12 @@
 #define FSL_FEATURE_MCX_CMC_HAS_BSR_SCR_BIT (0)
 /* @brief Has DBGCTL register */
 #define FSL_FEATURE_MCX_CMC_HAS_DBGCTL_REG (1)
+/* @brief Has USBFS WAKEUP resource */
+#define FSL_FEATURE_MCX_CMC_HAS_USBFS_WAKEUP (0)
+/* @brief Has ITRC WAKEUP resource */
+#define FSL_FEATURE_MCX_CMC_HAS_ITRC_WAKEUP (0)
+/* @brief Has CPU1 WAKEUP resource */
+#define FSL_FEATURE_MCX_CMC_HAS_CPU1_WAKEUP (0)
 
 /* LPCMP module features */
 

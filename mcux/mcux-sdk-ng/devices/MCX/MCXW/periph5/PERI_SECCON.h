@@ -6,7 +6,7 @@
 **                          MCXW70ADMMP
 **
 **     Version:             rev. 1.0, 2026-01-09
-**     Build:               b260813
+**     Build:               b261030
 **
 **     Abstract:
 **         CMSIS Peripheral Access Layer for SECCON
@@ -292,22 +292,6 @@ typedef struct {
 
 /*! @name GDET0_CTRL - GDET0 Control */
 /*! @{ */
-
-#define SECCON_GDET0_CTRL_GDET_EVTCNT_CLR_MASK   (0x1U)
-#define SECCON_GDET0_CTRL_GDET_EVTCNT_CLR_SHIFT  (0U)
-/*! GDET_EVTCNT_CLR - GDET Event Counter Clear
- *  0b0..Not clear
- *  0b1..Clears
- */
-#define SECCON_GDET0_CTRL_GDET_EVTCNT_CLR(x)     (((uint32_t)(((uint32_t)(x)) << SECCON_GDET0_CTRL_GDET_EVTCNT_CLR_SHIFT)) & SECCON_GDET0_CTRL_GDET_EVTCNT_CLR_MASK)
-
-#define SECCON_GDET0_CTRL_GDET_ERR_CLR_MASK      (0x2U)
-#define SECCON_GDET0_CTRL_GDET_ERR_CLR_SHIFT     (1U)
-/*! GDET_ERR_CLR - GDET Error Clear
- *  0b0..Not clear
- *  0b1..Clears
- */
-#define SECCON_GDET0_CTRL_GDET_ERR_CLR(x)        (((uint32_t)(((uint32_t)(x)) << SECCON_GDET0_CTRL_GDET_ERR_CLR_SHIFT)) & SECCON_GDET0_CTRL_GDET_ERR_CLR_MASK)
 
 #define SECCON_GDET0_CTRL_GDET_ISO_CTR_MASK      (0xCU)
 #define SECCON_GDET0_CTRL_GDET_ISO_CTR_SHIFT     (2U)

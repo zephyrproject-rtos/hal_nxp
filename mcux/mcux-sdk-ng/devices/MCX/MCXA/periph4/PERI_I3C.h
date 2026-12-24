@@ -42,7 +42,7 @@
 **                          MCXA577VPN
 **
 **     Version:             rev. 2.0, 2024-10-29
-**     Build:               b261020
+**     Build:               b261104
 **
 **     Abstract:
 **         CMSIS Peripheral Access Layer for I3C
@@ -136,6 +136,9 @@
  * @{
  */
 
+/** I3C - Size of Registers Arrays */
+#define I3C_SMAPCTRLN_COUNT                       2u
+
 /** I3C - Register Layout Typedef */
 typedef struct {
   __IO uint32_t MCONFIG;                           /**< Controller Configuration, offset: 0x0 */
@@ -209,7 +212,8 @@ typedef struct {
        uint8_t RESERVED_8[32];
   __I  uint32_t SMAPCTRL0;                         /**< Map Feature Control 0, offset: 0x11C */
   __IO uint32_t SMAPCTRL1;                         /**< Map Feature Control 1, offset: 0x120 */
-       uint8_t RESERVED_9[28];
+  __IO uint32_t SMAPCTRL[I3C_SMAPCTRLN_COUNT];     /**< Map Feature Control, array offset: 0x124, array step: 0x4, not available in all instances (available on 80 out of 160) */
+       uint8_t RESERVED_9[20];
   __IO uint32_t IBIEXT1;                           /**< Extended IBI Data 1, offset: 0x140 */
   __IO uint32_t IBIEXT2;                           /**< Extended IBI Data 2, offset: 0x144 */
        uint8_t RESERVED_10[8];
@@ -609,10 +613,10 @@ typedef struct {
  */
 #define I3C_SCTRL_EXTDATA(x)                     (((uint32_t)(((uint32_t)(x)) << I3C_SCTRL_EXTDATA_SHIFT)) & I3C_SCTRL_EXTDATA_MASK)
 
-#define I3C_SCTRL_MAPIDX_MASK                    (0x10U)
+#define I3C_SCTRL_MAPIDX_MASK                    (0x30U)  /* Merged from fields with different position or width, of widths (1, 2), largest definition used */
 #define I3C_SCTRL_MAPIDX_SHIFT                   (4U)
 /*! MAPIDX - Map Index */
-#define I3C_SCTRL_MAPIDX(x)                      (((uint32_t)(((uint32_t)(x)) << I3C_SCTRL_MAPIDX_SHIFT)) & I3C_SCTRL_MAPIDX_MASK)
+#define I3C_SCTRL_MAPIDX(x)                      (((uint32_t)(((uint32_t)(x)) << I3C_SCTRL_MAPIDX_SHIFT)) & I3C_SCTRL_MAPIDX_MASK)  /* Merged from fields with different position or width, of widths (1, 2), largest definition used */
 
 #define I3C_SCTRL_IBIDATA_MASK                   (0xFF00U)
 #define I3C_SCTRL_IBIDATA_SHIFT                  (8U)
@@ -2592,7 +2596,60 @@ typedef struct {
  *  0b1..Always NACK messages
  */
 #define I3C_SMAPCTRL1_NACK(x)                    (((uint32_t)(((uint32_t)(x)) << I3C_SMAPCTRL1_NACK_SHIFT)) & I3C_SMAPCTRL1_NACK_MASK)
+
+#define I3C_SMAPCTRL1_AUTO_MASK                  (0x2000U)
+#define I3C_SMAPCTRL1_AUTO_SHIFT                 (13U)
+/*! AUTO - Auto DAA
+ *  0b0..Disabled
+ *  0b1..Enabled
+ */
+#define I3C_SMAPCTRL1_AUTO(x)                    (((uint32_t)(((uint32_t)(x)) << I3C_SMAPCTRL1_AUTO_SHIFT)) & I3C_SMAPCTRL1_AUTO_MASK)
+
+#define I3C_SMAPCTRL1_DCR_MASK                   (0xFF000000U)
+#define I3C_SMAPCTRL1_DCR_SHIFT                  (24U)
+/*! DCR - DCR */
+#define I3C_SMAPCTRL1_DCR(x)                     (((uint32_t)(((uint32_t)(x)) << I3C_SMAPCTRL1_DCR_SHIFT)) & I3C_SMAPCTRL1_DCR_MASK)
 /*! @} */
+
+/*! @name SMAPCTRLN_SMAPCTRL - Map Feature Control */
+/*! @{ */
+
+#define I3C_SMAPCTRLN_SMAPCTRL_ENA_MASK          (0x1U)
+#define I3C_SMAPCTRLN_SMAPCTRL_ENA_SHIFT         (0U)
+/*! ENA - Enable */
+#define I3C_SMAPCTRLN_SMAPCTRL_ENA(x)            (((uint32_t)(((uint32_t)(x)) << I3C_SMAPCTRLN_SMAPCTRL_ENA_SHIFT)) & I3C_SMAPCTRLN_SMAPCTRL_ENA_MASK)
+
+#define I3C_SMAPCTRLN_SMAPCTRL_ADDR_MASK         (0xFEU)
+#define I3C_SMAPCTRLN_SMAPCTRL_ADDR_SHIFT        (1U)
+/*! ADDR - Address */
+#define I3C_SMAPCTRLN_SMAPCTRL_ADDR(x)           (((uint32_t)(((uint32_t)(x)) << I3C_SMAPCTRLN_SMAPCTRL_ADDR_SHIFT)) & I3C_SMAPCTRLN_SMAPCTRL_ADDR_MASK)
+
+#define I3C_SMAPCTRLN_SMAPCTRL_MAPSA_MASK        (0x100U)
+#define I3C_SMAPCTRLN_SMAPCTRL_MAPSA_SHIFT       (8U)
+/*! MAPSA - MAP Static Address
+ *  0b0..I3C dynamic address
+ *  0b1..Static address (I2C style)
+ */
+#define I3C_SMAPCTRLN_SMAPCTRL_MAPSA(x)          (((uint32_t)(((uint32_t)(x)) << I3C_SMAPCTRLN_SMAPCTRL_MAPSA_SHIFT)) & I3C_SMAPCTRLN_SMAPCTRL_MAPSA_MASK)
+
+#define I3C_SMAPCTRLN_SMAPCTRL_NACK_MASK         (0x1000U)
+#define I3C_SMAPCTRLN_SMAPCTRL_NACK_SHIFT        (12U)
+/*! NACK - No Acknowledge */
+#define I3C_SMAPCTRLN_SMAPCTRL_NACK(x)           (((uint32_t)(((uint32_t)(x)) << I3C_SMAPCTRLN_SMAPCTRL_NACK_SHIFT)) & I3C_SMAPCTRLN_SMAPCTRL_NACK_MASK)
+
+#define I3C_SMAPCTRLN_SMAPCTRL_AUTO_MASK         (0x2000U)
+#define I3C_SMAPCTRLN_SMAPCTRL_AUTO_SHIFT        (13U)
+/*! AUTO - Auto DAA */
+#define I3C_SMAPCTRLN_SMAPCTRL_AUTO(x)           (((uint32_t)(((uint32_t)(x)) << I3C_SMAPCTRLN_SMAPCTRL_AUTO_SHIFT)) & I3C_SMAPCTRLN_SMAPCTRL_AUTO_MASK)
+
+#define I3C_SMAPCTRLN_SMAPCTRL_DCR_MASK          (0xFF000000U)
+#define I3C_SMAPCTRLN_SMAPCTRL_DCR_SHIFT         (24U)
+/*! DCR - DCR */
+#define I3C_SMAPCTRLN_SMAPCTRL_DCR(x)            (((uint32_t)(((uint32_t)(x)) << I3C_SMAPCTRLN_SMAPCTRL_DCR_SHIFT)) & I3C_SMAPCTRLN_SMAPCTRL_DCR_MASK)
+/*! @} */
+
+/* The count of I3C_SMAPCTRLN_SMAPCTRL */
+#define I3C_SMAPCTRLN_SMAPCTRL_COUNT             (2U)
 
 /*! @name IBIEXT1 - Extended IBI Data 1 */
 /*! @{ */

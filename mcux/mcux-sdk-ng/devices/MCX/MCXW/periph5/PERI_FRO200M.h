@@ -6,7 +6,7 @@
 **                          MCXW70ADMMP
 **
 **     Version:             rev. 1.0, 2026-01-09
-**     Build:               b260813
+**     Build:               b261030
 **
 **     Abstract:
 **         CMSIS Peripheral Access Layer for FRO200M
@@ -85,8 +85,8 @@
 
 /** FRO200M - Register Layout Typedef */
 typedef struct {
-  __IO uint32_t FROCCSR;                           /**< FRO200 Clock Control Status Register, offset: 0x0 */
-  __IO uint32_t FRODIV;                            /**< FRO200 Divide Register, offset: 0x4 */
+  __IO uint32_t FROCCSR;                           /**< Clock Control Status Register, offset: 0x0 */
+  __IO uint32_t FRODIV;                            /**< FRO Divide Register, offset: 0x4 */
 } FRO200M_Type;
 
 /* ----------------------------------------------------------------------------
@@ -98,13 +98,13 @@ typedef struct {
  * @{
  */
 
-/*! @name FROCCSR - FRO200 Clock Control Status Register */
+/*! @name FROCCSR - Clock Control Status Register */
 /*! @{ */
 
 #define FRO200M_FROCCSR_FRODIV_MASK              (0x3U)
 #define FRO200M_FROCCSR_FRODIV_SHIFT             (0U)
 /*! FRODIV - FRO Clock Divide
- *  0b00..Divide by 1
+ *  0b00..Divide by 1 (undivided clock)
  *  0b01..Divide by 2
  *  0b10..Divide by 3
  *  0b11..Divide by 4
@@ -114,33 +114,33 @@ typedef struct {
 #define FRO200M_FROCCSR_POSTDIV_SEL_MASK         (0x7000U)
 #define FRO200M_FROCCSR_POSTDIV_SEL_SHIFT        (12U)
 /*! POSTDIV_SEL - Post Divider Clock Select
- *  0b000..RESERVED. Not Supported
- *  0b000..RESERVED. Not Supported
- *  0b010..RESERVED. Not Supported
- *  0b011..RESERVED. Not Supported
- *  0b100..RESERVED. Not Supported
- *  0b101..RESERVED. Not Supported
- *  0b110..RESERVED. Not Supported
- *  0b111..FRO undivided Clock selected
+ *  0b000..Reserved
+ *  0b001..Reserved
+ *  0b010..Reserved
+ *  0b011..Reserved
+ *  0b100..Reserved
+ *  0b101..Reserved
+ *  0b110..Reserved
+ *  0b111..Selects the undivided FRO clock.
  */
 #define FRO200M_FROCCSR_POSTDIV_SEL(x)           (((uint32_t)(((uint32_t)(x)) << FRO200M_FROCCSR_POSTDIV_SEL_SHIFT)) & FRO200M_FROCCSR_POSTDIV_SEL_MASK)
 
 #define FRO200M_FROCCSR_VALID_MASK               (0x1000000U)
 #define FRO200M_FROCCSR_VALID_SHIFT              (24U)
 /*! VALID - Clock Valid Flag
- *  0b0..FRO200 is not enabled or clock is not valid.
- *  0b1..FRO200 is enabled and output clock is valid.
+ *  0b0..FRO is either disabled or clock status is invalid.
+ *  0b1..FRO is either enabled or clock status is valid.
  */
 #define FRO200M_FROCCSR_VALID(x)                 (((uint32_t)(((uint32_t)(x)) << FRO200M_FROCCSR_VALID_SHIFT)) & FRO200M_FROCCSR_VALID_MASK)
 /*! @} */
 
-/*! @name FRODIV - FRO200 Divide Register */
+/*! @name FRODIV - FRO Divide Register */
 /*! @{ */
 
 #define FRO200M_FRODIV_FRODIV_MASK               (0x3U)
 #define FRO200M_FRODIV_FRODIV_SHIFT              (0U)
 /*! FRODIV - FRO Clock Divide
- *  0b00..Divide by 1
+ *  0b00..Divide by 1 (undivided clock)
  *  0b01..Divide by 2
  *  0b10..Divide by 3
  *  0b11..Divide by 4

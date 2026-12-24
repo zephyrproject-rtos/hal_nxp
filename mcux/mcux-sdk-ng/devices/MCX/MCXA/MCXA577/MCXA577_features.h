@@ -1,7 +1,7 @@
 /*
 ** ###################################################################
 **     Version:             rev. 1.0, 2024-03-26
-**     Build:               b261010
+**     Build:               b261105
 **
 **     Abstract:
 **         Chip specific module features.
@@ -318,6 +318,12 @@
 #define FSL_FEATURE_MCX_CMC_HAS_BSR_SCR_BIT (0)
 /* @brief Has DBGCTL register */
 #define FSL_FEATURE_MCX_CMC_HAS_DBGCTL_REG (1)
+/* @brief Has USBFS WAKEUP resource */
+#define FSL_FEATURE_MCX_CMC_HAS_USBFS_WAKEUP (0)
+/* @brief Has ITRC WAKEUP resource */
+#define FSL_FEATURE_MCX_CMC_HAS_ITRC_WAKEUP (1)
+/* @brief Has CPU1 WAKEUP resource */
+#define FSL_FEATURE_MCX_CMC_HAS_CPU1_WAKEUP (0)
 
 /* LPCMP module features */
 
@@ -621,7 +627,7 @@
 /* @brief FREQME instance support REF and TAR register. */
 #define FSL_FEATURE_FREQME_HAS_CLOCK_SOURCE_SELECT (0)
 /* @brief FREQME frequency calculation formula. 0: CTRL_R[RESULT] - 2; 1: CTRL_R[RESULT] + 1. */
-#define FSL_FEATURE_FREQME_RESULT_CALCULATION_MODE (0)
+#define FSL_FEATURE_FREQME_RESULT_CALCULATION_MODE (1)
 
 /* GPIO module features */
 
@@ -888,6 +894,8 @@
 #define FSL_FEATURE_RTC_HAS_NO_GP_DATA_REG (1)
 /* @brief Has TIMER_STB_MASK bitfile in CTRL register. */
 #define FSL_FEATURE_RTC_HAS_NO_TIMER_STB_MASK (1)
+/* @brief Target(slave) instance. */
+#define FSL_FEATURE_RTC_IS_SLAVE (0)
 /* @brief Has RTC Tamper 45 Filter Configuration Register support */
 #define FSL_FEATURE_RTC_HAS_FILTER45_CFG (0)
 /* @brief Has RTC Tamper 67 Filter Configuration Register support */

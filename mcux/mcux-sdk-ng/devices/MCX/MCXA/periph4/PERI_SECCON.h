@@ -50,7 +50,7 @@
 **                          MCXA577VPN
 **
 **     Version:             rev. 2.0, 2024-10-29
-**     Build:               b261020
+**     Build:               b261104
 **
 **     Abstract:
 **         CMSIS Peripheral Access Layer for SECCON
@@ -311,7 +311,7 @@ typedef struct {
 
 #define SECCON_RAM_XEN_RAMX0_XEN_MASK            (0x1U)
 #define SECCON_RAM_XEN_RAMX0_XEN_SHIFT           (0U)
-/*! RAMX0_XEN - RAMX0 to RAMX3 Execute Permission Control.
+/*! RAMX0_XEN - RAMX0 to RAMX3 Execute permission control.
  *  0b0..Execute permission is disabled, R/W are enabled.
  *  0b1..Execute permission is enabled, R/W/X are enabled.
  */
@@ -319,7 +319,7 @@ typedef struct {
 
 #define SECCON_RAM_XEN_RAMA0_XEN_MASK            (0x4U)
 #define SECCON_RAM_XEN_RAMA0_XEN_SHIFT           (2U)
-/*! RAMA0_XEN - RAMA0 Execute Permission Control.
+/*! RAMA0_XEN - RAMA0 Execute permission control.
  *  0b0..Execute permission is disabled, R/W are enabled.
  *  0b1..Execute permission is enabled, R/W/X are enabled.
  */
@@ -327,7 +327,7 @@ typedef struct {
 
 #define SECCON_RAM_XEN_RAMA1_XEN_MASK            (0x8U)
 #define SECCON_RAM_XEN_RAMA1_XEN_SHIFT           (3U)
-/*! RAMA1_XEN - RAMAx (excluding RAMA0) Execute Permission Control.
+/*! RAMA1_XEN - RAMAx (excluding RAMA0) Execute permission control.
  *  0b0..Execute permission is disabled, R/W are enabled.
  *  0b1..Execute permission is enabled, R/W/X are enabled.
  */
@@ -335,7 +335,7 @@ typedef struct {
 
 #define SECCON_RAM_XEN_RAMB_XEN_MASK             (0x10U)
 #define SECCON_RAM_XEN_RAMB_XEN_SHIFT            (4U)
-/*! RAMB_XEN - RAMBx Execute Permission Control.
+/*! RAMB_XEN - RAMBx Execute permission control.
  *  0b0..Execute permission is disabled, R/W are enabled.
  *  0b1..Execute permission is enabled, R/W/X are enabled.
  */
@@ -377,22 +377,6 @@ typedef struct {
 
 /*! @name GDETX_CTRL_GDET_CTRL - GDET0 Control Register */
 /*! @{ */
-
-#define SECCON_GDETX_CTRL_GDET_CTRL_GDET_EVTCNT_CLR_MASK (0x1U)
-#define SECCON_GDETX_CTRL_GDET_CTRL_GDET_EVTCNT_CLR_SHIFT (0U)
-/*! GDET_EVTCNT_CLR - Controls the GDET0 clean event counter
- *  0b0..Event counter not cleared
- *  0b1..Clears event counter
- */
-#define SECCON_GDETX_CTRL_GDET_CTRL_GDET_EVTCNT_CLR(x) (((uint32_t)(((uint32_t)(x)) << SECCON_GDETX_CTRL_GDET_CTRL_GDET_EVTCNT_CLR_SHIFT)) & SECCON_GDETX_CTRL_GDET_CTRL_GDET_EVTCNT_CLR_MASK)
-
-#define SECCON_GDETX_CTRL_GDET_CTRL_GDET_ERR_CLR_MASK (0x2U)
-#define SECCON_GDETX_CTRL_GDET_CTRL_GDET_ERR_CLR_SHIFT (1U)
-/*! GDET_ERR_CLR - Clears GDET0 error status
- *  0b0..Error status not cleared
- *  0b1..Clears error status
- */
-#define SECCON_GDETX_CTRL_GDET_CTRL_GDET_ERR_CLR(x) (((uint32_t)(((uint32_t)(x)) << SECCON_GDETX_CTRL_GDET_CTRL_GDET_ERR_CLR_SHIFT)) & SECCON_GDETX_CTRL_GDET_CTRL_GDET_ERR_CLR_MASK)
 
 #define SECCON_GDETX_CTRL_GDET_CTRL_GDET_ISO_SW_MASK (0xCU)
 #define SECCON_GDETX_CTRL_GDET_CTRL_GDET_ISO_SW_SHIFT (2U)

@@ -25,7 +25,7 @@
 **                          MCXA577VPN
 **
 **     Version:             rev. 2.0, 2024-10-29
-**     Build:               b261020
+**     Build:               b261104
 **
 **     Abstract:
 **         CMSIS Peripheral Access Layer for ENET
@@ -198,7 +198,7 @@ typedef struct {
   } MTL_QUEUE[ENET_MTL_QUEUE_COUNT];
        uint8_t RESERVED_22[708];
   __IO uint32_t DMA_MODE;                          /**< Bus Mode, offset: 0x1000 */
-  __IO uint32_t DMA_SYSBUS_MODE;                   /**< System Bus Mode, offset: 0x1004 */
+  __I  uint32_t DMA_SYSBUS_MODE;                   /**< System Bus Mode, offset: 0x1004 */
   __I  uint32_t DMA_INTERRUPT_STATUS;              /**< Interrupt Status, offset: 0x1008 */
   __I  uint32_t DMA_DEBUG_STATUS0;                 /**< Debug Status 0, offset: 0x100C */
        uint8_t RESERVED_23[240];
@@ -1879,9 +1879,9 @@ typedef struct {
 
 #define ENET_MAC_TIMESTAMP_CONTROL_TSMSTRENA_MASK (0x8000U)
 #define ENET_MAC_TIMESTAMP_CONTROL_TSMSTRENA_SHIFT (15U)
-/*! TSMSTRENA - Enable Snapshot for Messages Relevant to Master
- *  0b0..Snapshot for Messages Relevant to Master is disabled
- *  0b1..Snapshot for Messages Relevant to Master is enabled
+/*! TSMSTRENA - Enable Snapshot for Messages Relevant to Leader
+ *  0b0..Snapshot for Messages Relevant to Leader is disabled
+ *  0b1..Snapshot for Messages Relevant to Leader is enabled
  */
 #define ENET_MAC_TIMESTAMP_CONTROL_TSMSTRENA(x)  (((uint32_t)(((uint32_t)(x)) << ENET_MAC_TIMESTAMP_CONTROL_TSMSTRENA_SHIFT)) & ENET_MAC_TIMESTAMP_CONTROL_TSMSTRENA_MASK)
 
@@ -2590,42 +2590,6 @@ typedef struct {
 #define ENET_DMA_MODE_INTM(x)                    (((uint32_t)(((uint32_t)(x)) << ENET_DMA_MODE_INTM_SHIFT)) & ENET_DMA_MODE_INTM_MASK)
 /*! @} */
 
-/*! @name DMA_SYSBUS_MODE - System Bus Mode */
-/*! @{ */
-
-#define ENET_DMA_SYSBUS_MODE_FB_MASK             (0x1U)
-#define ENET_DMA_SYSBUS_MODE_FB_SHIFT            (0U)
-/*! FB - Fixed Burst Length
- *  0b0..Fixed Burst Length is disabled
- *  0b1..Fixed Burst Length is enabled
- */
-#define ENET_DMA_SYSBUS_MODE_FB(x)               (((uint32_t)(((uint32_t)(x)) << ENET_DMA_SYSBUS_MODE_FB_SHIFT)) & ENET_DMA_SYSBUS_MODE_FB_MASK)
-
-#define ENET_DMA_SYSBUS_MODE_AAL_MASK            (0x1000U)
-#define ENET_DMA_SYSBUS_MODE_AAL_SHIFT           (12U)
-/*! AAL - Address-Aligned Beats
- *  0b0..Address-Aligned Beats is disabled
- *  0b1..Address-Aligned Beats is enabled
- */
-#define ENET_DMA_SYSBUS_MODE_AAL(x)              (((uint32_t)(((uint32_t)(x)) << ENET_DMA_SYSBUS_MODE_AAL_SHIFT)) & ENET_DMA_SYSBUS_MODE_AAL_MASK)
-
-#define ENET_DMA_SYSBUS_MODE_MB_MASK             (0x4000U)
-#define ENET_DMA_SYSBUS_MODE_MB_SHIFT            (14U)
-/*! MB - Mixed Burst
- *  0b0..Mixed Burst is disabled
- *  0b1..Mixed Burst is enabled
- */
-#define ENET_DMA_SYSBUS_MODE_MB(x)               (((uint32_t)(((uint32_t)(x)) << ENET_DMA_SYSBUS_MODE_MB_SHIFT)) & ENET_DMA_SYSBUS_MODE_MB_MASK)
-
-#define ENET_DMA_SYSBUS_MODE_RB_MASK             (0x8000U)
-#define ENET_DMA_SYSBUS_MODE_RB_SHIFT            (15U)
-/*! RB - Rebuild INCRx Burst
- *  0b0..Rebuild INCRx Burst is disabled
- *  0b1..Rebuild INCRx Burst is enabled
- */
-#define ENET_DMA_SYSBUS_MODE_RB(x)               (((uint32_t)(((uint32_t)(x)) << ENET_DMA_SYSBUS_MODE_RB_SHIFT)) & ENET_DMA_SYSBUS_MODE_RB_MASK)
-/*! @} */
-
 /*! @name DMA_INTERRUPT_STATUS - Interrupt Status */
 /*! @{ */
 
@@ -2656,14 +2620,6 @@ typedef struct {
 
 /*! @name DMA_DEBUG_STATUS0 - Debug Status 0 */
 /*! @{ */
-
-#define ENET_DMA_DEBUG_STATUS0_AXWHSTS_MASK      (0x1U)
-#define ENET_DMA_DEBUG_STATUS0_AXWHSTS_SHIFT     (0U)
-/*! AXWHSTS - AHB Master Status
- *  0b0..AXI Master Write Channel or AHB Master Status not detected
- *  0b1..AXI Master Write Channel or AHB Master Status detected
- */
-#define ENET_DMA_DEBUG_STATUS0_AXWHSTS(x)        (((uint32_t)(((uint32_t)(x)) << ENET_DMA_DEBUG_STATUS0_AXWHSTS_SHIFT)) & ENET_DMA_DEBUG_STATUS0_AXWHSTS_MASK)
 
 #define ENET_DMA_DEBUG_STATUS0_RPS0_MASK         (0xF00U)
 #define ENET_DMA_DEBUG_STATUS0_RPS0_SHIFT        (8U)

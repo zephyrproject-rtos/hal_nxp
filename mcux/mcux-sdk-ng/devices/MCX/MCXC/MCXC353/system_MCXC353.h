@@ -12,7 +12,7 @@
 **
 **     Reference manual:    MCXCP048M096F3RM, Rev 1 Draft E
 **     Version:             rev. 1.0, 2025-11-26
-**     Build:               b260921
+**     Build:               b261109
 **
 **     Abstract:
 **         Provides a system configuration function and a global variable that
@@ -36,7 +36,7 @@
 /*!
  * @file MCXC353
  * @version 1.0
- * @date 2026-09-21
+ * @date 2026-11-09
  * @brief Device specific configuration file for MCXC353 (header file)
  *
  * Provides a system configuration function and a global variable that contains

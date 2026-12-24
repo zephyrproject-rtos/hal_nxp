@@ -222,12 +222,12 @@ status_t CLOCK_SetClockSelect(clock_select_name_t sel_name, uint32_t value)
     else
     {
         /* Unlock clock configuration */
-        SYSCON->CLKUNLOCK &= ~SYSCON_CLKUNLOCK_UNLOCK_MASK;
+        SYSCON->CLKUNLOCK &= ~SYSCON_CLKUNLOCK_LOCK_MASK;
 
         *pClkCtrl = value;
 
         /* Freeze clock configuration */
-        SYSCON->CLKUNLOCK |= SYSCON_CLKUNLOCK_UNLOCK_MASK;
+        SYSCON->CLKUNLOCK |= SYSCON_CLKUNLOCK_LOCK_MASK;
     }
 
     return kStatus_Success;
@@ -266,7 +266,7 @@ void CLOCK_SetClockDiv(clock_div_name_t div_name, uint32_t value)
     }
 
     /* Unlock clock configuration */
-    SYSCON->CLKUNLOCK &= ~SYSCON_CLKUNLOCK_UNLOCK_MASK;
+    SYSCON->CLKUNLOCK &= ~SYSCON_CLKUNLOCK_LOCK_MASK;
 
     /* AHBCLKDIV does not support HALT(bit30) or RESET(bit29);
      * writing those bits would corrupt reserved fields. Write the DIV value directly. */
@@ -293,7 +293,7 @@ void CLOCK_SetClockDiv(clock_div_name_t div_name, uint32_t value)
     }
 
     /* Freeze clock configuration */
-    SYSCON->CLKUNLOCK |= SYSCON_CLKUNLOCK_UNLOCK_MASK;
+    SYSCON->CLKUNLOCK |= SYSCON_CLKUNLOCK_LOCK_MASK;
 }
 
 /* Get the clock divider value */
@@ -319,12 +319,12 @@ void CLOCK_HaltClockDiv(clock_div_name_t div_name)
     assert(div_name <= kCLOCK_DivMax);
 
     /* Unlock clock configuration */
-    SYSCON->CLKUNLOCK &= ~SYSCON_CLKUNLOCK_UNLOCK_MASK;
+    SYSCON->CLKUNLOCK &= ~SYSCON_CLKUNLOCK_LOCK_MASK;
 
     *pDivCtrl |= (1UL << 30U);
 
     /* Freeze clock configuration */
-    SYSCON->CLKUNLOCK |= SYSCON_CLKUNLOCK_UNLOCK_MASK;
+    SYSCON->CLKUNLOCK |= SYSCON_CLKUNLOCK_LOCK_MASK;
 }
 
 /* Initialize the FROHF to given frequency (48M,64M,96M,192M) */

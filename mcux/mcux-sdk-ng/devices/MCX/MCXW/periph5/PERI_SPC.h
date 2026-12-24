@@ -6,7 +6,7 @@
 **                          MCXW70ADMMP
 **
 **     Version:             rev. 1.0, 2026-01-09
-**     Build:               b260813
+**     Build:               b261030
 **
 **     Abstract:
 **         CMSIS Peripheral Access Layer for SPC
@@ -94,8 +94,7 @@ typedef struct {
   __IO uint32_t CNTRL;                             /**< SPC Regulator Control, offset: 0x14 */
        uint8_t RESERVED_1[4];
   __IO uint32_t LPREQ_CFG;                         /**< Low-Power Request Configuration, offset: 0x1C */
-  __IO uint32_t CFG;                               /**< SPC Configuration, offset: 0x20 */
-       uint8_t RESERVED_2[12];
+       uint8_t RESERVED_2[16];
   __IO uint32_t PD_STATUS[SPC_PD_STATUS_COUNT];    /**< SPC Power Domain Mode Status, array offset: 0x30, array step: 0x4 */
   __IO uint32_t SRAMCTL;                           /**< SRAM Control, offset: 0x40 */
        uint8_t RESERVED_3[28];
@@ -104,23 +103,23 @@ typedef struct {
   __IO uint32_t WAKEUP;                            /**< General Purpose Wake-up, offset: 0xE0 */
        uint8_t RESERVED_5[28];
   __IO uint32_t ACTIVE_CFG;                        /**< Active Power Mode Configuration, offset: 0x100 */
-  __IO uint32_t ACTIVE_CFG1;                       /**< Active Power Mode Configuration 1, offset: 0x104 */
+       uint8_t RESERVED_6[4];
   __IO uint32_t LP_CFG;                            /**< Low-Power Mode Configuration, offset: 0x108 */
   __IO uint32_t LP_CFG1;                           /**< Low Power Mode Configuration 1, offset: 0x10C */
   __IO uint32_t HP_CFG;                            /**< High Power Mode Configuration, offset: 0x110 */
-       uint8_t RESERVED_6[12];
+       uint8_t RESERVED_7[12];
   __IO uint32_t LPWKUP_DELAY;                      /**< Low Power Wake-Up Delay, offset: 0x120 */
   __IO uint32_t ACTIVE_VDELAY;                     /**< Active Voltage Trim Delay, offset: 0x124 */
-       uint8_t RESERVED_7[8];
+       uint8_t RESERVED_8[8];
   __IO uint32_t VD_STAT;                           /**< Voltage Detect Status, offset: 0x130 */
   __IO uint32_t VD_CORE_CFG;                       /**< Core Voltage Detect Configuration, offset: 0x134 */
   __IO uint32_t VD_VDD1P8_CFG;                     /**< VDD 1p8 Voltage Detect Configuration, offset: 0x138 */
   __IO uint32_t VD_IO_CFG;                         /**< IO Voltage Detect Configuration, offset: 0x13C */
   __IO uint32_t EVD_CFG;                           /**< External Voltage Domain Configuration, offset: 0x140 */
   __IO uint32_t VDD_GLITCH_DETECT_SC;              /**< Glitch Detect Status Control, offset: 0x144 */
-       uint8_t RESERVED_8[440];
+       uint8_t RESERVED_9[440];
   __IO uint32_t CORELDO_CFG;                       /**< LDO_CORE Configuration, offset: 0x300 */
-       uint8_t RESERVED_9[508];
+       uint8_t RESERVED_10[508];
   __IO uint32_t DCDC_CFG;                          /**< DCDC Configuration, offset: 0x500 */
 } SPC_Type;
 
@@ -206,14 +205,6 @@ typedef struct {
 #define SPC_SC_ISO_CLR_SHIFT                     (16U)
 /*! ISO_CLR - Isolation Clear Flags */
 #define SPC_SC_ISO_CLR(x)                        (((uint32_t)(((uint32_t)(x)) << SPC_SC_ISO_CLR_SHIFT)) & SPC_SC_ISO_CLR_MASK)
-
-#define SPC_SC_SWITCH_STATE_MASK                 (0x80000000U)
-#define SPC_SC_SWITCH_STATE_SHIFT                (31U)
-/*! SWITCH_STATE - Power Switch State
- *  0b0..Off
- *  0b1..On
- */
-#define SPC_SC_SWITCH_STATE(x)                   (((uint32_t)(((uint32_t)(x)) << SPC_SC_SWITCH_STATE_SHIFT)) & SPC_SC_SWITCH_STATE_MASK)
 /*! @} */
 
 /*! @name CNTRL - SPC Regulator Control */
@@ -274,42 +265,6 @@ typedef struct {
 #define SPC_LPREQ_CFG_LPREQOV(x)                 (((uint32_t)(((uint32_t)(x)) << SPC_LPREQ_CFG_LPREQOV_SHIFT)) & SPC_LPREQ_CFG_LPREQOV_MASK)
 /*! @} */
 
-/*! @name CFG - SPC Configuration */
-/*! @{ */
-
-#define SPC_CFG_INTG_PWSWTCH_SLEEP_EN_MASK       (0x1U)
-#define SPC_CFG_INTG_PWSWTCH_SLEEP_EN_SHIFT      (0U)
-/*! INTG_PWSWTCH_SLEEP_EN - Integrated Power Switch Sleep Enable
- *  0b0..Disable
- *  0b1..Enable
- */
-#define SPC_CFG_INTG_PWSWTCH_SLEEP_EN(x)         (((uint32_t)(((uint32_t)(x)) << SPC_CFG_INTG_PWSWTCH_SLEEP_EN_SHIFT)) & SPC_CFG_INTG_PWSWTCH_SLEEP_EN_MASK)
-
-#define SPC_CFG_INTG_PWSWTCH_WKUP_EN_MASK        (0x2U)
-#define SPC_CFG_INTG_PWSWTCH_WKUP_EN_SHIFT       (1U)
-/*! INTG_PWSWTCH_WKUP_EN - Integrated Power Switch Wake-up Enable
- *  0b0..Disable
- *  0b1..Enable
- */
-#define SPC_CFG_INTG_PWSWTCH_WKUP_EN(x)          (((uint32_t)(((uint32_t)(x)) << SPC_CFG_INTG_PWSWTCH_WKUP_EN_SHIFT)) & SPC_CFG_INTG_PWSWTCH_WKUP_EN_MASK)
-
-#define SPC_CFG_INTG_PWSWTCH_SLEEP_ACTIVE_EN_MASK (0x4U)
-#define SPC_CFG_INTG_PWSWTCH_SLEEP_ACTIVE_EN_SHIFT (2U)
-/*! INTG_PWSWTCH_SLEEP_ACTIVE_EN - Integrated Power Switch Active Enable
- *  0b0..Disable
- *  0b1..Enable
- */
-#define SPC_CFG_INTG_PWSWTCH_SLEEP_ACTIVE_EN(x)  (((uint32_t)(((uint32_t)(x)) << SPC_CFG_INTG_PWSWTCH_SLEEP_ACTIVE_EN_SHIFT)) & SPC_CFG_INTG_PWSWTCH_SLEEP_ACTIVE_EN_MASK)
-
-#define SPC_CFG_INTG_PWSWTCH_WKUP_ACTIVE_EN_MASK (0x8U)
-#define SPC_CFG_INTG_PWSWTCH_WKUP_ACTIVE_EN_SHIFT (3U)
-/*! INTG_PWSWTCH_WKUP_ACTIVE_EN - Integrated Power Switch Wake-up Enable
- *  0b0..Disable
- *  0b1..Enable
- */
-#define SPC_CFG_INTG_PWSWTCH_WKUP_ACTIVE_EN(x)   (((uint32_t)(((uint32_t)(x)) << SPC_CFG_INTG_PWSWTCH_WKUP_ACTIVE_EN_SHIFT)) & SPC_CFG_INTG_PWSWTCH_WKUP_ACTIVE_EN_MASK)
-/*! @} */
-
 /*! @name PD_STATUS - SPC Power Domain Mode Status */
 /*! @{ */
 
@@ -346,11 +301,11 @@ typedef struct {
 
 #define SPC_SRAMCTL_VSM_MASK                     (0x3U)
 #define SPC_SRAMCTL_VSM_SHIFT                    (0U)
-/*! VSM - Voltage Select Margin
+/*! VSM - Margin Selection control
  *  0b00..
  *  0b01..1.0 V
  *  0b10..1.1 V
- *  0b11..SRAM configured for 1.1 V operation
+ *  0b11..
  */
 #define SPC_SRAMCTL_VSM(x)                       (((uint32_t)(((uint32_t)(x)) << SPC_SRAMCTL_VSM_SHIFT)) & SPC_SRAMCTL_VSM_MASK)
 
@@ -378,7 +333,7 @@ typedef struct {
 #define SPC_HP_CNFG_CTRL_HP_REQ_EN_SHIFT         (0U)
 /*! HP_REQ_EN - High Power Request Enable
  *  0b0..High Power request Disable
- *  0b1..High power reqeust Enable
+ *  0b1..High power request Enable
  */
 #define SPC_HP_CNFG_CTRL_HP_REQ_EN(x)            (((uint32_t)(((uint32_t)(x)) << SPC_HP_CNFG_CTRL_HP_REQ_EN_SHIFT)) & SPC_HP_CNFG_CTRL_HP_REQ_EN_MASK)
 
@@ -425,7 +380,7 @@ typedef struct {
  *  0b00..
  *  0b01..Regulate to mid voltage (1.0 V)
  *  0b10..Regulate to normal voltage (1.1 V)
- *  0b11..Regulate to safe-mode voltage (1.15 V)
+ *  0b11..Regulate to safe-mode voltage (1.2 V)
  */
 #define SPC_ACTIVE_CFG_CORELDO_VDD_LVL(x)        (((uint32_t)(((uint32_t)(x)) << SPC_ACTIVE_CFG_CORELDO_VDD_LVL_SHIFT)) & SPC_ACTIVE_CFG_CORELDO_VDD_LVL_MASK)
 
@@ -475,9 +430,9 @@ typedef struct {
 
 #define SPC_ACTIVE_CFG_VDD_VD_DISABLE_MASK       (0x800000U)
 #define SPC_ACTIVE_CFG_VDD_VD_DISABLE_SHIFT      (23U)
-/*! VDD_VD_DISABLE - VDD Voltage Detect Disable
- *  0b0..Enable
- *  0b1..Disable
+/*! VDD_VD_DISABLE - VDD Voltage Detection Masking Disable
+ *  0b0..Mask enable
+ *  0b1..Mask disable
  */
 #define SPC_ACTIVE_CFG_VDD_VD_DISABLE(x)         (((uint32_t)(((uint32_t)(x)) << SPC_ACTIVE_CFG_VDD_VD_DISABLE_SHIFT)) & SPC_ACTIVE_CFG_VDD_VD_DISABLE_MASK)
 
@@ -522,15 +477,6 @@ typedef struct {
 #define SPC_ACTIVE_CFG_VDD1P8_LVDE(x)            (((uint32_t)(((uint32_t)(x)) << SPC_ACTIVE_CFG_VDD1P8_LVDE_SHIFT)) & SPC_ACTIVE_CFG_VDD1P8_LVDE_MASK)
 /*! @} */
 
-/*! @name ACTIVE_CFG1 - Active Power Mode Configuration 1 */
-/*! @{ */
-
-#define SPC_ACTIVE_CFG1_SOC_CNTRL_MASK           (0xFFFFFFFFU)
-#define SPC_ACTIVE_CFG1_SOC_CNTRL_SHIFT          (0U)
-/*! SOC_CNTRL - Active Config Chip Control */
-#define SPC_ACTIVE_CFG1_SOC_CNTRL(x)             (((uint32_t)(((uint32_t)(x)) << SPC_ACTIVE_CFG1_SOC_CNTRL_SHIFT)) & SPC_ACTIVE_CFG1_SOC_CNTRL_MASK)
-/*! @} */
-
 /*! @name LP_CFG - Low-Power Mode Configuration */
 /*! @{ */
 
@@ -548,7 +494,7 @@ typedef struct {
  *  0b00..
  *  0b01..Mid voltage (1.0 V)
  *  0b10..Normal voltage (1.1 V)
- *  0b11..Safe-mode voltage (1.15 V)
+ *  0b11..Safe-mode voltage (1.2 V)
  */
 #define SPC_LP_CFG_CORELDO_VDD_LVL(x)            (((uint32_t)(((uint32_t)(x)) << SPC_LP_CFG_CORELDO_VDD_LVL_SHIFT)) & SPC_LP_CFG_CORELDO_VDD_LVL_MASK)
 
@@ -673,7 +619,7 @@ typedef struct {
  *  0b00..
  *  0b01..Regulate to mid voltage (1.0 V)
  *  0b10..Regulate to normal voltage (1.1 V)
- *  0b11..Regulate to safe-mode voltage (1.15 V)
+ *  0b11..Regulate to safe-mode voltage (1.2 V)
  */
 #define SPC_HP_CFG_CORELDO_VDD_LVL(x)            (((uint32_t)(((uint32_t)(x)) << SPC_HP_CFG_CORELDO_VDD_LVL_SHIFT)) & SPC_HP_CFG_CORELDO_VDD_LVL_MASK)
 
