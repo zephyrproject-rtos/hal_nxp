@@ -938,4 +938,8 @@ status_t CLOCK_SetFLASHAccessCyclesForFreq(uint32_t system_freq_hz, run_mode_t m
 
 /*! @} */
 
+#ifdef __ZEPHYR__
+#include "fsl_clock_control_mrcc.h"
+#endif
+
 #endif /* _FSL_CLOCK_H_ */
