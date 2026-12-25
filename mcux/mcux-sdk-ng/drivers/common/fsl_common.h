@@ -58,7 +58,7 @@
 /*! @name Driver version */
 /*! @{ */
 /*! @brief common driver version. */
-#define FSL_COMMON_DRIVER_VERSION (MAKE_VERSION(2, 6, 8))
+#define FSL_COMMON_DRIVER_VERSION (MAKE_VERSION(2, 7, 0))
 /*! @} */
 
 /*! @name Debug console type definition. */
@@ -449,6 +449,12 @@ typedef int32_t status_t;
 #define SUPPRESS_FALL_THROUGH_WARNING()
 #endif
 
+/*! @brief Concatenate two tokens after expanding macro arguments. */
+#if !defined(MCUX_CONCAT)
+#define MCUX_CONCAT_(a, b) a##b
+#define MCUX_CONCAT(a, b) MCUX_CONCAT_(a, b)
+#endif
+
 /*!
  * @def MCUX_BUILD_ASSERT(cond, msg)
  *
@@ -470,7 +476,7 @@ typedef int32_t status_t;
 
 /* DSC/CodeWarrior: emulate static assertion via a typedef of an array. */
 #define MCUX_BUILD_ASSERT(cond, msg) \
-    typedef char build_assert_##__COUNTER__[(cond) ? 1 : -1]
+    typedef char MCUX_CONCAT(build_assert_, __COUNTER__)[(cond) ? 1 : -1]
 
 #else
 

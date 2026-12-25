@@ -253,7 +253,6 @@ enum _flexspi_read_sample_clk
 {
     kFLEXSPIReadSampleClk_LoopbackInternally      = 0U,
     kFLEXSPIReadSampleClk_LoopbackFromDqsPad      = 1U,
-    kFLEXSPIReadSampleClk_LoopbackFromSckPad      = 2U,
     kFLEXSPIReadSampleClk_ExternalInputFromDqsPad = 3U,
 };
 

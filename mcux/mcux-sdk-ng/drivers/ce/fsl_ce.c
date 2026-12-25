@@ -133,10 +133,10 @@ void CE_InitWithoutFirmware(void)
 
     MU_Init(MUA);
 #elif (defined(KW43_core0_SERIES) || defined(MCXW70_core0_SERIES))
-    /* Enable DSP RAM clock */
-    CLOCK_EnableClock(kCLOCK_Dsp_ramc0);
+    /* Enable LCE RAM clock */
+    CLOCK_EnableClock(kCLOCK_Ramc0);
     /* Enable LCE clock */
-    CLOCK_EnableClock(kCLOCK_Zenv_core);
+    CLOCK_EnableClock(kCLOCK_Lce);
     /*Enable MU clock */
     CLOCK_EnableClock(kCLOCK_Mu1);
 

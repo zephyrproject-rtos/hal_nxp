@@ -1,5 +1,11 @@
 # SPDIF
 
+## [2.0.12]
+
+- Bug Fixes
+  - Fixed SPDIF_Init() configuring the TXAUTOSYNC bit from `isRxAutoSync`; it now
+    uses `isTxAutoSync`, so Tx auto-sync can be configured independently of Rx.
+
 ## [2.0.11]
 
 - Bug Fixes

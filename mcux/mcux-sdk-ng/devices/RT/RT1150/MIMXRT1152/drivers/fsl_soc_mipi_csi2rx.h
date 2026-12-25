@@ -29,6 +29,7 @@
 extern "C" {
 #endif /* __cplusplus */
 
+#if !(defined(MIMXRT1151_SERIES))
 /*!
  * @brief Assert or deassert CSI2RX reset in system level.
  *
@@ -54,6 +55,7 @@ void MIPI_CSI2RX_InitInterface(MIPI_CSI2RX_Type *base, uint8_t tHsSettle_EscClk)
  * @note Don't call this function directly.
  */
 void MIPI_CSI2RX_DeinitInterface(MIPI_CSI2RX_Type *base);
+#endif
 
 /* @} */
 

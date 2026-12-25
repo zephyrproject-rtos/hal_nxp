@@ -10,7 +10,7 @@
 **                          KW43L43Z97MFT
 **
 **     Version:             rev. 1.0, 2020-05-12
-**     Build:               b260805
+**     Build:               b261030
 **
 **     Abstract:
 **         CMSIS Peripheral Access Layer for CMC
@@ -100,7 +100,7 @@
  */
 
 /** CMC - Size of Registers Arrays */
-#define CMC_PMCTRL_COUNT                          3u
+#define CMC_PMCTRL_COUNT                          2u
 #define CMC_MR_COUNT                              1u
 #define CMC_FM_COUNT                              1u
 #define CMC_SRAMDIS_COUNT                         1u
@@ -116,7 +116,7 @@ typedef struct {
   __IO uint32_t PMPROT;                            /**< Power Mode Protection, offset: 0x18 */
   __IO uint32_t GPMCTRL;                           /**< Global Power Mode Control, offset: 0x1C */
   __IO uint32_t PMCTRL[CMC_PMCTRL_COUNT];          /**< Power Mode Control, array offset: 0x20, array step: 0x4 */
-       uint8_t RESERVED_1[84];
+       uint8_t RESERVED_1[88];
   __I  uint32_t SRS;                               /**< System Reset Status, offset: 0x80 */
   __IO uint32_t RPC;                               /**< Reset Pin Control, offset: 0x84 */
   __IO uint32_t SSRS;                              /**< Sticky System Reset Status, offset: 0x88 */

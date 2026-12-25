@@ -1,18 +1,6 @@
 /*
 ** ###################################################################
-**     Processors:          MIMXRT2660CHPAA
-**                          MIMXRT2660CVVAA
-**                          MIMXRT2660DHPAA
-**                          MIMXRT2660DVVAA
-**                          MIMXRT2660XHP8A
-**                          MIMXRT2660XVV8A
-**                          MIMXRT2661CHPAA
-**                          MIMXRT2661CVVAA
-**                          MIMXRT2661DHPAA
-**                          MIMXRT2661DVVAA
-**                          MIMXRT2661XHP8A
-**                          MIMXRT2661XVV8A
-**                          MIMXRT2662AHP8A
+**     Processors:          MIMXRT2662AHP8A
 **                          MIMXRT2662AVV8A
 **                          MIMXRT2662CHPAA
 **                          MIMXRT2662CVVAA
@@ -31,8 +19,8 @@
 **                          MIMXRT2663XVV8A
 **                          MIMXRT2663XVVAA
 **
-**     Version:             rev. 1.0, 2024-11-05
-**     Build:               b260818
+**     Version:             rev. 1.0, 2026-11-02
+**     Build:               b261103
 **
 **     Abstract:
 **         CMSIS Peripheral Access Layer for DSI2_HOST_VID_IF
@@ -45,8 +33,8 @@
 **     mail:                 support@nxp.com
 **
 **     Revisions:
-**     - rev. 1.0 (2024-11-05)
-**         Initial version.
+**     - rev. 1.0 (2026-11-02)
+**         Initial version based on RM Rev1.
 **
 ** ###################################################################
 */
@@ -54,7 +42,7 @@
 /*!
  * @file PERI_DSI2_HOST_VID_IF.h
  * @version 1.0
- * @date 2024-11-05
+ * @date 2026-11-02
  * @brief CMSIS Peripheral Access Layer for DSI2_HOST_VID_IF
  *
  * CMSIS Peripheral Access Layer for DSI2_HOST_VID_IF
@@ -63,11 +51,7 @@
 #if !defined(PERI_DSI2_HOST_VID_IF_H_)
 #define PERI_DSI2_HOST_VID_IF_H_                 /**< Symbol preventing repeated inclusion */
 
-#if (defined(CPU_MIMXRT2660CHPAA) || defined(CPU_MIMXRT2660CVVAA) || defined(CPU_MIMXRT2660DHPAA) || defined(CPU_MIMXRT2660DVVAA) || defined(CPU_MIMXRT2660XHP8A) || defined(CPU_MIMXRT2660XVV8A))
-#include "MIMXRT2660_COMMON.h"
-#elif (defined(CPU_MIMXRT2661CHPAA) || defined(CPU_MIMXRT2661CVVAA) || defined(CPU_MIMXRT2661DHPAA) || defined(CPU_MIMXRT2661DVVAA) || defined(CPU_MIMXRT2661XHP8A) || defined(CPU_MIMXRT2661XVV8A))
-#include "MIMXRT2661_COMMON.h"
-#elif (defined(CPU_MIMXRT2662AHP8A) || defined(CPU_MIMXRT2662AVV8A) || defined(CPU_MIMXRT2662CHPAA) || defined(CPU_MIMXRT2662CVVAA) || defined(CPU_MIMXRT2662DHPAA) || defined(CPU_MIMXRT2662DVVAA) || defined(CPU_MIMXRT2662XHP8A) || defined(CPU_MIMXRT2662XVV8A))
+#if (defined(CPU_MIMXRT2662AHP8A) || defined(CPU_MIMXRT2662AVV8A) || defined(CPU_MIMXRT2662CHPAA) || defined(CPU_MIMXRT2662CVVAA) || defined(CPU_MIMXRT2662DHPAA) || defined(CPU_MIMXRT2662DVVAA) || defined(CPU_MIMXRT2662XHP8A) || defined(CPU_MIMXRT2662XVV8A))
 #include "MIMXRT2662_COMMON.h"
 #elif (defined(CPU_MIMXRT2663AHP8A) || defined(CPU_MIMXRT2663AVV8A) || defined(CPU_MIMXRT2663CHPAA) || defined(CPU_MIMXRT2663CVVAA) || defined(CPU_MIMXRT2663DHPAA) || defined(CPU_MIMXRT2663DVVAA) || defined(CPU_MIMXRT2663XHP8A) || defined(CPU_MIMXRT2663XHPAA) || defined(CPU_MIMXRT2663XVV8A) || defined(CPU_MIMXRT2663XVVAA))
 #include "MIMXRT2663_COMMON.h"
@@ -130,10 +114,8 @@ typedef struct {
        uint8_t RESERVED_0[4];
   __IO uint32_t VID_IRQ_STATUS;                    /**< Video Interrupt Request Status, offset: 0x34 */
   __IO uint32_t VID_IRQ_MASK;                      /**< Video Interrupt Request Mask, offset: 0x38 */
-#if 1 /*Header File Update Workaround*/
        uint8_t RESERVED_1[4];
-  __IO uint32_t CFG_VID_SAFE_MODE;                 /**< Video Safe Mode, offset: 0x40 */
-#endif
+  __IO uint32_t CFG_VID_SAFE_MODE;                 /**< Implementation-Specific Control Register, offset: 0x40 */
 } DSI2_HOST_VID_IF_Type;
 
 /* ----------------------------------------------------------------------------
@@ -418,6 +400,70 @@ typedef struct {
 #define DSI2_HOST_VID_IF_VID_IRQ_MASK_VID_MASK_CSR_PARITY_ERR_MASK (0x80000000U)
 #define DSI2_HOST_VID_IF_VID_IRQ_MASK_VID_MASK_CSR_PARITY_ERR_SHIFT (31U)
 #define DSI2_HOST_VID_IF_VID_IRQ_MASK_VID_MASK_CSR_PARITY_ERR(x) (((uint32_t)(((uint32_t)(x)) << DSI2_HOST_VID_IF_VID_IRQ_MASK_VID_MASK_CSR_PARITY_ERR_SHIFT)) & DSI2_HOST_VID_IF_VID_IRQ_MASK_VID_MASK_CSR_PARITY_ERR_MASK)
+/*! @} */
+
+/*! @name CFG_VID_SAFE_MODE - Implementation-Specific Control Register */
+/*! @{ */
+
+#define DSI2_HOST_VID_IF_CFG_VID_SAFE_MODE_BIT1_MASK (0x2U)
+#define DSI2_HOST_VID_IF_CFG_VID_SAFE_MODE_BIT1_SHIFT (1U)
+/*! BIT1 - Bit 1 */
+#define DSI2_HOST_VID_IF_CFG_VID_SAFE_MODE_BIT1(x) (((uint32_t)(((uint32_t)(x)) << DSI2_HOST_VID_IF_CFG_VID_SAFE_MODE_BIT1_SHIFT)) & DSI2_HOST_VID_IF_CFG_VID_SAFE_MODE_BIT1_MASK)
+
+#define DSI2_HOST_VID_IF_CFG_VID_SAFE_MODE_BIT2_MASK (0x4U)
+#define DSI2_HOST_VID_IF_CFG_VID_SAFE_MODE_BIT2_SHIFT (2U)
+/*! BIT2 - Bit 2 */
+#define DSI2_HOST_VID_IF_CFG_VID_SAFE_MODE_BIT2(x) (((uint32_t)(((uint32_t)(x)) << DSI2_HOST_VID_IF_CFG_VID_SAFE_MODE_BIT2_SHIFT)) & DSI2_HOST_VID_IF_CFG_VID_SAFE_MODE_BIT2_MASK)
+
+#define DSI2_HOST_VID_IF_CFG_VID_SAFE_MODE_BIT8_MASK (0x100U)
+#define DSI2_HOST_VID_IF_CFG_VID_SAFE_MODE_BIT8_SHIFT (8U)
+/*! BIT8 - Bit 8 */
+#define DSI2_HOST_VID_IF_CFG_VID_SAFE_MODE_BIT8(x) (((uint32_t)(((uint32_t)(x)) << DSI2_HOST_VID_IF_CFG_VID_SAFE_MODE_BIT8_SHIFT)) & DSI2_HOST_VID_IF_CFG_VID_SAFE_MODE_BIT8_MASK)
+
+#define DSI2_HOST_VID_IF_CFG_VID_SAFE_MODE_BIT9_MASK (0x200U)
+#define DSI2_HOST_VID_IF_CFG_VID_SAFE_MODE_BIT9_SHIFT (9U)
+/*! BIT9 - Bit 9 */
+#define DSI2_HOST_VID_IF_CFG_VID_SAFE_MODE_BIT9(x) (((uint32_t)(((uint32_t)(x)) << DSI2_HOST_VID_IF_CFG_VID_SAFE_MODE_BIT9_SHIFT)) & DSI2_HOST_VID_IF_CFG_VID_SAFE_MODE_BIT9_MASK)
+
+#define DSI2_HOST_VID_IF_CFG_VID_SAFE_MODE_BIT10_MASK (0x400U)
+#define DSI2_HOST_VID_IF_CFG_VID_SAFE_MODE_BIT10_SHIFT (10U)
+/*! BIT10 - Bit 10 */
+#define DSI2_HOST_VID_IF_CFG_VID_SAFE_MODE_BIT10(x) (((uint32_t)(((uint32_t)(x)) << DSI2_HOST_VID_IF_CFG_VID_SAFE_MODE_BIT10_SHIFT)) & DSI2_HOST_VID_IF_CFG_VID_SAFE_MODE_BIT10_MASK)
+
+#define DSI2_HOST_VID_IF_CFG_VID_SAFE_MODE_BIT11_MASK (0x800U)
+#define DSI2_HOST_VID_IF_CFG_VID_SAFE_MODE_BIT11_SHIFT (11U)
+/*! BIT11 - Bit 11 */
+#define DSI2_HOST_VID_IF_CFG_VID_SAFE_MODE_BIT11(x) (((uint32_t)(((uint32_t)(x)) << DSI2_HOST_VID_IF_CFG_VID_SAFE_MODE_BIT11_SHIFT)) & DSI2_HOST_VID_IF_CFG_VID_SAFE_MODE_BIT11_MASK)
+
+#define DSI2_HOST_VID_IF_CFG_VID_SAFE_MODE_BIT12_MASK (0x1000U)
+#define DSI2_HOST_VID_IF_CFG_VID_SAFE_MODE_BIT12_SHIFT (12U)
+/*! BIT12 - Bit 12 */
+#define DSI2_HOST_VID_IF_CFG_VID_SAFE_MODE_BIT12(x) (((uint32_t)(((uint32_t)(x)) << DSI2_HOST_VID_IF_CFG_VID_SAFE_MODE_BIT12_SHIFT)) & DSI2_HOST_VID_IF_CFG_VID_SAFE_MODE_BIT12_MASK)
+
+#define DSI2_HOST_VID_IF_CFG_VID_SAFE_MODE_BIT16_MASK (0x10000U)
+#define DSI2_HOST_VID_IF_CFG_VID_SAFE_MODE_BIT16_SHIFT (16U)
+/*! BIT16 - Bit 16 */
+#define DSI2_HOST_VID_IF_CFG_VID_SAFE_MODE_BIT16(x) (((uint32_t)(((uint32_t)(x)) << DSI2_HOST_VID_IF_CFG_VID_SAFE_MODE_BIT16_SHIFT)) & DSI2_HOST_VID_IF_CFG_VID_SAFE_MODE_BIT16_MASK)
+
+#define DSI2_HOST_VID_IF_CFG_VID_SAFE_MODE_BIT17_MASK (0x20000U)
+#define DSI2_HOST_VID_IF_CFG_VID_SAFE_MODE_BIT17_SHIFT (17U)
+/*! BIT17 - Bit 17 */
+#define DSI2_HOST_VID_IF_CFG_VID_SAFE_MODE_BIT17(x) (((uint32_t)(((uint32_t)(x)) << DSI2_HOST_VID_IF_CFG_VID_SAFE_MODE_BIT17_SHIFT)) & DSI2_HOST_VID_IF_CFG_VID_SAFE_MODE_BIT17_MASK)
+
+#define DSI2_HOST_VID_IF_CFG_VID_SAFE_MODE_BIT18_MASK (0x40000U)
+#define DSI2_HOST_VID_IF_CFG_VID_SAFE_MODE_BIT18_SHIFT (18U)
+/*! BIT18 - Bit 18 */
+#define DSI2_HOST_VID_IF_CFG_VID_SAFE_MODE_BIT18(x) (((uint32_t)(((uint32_t)(x)) << DSI2_HOST_VID_IF_CFG_VID_SAFE_MODE_BIT18_SHIFT)) & DSI2_HOST_VID_IF_CFG_VID_SAFE_MODE_BIT18_MASK)
+
+#define DSI2_HOST_VID_IF_CFG_VID_SAFE_MODE_BIT19_MASK (0x80000U)
+#define DSI2_HOST_VID_IF_CFG_VID_SAFE_MODE_BIT19_SHIFT (19U)
+/*! BIT19 - Bit 19 */
+#define DSI2_HOST_VID_IF_CFG_VID_SAFE_MODE_BIT19(x) (((uint32_t)(((uint32_t)(x)) << DSI2_HOST_VID_IF_CFG_VID_SAFE_MODE_BIT19_SHIFT)) & DSI2_HOST_VID_IF_CFG_VID_SAFE_MODE_BIT19_MASK)
+
+#define DSI2_HOST_VID_IF_CFG_VID_SAFE_MODE_BIT31_MASK (0x80000000U)
+#define DSI2_HOST_VID_IF_CFG_VID_SAFE_MODE_BIT31_SHIFT (31U)
+/*! BIT31 - Bit 31 */
+#define DSI2_HOST_VID_IF_CFG_VID_SAFE_MODE_BIT31(x) (((uint32_t)(((uint32_t)(x)) << DSI2_HOST_VID_IF_CFG_VID_SAFE_MODE_BIT31_SHIFT)) & DSI2_HOST_VID_IF_CFG_VID_SAFE_MODE_BIT31_MASK)
 /*! @} */
 
 

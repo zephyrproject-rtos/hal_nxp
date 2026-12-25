@@ -1,6 +1,8 @@
 /*
 ** ###################################################################
-**     Processors:          MIMXRT1151DHM8B
+**     Processors:          MIMXRT1151CHM8B
+**                          MIMXRT1151CVM8B
+**                          MIMXRT1151DHM8B
 **                          MIMXRT1151DVM8B
 **                          MIMXRT1151XHM8B
 **                          MIMXRT1151XVM8B
@@ -11,9 +13,9 @@
 **                          Keil ARM C/C++ Compiler
 **                          MCUXpresso Compiler
 **
-**     Reference manual:    IMXRT1150RM, Rev 1, 01/2026
-**     Version:             rev. 0.2, 2026-02-26
-**     Build:               b260622
+**     Reference manual:    IMXRT1150RM, Rev 1.1, 10/2026
+**     Version:             rev. 0.3, 2026-10-23
+**     Build:               b261029
 **
 **     Abstract:
 **         Provides a system configuration function and a global variable that
@@ -32,6 +34,8 @@
 **         Initial version.
 **     - rev. 0.2 (2026-02-26)
 **         Update header file based on RM Rev1.
+**     - rev. 0.3 (2026-10-23)
+**         Update header file based on RM Rev1.1.
 **
 ** ###################################################################
 */
@@ -39,7 +43,7 @@
 /*!
  * @file MIMXRT1151
  * @version 1.0
- * @date 2026-06-22
+ * @date 2026-10-29
  * @brief Device specific configuration file for MIMXRT1151 (header file)
  *
  * Provides a system configuration function and a global variable that contains

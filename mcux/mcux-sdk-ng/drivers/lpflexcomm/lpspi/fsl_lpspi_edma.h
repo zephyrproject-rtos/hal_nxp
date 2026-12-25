@@ -1,5 +1,5 @@
 /*
- * Copyright 2022, 2025 NXP
+ * Copyright 2022, 2025-2026 NXP
  * All rights reserved.
  *
  * SPDX-License-Identifier: BSD-3-Clause
@@ -22,7 +22,7 @@
 /*! @name Driver version */
 /*! @{ */
 /*! @brief LPSPI EDMA driver version. */
-#define FSL_LPSPI_EDMA_DRIVER_VERSION (MAKE_VERSION(2, 1, 4))
+#define FSL_LPSPI_EDMA_DRIVER_VERSION (MAKE_VERSION(2, 1, 5))
 /*! @} */
 
 /*!
@@ -84,6 +84,8 @@ struct _lpspi_master_edma_handle
     edma_handle_t *edmaTxDataToTxRegHandle;         /*!<edma_handle_t handle point used for TxData to TxReg buff */
 
     edma_tcd_t lpspiSoftwareTCD[6];                 /*!<SoftwareTCD, internal used */
+
+    uint8_t pinCfg;                                 /*!< Saved CFGR1 PINCFG value for half-duplex receive restore. */
 };
 
 /*! @brief LPSPI slave eDMA transfer handle structure used for transactional API.*/

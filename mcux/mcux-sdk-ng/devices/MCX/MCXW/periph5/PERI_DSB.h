@@ -6,7 +6,7 @@
 **                          MCXW70ADMMP
 **
 **     Version:             rev. 1.0, 2026-01-09
-**     Build:               b260813
+**     Build:               b261030
 **
 **     Abstract:
 **         CMSIS Peripheral Access Layer for DSB
@@ -204,8 +204,8 @@ typedef struct {
 #define DSB_WMC_WMRK_MASK                        (0xFU)
 #define DSB_WMC_WMRK_SHIFT                       (0U)
 /*! WMRK - Watermark
- *  0b0000..Disables
- *  0b0001..Enables
+ *  0b0000..[WMRK] = 0
+ *  0b0001-0b1111..[WMRK] > 0
  */
 #define DSB_WMC_WMRK(x)                          (((uint32_t)(((uint32_t)(x)) << DSB_WMC_WMRK_SHIFT)) & DSB_WMC_WMRK_MASK)
 

@@ -22,7 +22,7 @@
 
 /*! @name Driver version */
 /*! @{ */
-#define FSL_RTC_DRIVER_VERSION (MAKE_VERSION(2, 0, 1)) /*!< Version 2.0.1 */
+#define FSL_RTC_DRIVER_VERSION (MAKE_VERSION(2, 0, 2)) /*!< Version 2.0.2 */
 /*! @} */
 
 /*! @name RTC tamper */
@@ -355,6 +355,7 @@ status_t RTC_StopTimer(RTC_Type *base);
  *
  * Validates the provided date and time before setting. If the input is invalid,
  * an error status is returned.
+ * Supply the weekday that matches the date for hardware weekday alarm matching.
  *
  * @param base RTC peripheral base address.
  * @param datetime Pointer to the rtc_datetime_t structure containing the new date and time.
@@ -365,6 +366,9 @@ status_t RTC_SetDatetime(RTC_Type *base, const rtc_datetime_t *datetime);
 
 /*!
  * @brief Retrieves the current RTC date and time.
+ *
+ * Calculates the weekday from the calendar date (Sunday = 0) because
+ * the hardware weekday field is write-only.
  *
  * @param base RTC peripheral base address.
  * @param datetime Pointer to the rtc_datetime_t structure to store the current date and time.

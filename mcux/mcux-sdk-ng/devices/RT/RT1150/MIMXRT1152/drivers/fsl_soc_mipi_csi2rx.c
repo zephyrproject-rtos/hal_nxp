@@ -27,6 +27,7 @@
  * Code
  ******************************************************************************/
 
+#if !(defined(MIMXRT1151_SERIES))
 void MIPI_CSI2RX_SoftwareReset(MIPI_CSI2RX_Type *base, bool reset)
 {
     if (reset)
@@ -69,3 +70,4 @@ void MIPI_CSI2RX_DeinitInterface(MIPI_CSI2RX_Type *base)
     /* Pixel link control */
     VIDEO_MUX->PLM_CTRL.RW = 0U;
 }
+#endif

@@ -18,7 +18,7 @@
 /*******************************************************************************
  * Definitions
  ******************************************************************************/
-#define FSL_PWT_DRIVER_VERSION (MAKE_VERSION(2, 0, 3)) /*!< Version 2.0.3 */
+#define FSL_PWT_DRIVER_VERSION (MAKE_VERSION(2, 0, 4)) /*!< Version 2.0.4 */
 
 /*! @brief PWT clock source selection */
 typedef enum _pwt_clock_source
@@ -334,7 +334,9 @@ static inline void PWT_StopTimer(PWT_Type *base)
 static inline uint16_t PWT_GetCurrentTimerCount(PWT_Type *base)
 {
 #if defined(FSL_FEATURE_PWT_REG_WIDTH) && (FSL_FEATURE_PWT_REG_WIDTH == 32)
-    return (uint16_t)((base->R2 & (PWT_R2_PWTCH_MASK | PWT_R2_PWTCL_MASK)) >> PWT_R2_PWTCH_SHIFT);
+    uint32_t reg = base->R2;
+    return (uint16_t)((((reg & PWT_R2_PWTCH_MASK) >> PWT_R2_PWTCH_SHIFT) << 8U) |
+                      ((reg & PWT_R2_PWTCL_MASK) >> PWT_R2_PWTCL_SHIFT));
 #else
     return ((uint16_t)(((uint16_t)base->CNTH << 8))) | base->CNTL;
 #endif
@@ -351,7 +353,9 @@ static inline uint16_t PWT_GetCurrentTimerCount(PWT_Type *base)
 static inline uint16_t PWT_ReadPositivePulseWidth(PWT_Type *base)
 {
 #if defined(FSL_FEATURE_PWT_REG_WIDTH) && (FSL_FEATURE_PWT_REG_WIDTH == 32)
-    return (uint16_t)((base->R1 & (PWT_R1_PPWH_MASK | PWT_R1_PPWL_MASK)) >> PWT_R1_PPWH_SHIFT);
+    uint32_t reg = base->R1;
+    return (uint16_t)((((reg & PWT_R1_PPWH_MASK) >> PWT_R1_PPWH_SHIFT) << 8U) |
+                      ((reg & PWT_R1_PPWL_MASK) >> PWT_R1_PPWL_SHIFT));
 #else
     return ((uint16_t)(((uint16_t)base->PPH) << 8)) | base->PPL;
 #endif
@@ -369,7 +373,9 @@ static inline uint16_t PWT_ReadPositivePulseWidth(PWT_Type *base)
 static inline uint16_t PWT_ReadNegativePulseWidth(PWT_Type *base)
 {
 #if defined(FSL_FEATURE_PWT_REG_WIDTH) && (FSL_FEATURE_PWT_REG_WIDTH == 32)
-    return (uint16_t)((base->R2 & (PWT_R2_NPWH_MASK | PWT_R2_NPWL_MASK)) >> PWT_R2_NPWH_SHIFT);
+    uint32_t reg = base->R2;
+    return (uint16_t)((((reg & PWT_R2_NPWH_MASK) >> PWT_R2_NPWH_SHIFT) << 8U) |
+                      ((reg & PWT_R2_NPWL_MASK) >> PWT_R2_NPWL_SHIFT));
 #else
     return ((uint16_t)(((uint16_t)base->NPH) << 8)) | base->NPL;
 #endif

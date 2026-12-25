@@ -1,5 +1,5 @@
 /*
- * Copyright 2020 NXP
+ * Copyright 2020, 2026 NXP
  * All rights reserved.
  *
  * SPDX-License-Identifier: BSD-3-Clause
@@ -202,7 +202,7 @@ void QSCI_TransferCreateHandleEDMA(QSCI_Type *base,
                               QSCI_TransferReceiveEDMACallback, psHandle);
 
     /* Set QSCI_TransferDMAHandleIRQ as QSCI IRQ handler */
-    s_pfQsciIsr               = QSCI_TransferDMAHandleIRQ;
+    s_pfQsciIsr[instance]     = &QSCI_TransferDMAHandleIRQ;
     s_psQsciHandles[instance] = (void *)psHandle;
 
     /* Enable TXIDLE IRQ. */

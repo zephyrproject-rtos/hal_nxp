@@ -31,8 +31,8 @@
 **                          MIMXRT2663XVV8A
 **                          MIMXRT2663XVVAA
 **
-**     Version:             rev. 1.0, 2024-11-05
-**     Build:               b260818
+**     Version:             rev. 1.0, 2026-11-02
+**     Build:               b261103
 **
 **     Abstract:
 **         CMSIS Peripheral Access Layer for SINC
@@ -45,8 +45,8 @@
 **     mail:                 support@nxp.com
 **
 **     Revisions:
-**     - rev. 1.0 (2024-11-05)
-**         Initial version.
+**     - rev. 1.0 (2026-11-02)
+**         Initial version based on RM Rev1.
 **
 ** ###################################################################
 */
@@ -54,7 +54,7 @@
 /*!
  * @file PERI_SINC.h
  * @version 1.0
- * @date 2024-11-05
+ * @date 2026-11-02
  * @brief CMSIS Peripheral Access Layer for SINC
  *
  * CMSIS Peripheral Access Layer for SINC
@@ -235,16 +235,6 @@ typedef struct {
  */
 #define SINC_MCR_STRIG3(x)                       (((uint32_t)(((uint32_t)(x)) << SINC_MCR_STRIG3_SHIFT)) & SINC_MCR_STRIG3_MASK)
 
-#if 1 /*Header File Update Workaround*/
-#define SINC_MCR_DOZEN_MASK                      (0x400U)
-#define SINC_MCR_DOZEN_SHIFT                     (10U)
-/*! DOZEN - Doze Enable
- *  0b0..Enables
- *  0b1..Disables
- */
-#define SINC_MCR_DOZEN(x)                        (((uint32_t)(((uint32_t)(x)) << SINC_MCR_DOZEN_SHIFT)) & SINC_MCR_DOZEN_MASK)
-#endif
-
 #define SINC_MCR_RST_MASK                        (0x2000U)
 #define SINC_MCR_RST_SHIFT                       (13U)
 /*! RST - Software Reset
@@ -255,7 +245,7 @@ typedef struct {
 
 #define SINC_MCR_MEN_MASK                        (0x8000U)
 #define SINC_MCR_MEN_SHIFT                       (15U)
-/*! MEN - Master Enable
+/*! MEN - Controller Enable
  *  0b0..Disables
  *  0b1..Enables
  */

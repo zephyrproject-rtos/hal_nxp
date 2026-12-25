@@ -22,7 +22,7 @@
 /*! @name Driver version */
 /*! @{ */
 /*! @brief UART driver version. */
-#define FSL_UART_DRIVER_VERSION (MAKE_VERSION(2, 5, 3))
+#define FSL_UART_DRIVER_VERSION (MAKE_VERSION(2, 5, 4))
 /*! @} */
 
 /*! @brief Retry times for waiting flag. */
@@ -231,7 +231,7 @@ extern void *s_uartHandle[];
 extern const IRQn_Type s_uartIRQ[];
 
 /*! Pointer to uart IRQ handler for each instance. */
-extern uart_isr_t s_uartIsr;
+extern uart_isr_t s_uartIsr[];
 
 /*******************************************************************************
  * API

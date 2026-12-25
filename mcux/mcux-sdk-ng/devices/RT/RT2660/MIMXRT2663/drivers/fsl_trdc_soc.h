@@ -510,7 +510,7 @@ typedef enum _trdc_mbc_block {
 #define TRDC_DOMAIN_ASSIGNMENT_OFFSET 0x700UL
 #define TRDC_MBC_OFFSET(x)            0x10000UL /* Different TRDC instance may have different offset. */
 #define TRDC_MBC_ARRAY_STEP           0x1000UL
-#define TRDC_MRC_OFFSET(x)            (((x) == (void *)CMPT__TRDC) ? (0x11000UL) : (((x) == (void *)MAIN__TRDC) ? (0x12000UL) : 0U))
+#define TRDC_MRC_OFFSET(x)            (((x) == (void *)CMPT__TRDC_MGR) ? (0x11000UL) : (((x) == (void *)MAIN__TRDC_MGR) ? (0x12000UL) : 0U))
 #define TRDC_MRC_ARRAY_STEP           0x800UL
 
 /*!@brief Some macros are only defined for TRDC_SOC*/

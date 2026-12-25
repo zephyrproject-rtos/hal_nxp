@@ -1207,6 +1207,9 @@ typedef enum _clock_gate_value
         kCLOCK_IpInvalid, kCLOCK_Flexio1, kCLOCK_Flexio2, kCLOCK_Flexio3, kCLOCK_Flexio4, \
     }
 
+/*! @brief Clock ip name array for USDHC. */
+#define USDHC_CLOCKS {kCLOCK_IpInvalid, kCLOCK_Usdhc1, kCLOCK_Usdhc2, kCLOCK_Usdhc3}
+
 /*! @brief Clock ip name array for XSPI. */
 #define XSPI_CLOCKS                    \
     {                                     \

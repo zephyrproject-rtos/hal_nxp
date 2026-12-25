@@ -5,6 +5,7 @@
  * SPDX-License-Identifier: BSD-3-Clause
  */
 
+#include "fsl_run_bootloader.h"
 #include "fsl_flash_api.h"
 #include "fsl_lpspi_flash.h"
 #include "fsl_kb_api.h"
@@ -18,6 +19,14 @@
 #ifndef FSL_COMPONENT_ID
 #define FSL_COMPONENT_ID "driver.romapi"
 #endif
+
+/*
+ * FMU flash alias bit (bit 28). The FMU exposes the flash at two aliases that
+ * differ only by this bit; clearing it normalizes an address to the primary
+ * alias that the flash descriptors (blockBase/pflashIfr0Start) are expressed in,
+ * so range checks compare like-for-like. Replaces the former 0xEFFFFFFF magic.
+ */
+#define FLASH_FMU_ALIAS_MASK (0x10000000U)
 
 /*
  *!@brief Structure of version property.
@@ -46,14 +55,13 @@ typedef union StandardVersion
  */
 typedef struct BootloaderTree
 {
-    void (*runBootloader)(void *arg);                       /*!< Function to start the bootloader executing.*/
+    void (*runBootloader)(uint32_t *arg);                   /*!< Function to start the bootloader executing.*/
     const flash_driver_interface_t *flashDriver;            /*!< Internal Flash driver API.*/
     const kb_interface_t *kbApi;                            /*!< Bootloader API.*/
     const nboot_interface_t *nbootAuthenticate;             /*!< Image authentication API.*/
     const lpspi_flash_driver_interface_t *lpspiFlashDriver; /*!< Internal Flash driver API.*/
     standard_version_t version;                             /*!< Bootloader version number.*/
     const char *copyright;                                  /*!< Copyright string.*/
-    uint32_t reserved0;                                     /*!< Reserved for factory use.*/
 } bootloader_tree_t;
 
 /*******************************************************************************
@@ -62,14 +70,43 @@ typedef struct BootloaderTree
 static status_t flash_check_param(
     flash_config_t *config, FMU_Type *base, uint32_t start, uint32_t lengthInBytes, uint32_t alignmentBaseline);
 
+static void flash_copy_tail(uint32_t *dstWords, const uint32_t *srcWords, uint32_t extraBytes);
+
 /*******************************************************************************
  * Variables
  ******************************************************************************/
+/*
+ * Fixed address of the ROM API tree. The ROM places the bootloader_tree_t instance at
+ * this read-only address.
+ */
 #define BOOTLOADER_API_TREE_POINTER ((bootloader_tree_t *)0x14847000u)
 
 /*******************************************************************************
  * Code
  ******************************************************************************/
+static void flash_copy_tail(uint32_t *dstWords, const uint32_t *srcWords, uint32_t extraBytes)
+{
+    /*
+     * memcpy expects void* arguments. The union aliasing below converts the
+     * uint32_t* buffers to void* without triggering MISRA pointer-conversion
+     * diagnostics, keeping this logic in one place for both program paths.
+     */
+    union
+    {
+        const uint32_t *words;
+        const void *raw;
+    } srcPtr;
+    union
+    {
+        uint32_t *words;
+        void *raw;
+    } dstPtr;
+
+    srcPtr.words = srcWords;
+    dstPtr.words = dstWords;
+
+    (void)memcpy(dstPtr.raw, srcPtr.raw, extraBytes);
+}
 
 /******************************************************
  * Flash driver
@@ -99,11 +136,21 @@ status_t FLASH_Erase(flash_config_t *config, FMU_Type *base, uint32_t start, uin
     assert(NULL != config);
     assert(NULL != base);
 
-    /* Clear flash cache before every erase to prevent the possibility of returning stale data */
-    MCM->CPCR2 |= MCM_CPCR2_CCBC_MASK;
+    status_t status = kStatus_Fail;
 
-    status_t status;
-    status = BOOTLOADER_API_TREE_POINTER->flashDriver->flash_erase_sector(config, base, start, lengthInBytes, key);
+    /* Validate address range/alignment the same way the program paths do. */
+    status = flash_check_param(config, base, start, lengthInBytes, FSL_FEATURE_FLASH_PFLASH_SECTOR_SIZE);
+    if (status == kStatus_FLASH_Success)
+    {
+        /* Clear flash cache before every erase to prevent the possibility of returning stale data */
+        MCM->CPCR2 |= MCM_CPCR2_CCBC_MASK;
+
+        status = BOOTLOADER_API_TREE_POINTER->flashDriver->flash_erase_sector(config, base, start, lengthInBytes, key);
+    }
+    else
+    {
+        ; /* Do nothing */
+    }
 
     return status;
 }
@@ -123,7 +170,7 @@ status_t FLASH_Program(flash_config_t *config, FMU_Type *base, uint32_t start, u
     status = flash_check_param(config, base, start, lengthInBytes, FSL_FEATURE_FLASH_PFLASH_PHRASE_SIZE);
     if (status == kStatus_FLASH_Success)
     {
-        /* Clear flash cache before every erase to prevent the possibility of returning stale data */
+        /* Clear flash cache before every program to prevent the possibility of returning stale data */
         MCM->CPCR2 |= MCM_CPCR2_CCBC_MASK;
         /* Align length to whole phrase */
         uint32_t alignedLength = ALIGN_DOWN(lengthInBytes, sizeof(uint8_t) * FSL_FEATURE_FLASH_PFLASH_PHRASE_SIZE);
@@ -159,21 +206,7 @@ status_t FLASH_Program(flash_config_t *config, FMU_Type *base, uint32_t start, u
             uint32_t extraData[4] = {0xFFFFFFFFu, 0xFFFFFFFFu, 0xFFFFFFFFu, 0xFFFFFFFFu};
 
             /* Copy extra bytes to phrase buffer */
-            union
-            {
-                uint32_t *src;
-                const void *srcVoid;
-            } srcPtr;
-            srcPtr.src = srcWord;
-
-            union
-            {
-                uint32_t *xData;
-                void *xDataVoid;
-            } xDataPtr;
-            xDataPtr.xData = (uint32_t *)&extraData[0];
-
-            (void)memcpy(xDataPtr.xDataVoid, srcPtr.srcVoid, extraBytes);
+            flash_copy_tail(&extraData[0], srcWord, extraBytes);
 
             status = BOOTLOADER_API_TREE_POINTER->flashDriver->flash_program_phrase(
                 config, base, start, extraData, FSL_FEATURE_FLASH_PFLASH_PHRASE_SIZE);
@@ -203,9 +236,9 @@ status_t FLASH_ProgramPage(
     status = flash_check_param(config, base, start, lengthInBytes, FSL_FEATURE_FLASH_PFLASH_PAGE_SIZE);
     if (status == kStatus_FLASH_Success)
     {
-        /* Clear flash cache before every erase to prevent the possibility of returning stale data */
+        /* Clear flash cache before every program to prevent the possibility of returning stale data */
         MCM->CPCR2 |= MCM_CPCR2_CCBC_MASK;
-        /* Align length to whole phrase. */
+        /* Align length to whole page. */
         uint32_t alignedLength = ALIGN_DOWN(lengthInBytes, sizeof(uint8_t) * FSL_FEATURE_FLASH_PFLASH_PAGE_SIZE);
         uint32_t extraBytes    = lengthInBytes - alignedLength;
         uint32_t *srcWord      = (uint32_t *)(uintptr_t)src;
@@ -243,21 +276,7 @@ status_t FLASH_ProgramPage(
                 0xFFFFFFFFu, 0xFFFFFFFFu, 0xFFFFFFFFu, 0xFFFFFFFFu, 0xFFFFFFFFu, 0xFFFFFFFFu, 0xFFFFFFFFu, 0xFFFFFFFFu};
 
             /* Copy extra bytes to page buffer. */
-            union
-            {
-                uint32_t *src;
-                const void *srcVoid;
-            } srcPtr;
-            srcPtr.src = srcWord;
-
-            union
-            {
-                uint32_t *xData;
-                void *xDataVoid;
-            } xDataPtr;
-            xDataPtr.xData = (uint32_t *)&extraData[0];
-
-            (void)memcpy(xDataPtr.xDataVoid, srcPtr.srcVoid, extraBytes);
+            flash_copy_tail(&extraData[0], srcWord, extraBytes);
 
             status = BOOTLOADER_API_TREE_POINTER->flashDriver->flash_program_page(config, base, start, extraData,
                                                                                   FSL_FEATURE_FLASH_PFLASH_PAGE_SIZE);
@@ -381,6 +400,17 @@ status_t FLASH_GetProperty(flash_config_t *config, flash_property_tag_t whichPro
 
     return status;
 }
+
+/*!
+ * @brief Returns the flash driver API version number reported by the ROM.
+ */
+uint32_t FLASH_GetVersion(void)
+{
+    assert(NULL != BOOTLOADER_API_TREE_POINTER);
+
+    return BOOTLOADER_API_TREE_POINTER->flashDriver->version;
+}
+
 #if defined(__IAR_SYSTEMS_ICC__)
 __ramfunc
 #elif defined(__GNUC__)
@@ -445,12 +475,12 @@ static status_t flash_check_param(
         status = kStatus_FLASH_Success;
     }
 #if defined(RF_FMU)
-    else if ((config == NULL) || (base == NULL) || ((base != FMU0) && (base != RF_FMU)) || (0u == alignmentBaseline))
+    else if (((base != FMU0) && (base != RF_FMU)) || (0u == alignmentBaseline))
     {
         status = kStatus_FLASH_InvalidArgument;
     }
 #else
-    else if ((config == NULL) || (base == NULL) || (base != FMU0) || (0u == alignmentBaseline))
+    else if ((base != FMU0) || (0u == alignmentBaseline))
     {
         status = kStatus_FLASH_InvalidArgument;
     }
@@ -462,7 +492,13 @@ static status_t flash_check_param(
     }
     else
     {
-        start = start & 0xEFFFFFFFU;
+        /*
+         * Mask off bit 28, the FMU alias bit that selects the non-cacheable
+         * flash alias. The range checks below are performed against the
+         * descriptor base addresses, which use the primary (bit-28 clear)
+         * address space.
+         */
+        start = start & ~FLASH_FMU_ALIAS_MASK;
 
         if (base == FMU0)
         {
@@ -636,54 +672,78 @@ void SPI_EepromFinalize(void)
  * Bootloader API
  *******************************************************************************/
 /*!
- * @brief This API is used to initialize bootloader and nboot context necessary to process sb3 file format.
+ * @brief Enter the ROM bootloader from the application.
+ *
+ * Forwards to the ROM runBootloader entry. The ROM stores the argument
+ * into a reset-safe register and resets the device, so this call does
+ * not return on success.
  */
-status_t KB_Init(void)
+void ROM_RunBootloader(uint32_t *arg)
 {
     assert(NULL != BOOTLOADER_API_TREE_POINTER);
-    return BOOTLOADER_API_TREE_POINTER->kbApi->kb_init();
+    assert(NULL != arg);
+
+    BOOTLOADER_API_TREE_POINTER->runBootloader(arg);
 }
 
 /*!
- * @brief This API is used to decrypt sb3 file and store signed image contents specified by loader command supported
- * while generating sb3 image through Json configuration. If sb3 file to be processed includes sblaoder command
- * "programFuses" then voltage must be regulated for over-drive and normalize voltage once operation is completed.
+ * @brief This API is used to initialize bootloader and nboot context necessary to process SB4 file format.
+ */
+status_t KB_Init(kb_session_ref_t **session_out, const kb_options_t *options)
+
+{
+    assert(NULL != BOOTLOADER_API_TREE_POINTER);
+    assert(NULL != session_out);
+    assert(NULL != options);
+    return BOOTLOADER_API_TREE_POINTER->kbApi->kb_init(session_out, options);
+}
+
+/*!
+ * @brief This API is used to decrypt SB4 file and store signed image contents specified by loader
+ * command supported while generating SB4 image through JSON configuration.
  *
+ * @param session Pointer to a session to be passed into subsequent API calls.
  * @param data A Pointer to start of sb file data in memory.
  * @param dataLength sb file data length in bytes.
- * @param isUpdateExt Indicator for update(sb) file start address is in internal or external flash.
  *
  * @retval #kStatus_Success API was executed successfully.
  * @retval #kStatus_Fail API execution failed.
  * @retval #kStatus_InvalidArgument An invalid argument is provided.
- * @retval #kStatus_LPSPI_Busy LPSPI transfer is busy.
- * @retval #kStatusRomLdrDataUnderrun
+ * @retval #kStatus_ROM_LPSPI_Busy LPSPI transfer is busy.
+ * @retval #kStatus_RomLdr_DataUnderrun
  */
-status_t KB_Execute(const uint8_t *data, uint32_t dataLength, uint32_t isUpdateExt)
+status_t KB_Execute(kb_session_ref_t *session, const uint8_t *data, uint32_t dataLength)
 {
     assert(NULL != BOOTLOADER_API_TREE_POINTER);
+    assert(NULL != session);
     assert(NULL != data);
 
-    return BOOTLOADER_API_TREE_POINTER->kbApi->kb_execute(data, dataLength, isUpdateExt);
+    return BOOTLOADER_API_TREE_POINTER->kbApi->kb_execute(session, data, dataLength);
 }
 
 /*!
- * @brief This API is used to release nboot context and finalize sb3 file processing.
+ * @brief This API is used to release nboot context and finalize SB4 file processing.
+ *
+ * @param session Pointer to a session to be passed into subsequent API calls.
+ *
+ * @retval #kStatus_Success API was executed successfully.
+ * @retval #kStatus_Fail API execution failed.
  */
-status_t KB_Deinit(void)
+status_t KB_Deinit(kb_session_ref_t *session)
 {
     assert(NULL != BOOTLOADER_API_TREE_POINTER);
-    return BOOTLOADER_API_TREE_POINTER->kbApi->kb_deinit();
+    assert(NULL != session);
+    return BOOTLOADER_API_TREE_POINTER->kbApi->kb_deinit(session);
 }
 
 /********************************************************************************
  * Interface for image authentication API
  *******************************************************************************/
 /*!
- * @brief The function is used for initializing of the nboot context data structure.
- * It should be called prior to any other calls of nboot API.
+ * @brief This API is used for initializing the nboot context data structure.
+ * It must be called before calling other nboot APIs which performs authentication and SB4 processing.
  */
-nboot_status_t NBOOT_ContextInit(nboot_context_t *context)
+nboot_status_protected_t NBOOT_ContextInit(nboot_context_t *context)
 {
     assert(NULL != BOOTLOADER_API_TREE_POINTER);
     assert(NULL != context);
@@ -692,158 +752,89 @@ nboot_status_t NBOOT_ContextInit(nboot_context_t *context)
 }
 
 /*!
- * @brief The function is used to deinitialize nboot context data structure.
- * Its contents are overwritten with random data so that any sensitive data does not remain in memory.
+ * @brief This API is used to release context used by all nboot functions.
  */
-nboot_status_t NBOOT_ContextFree(nboot_context_t *context)
+nboot_status_protected_t NBOOT_ContextDeinit(nboot_context_t *context)
 {
     assert(NULL != BOOTLOADER_API_TREE_POINTER);
     assert(NULL != context);
 
-    return BOOTLOADER_API_TREE_POINTER->nbootAuthenticate->nboot_context_free(context);
+    return BOOTLOADER_API_TREE_POINTER->nbootAuthenticate->nboot_context_deinit(context);
 }
 
 /*!
- * @brief Verify NBOOT SB3.1 manifest (header message)
- *
- * This function verifies  the NBOOT SB3.1 manifest, initializes the context and loads keys into the
- * CSS key store so that they can be used by nboot_sb3_load_block function
- * The NBOOT context has to be initialized by the function nboot_context_init before calling this function.
+ * @brief This API is used to verify nboot SB4 manifest. It loads keys into the key store so that they
+ * can be used for subsequent operations such as nboot_sb4_load_block. NBOOT context must be
+ * initialized by the API nboot_context_init before calling this API.
  */
-nboot_status_t NBOOT_SB3LoaderManifest(nboot_context_t *context, uint32_t *manifest)
+nboot_status_protected_t NBOOT_SB4LoaderManifest(nboot_context_t *context,
+                                                 uint32_t *manifest,
+                                                 nboot_sb4_load_manifest_parms_t *parms)
 {
     assert(NULL != BOOTLOADER_API_TREE_POINTER);
     assert(NULL != context);
     assert(NULL != manifest);
+    assert(NULL != parms);
 
-    return BOOTLOADER_API_TREE_POINTER->nbootAuthenticate->nboot_sb3_load_manifest(context, manifest);
+    return BOOTLOADER_API_TREE_POINTER->nbootAuthenticate->nboot_sb4_load_manifest(context, manifest, parms);
 }
 
 /*!
- * @brief Verify NBOOT SB3.1 block
- *
- * This function verifies and decrypts an NBOOT SB3.1 block. Decryption is performed in-place.
- * The NBOOT context has to be initialized by the function nboot_context_init before calling this function.
+ * @brief This API is used to verify and decrypt NBOOT SB4 block. Decryption is performed in-place.
+ * NBOOT context must be initialized by the API nboot_context_init before calling this API.
  */
-nboot_status_t NBOOT_SB3LoaderBlock(nboot_context_t *context, uint32_t *block)
+nboot_status_protected_t NBOOT_SB4LoaderBlock(nboot_context_t *context, uint32_t *block)
 {
     assert(NULL != BOOTLOADER_API_TREE_POINTER);
     assert(NULL != context);
     assert(NULL != block);
 
-    return BOOTLOADER_API_TREE_POINTER->nbootAuthenticate->nboot_sb3_load_block(context, block);
+    return BOOTLOADER_API_TREE_POINTER->nbootAuthenticate->nboot_sb4_load_block(context, block);
 }
 
 /*!
- * @brief Secure boot image authentication
- *
- * This function authenticates image with asymmetric cryptography.
+ * @brief This API is used to check whether the downloaded SB4 file is correct, complete and valid.
  */
-nboot_status_t NBOOT_ImgAuthenticateEcdsa(nboot_context_t *context,
-                                          uint8_t imageStart[],
-                                          nboot_bool_t *isSignatureVerified)
+nboot_status_protected_t NBOOT_SB4CheckAuthenticityAndCompleteness(nboot_context_t *context,
+                                                                         const uint32_t *address,
+                                                                         nboot_sb4_load_manifest_parms_t *parms)
 {
     assert(NULL != BOOTLOADER_API_TREE_POINTER);
     assert(NULL != context);
+    assert(NULL != address);
+    assert(NULL != parms);
+
+    return BOOTLOADER_API_TREE_POINTER->nbootAuthenticate->nboot_sb4_check_authenticity_and_completeness(
+        context, address, parms);
+}
+
+/*!
+ * @brief This API is used to authenticate signed image with asymmetric cryptography.
+ */
+nboot_status_protected_t NBOOT_ImgAuthenticate(nboot_context_t *context,
+                                                     uint8_t imageStartAddress[],
+                                                     nboot_bool_t *isSignatureVerified,
+                                                     nboot_img_auth_parms_t *parms)
+{
+    assert(NULL != BOOTLOADER_API_TREE_POINTER);
+    assert(NULL != context);
+    assert(NULL != imageStartAddress);
     assert(NULL != isSignatureVerified);
+    assert(NULL != parms);
 
-    return BOOTLOADER_API_TREE_POINTER->nbootAuthenticate->nboot_img_authenticate_ecdsa(context, imageStart,
-                                                                                        isSignatureVerified);
+    return BOOTLOADER_API_TREE_POINTER->nbootAuthenticate->nboot_img_authenticate(context, imageStartAddress,
+                                                                                         isSignatureVerified, parms);
 }
 
 /*!
- * @brief Get random number in the highest quality, which is currently avaibale, no delay with TRNG initialization.
+ * @brief This API is used to configure DMA channel and enable using DMA to run hash
+ * calculation in background which decreases image authentication time. The DMA peripheral
+ * must be configured, nboot will configure the channel descriptor only.
  */
-nboot_status_t NBOOT_RngRandom(nboot_context_t *context, void *buf, size_t bufLen)
-{
-    assert(NULL != BOOTLOADER_API_TREE_POINTER);
-    assert(NULL != context);
-    assert(NULL != buf);
-
-    return BOOTLOADER_API_TREE_POINTER->nbootAuthenticate->nboot_rng_random(context, buf, bufLen);
-}
-
-/*!
- * @brief Get high quality random number(s)
- */
-nboot_status_t NBOOT_RngRandomHq(nboot_context_t *context, void *buf, size_t bufLen)
-{
-    assert(NULL != BOOTLOADER_API_TREE_POINTER);
-    assert(NULL != context);
-    assert(NULL != buf);
-
-    return BOOTLOADER_API_TREE_POINTER->nbootAuthenticate->nboot_rng_random_hq(context, buf, bufLen);
-}
-
-/*!
- * @brief Program a fuse word
- * Programs a fuse word at given address with new data.
- */
-nboot_status_t NBOOT_FuseProgram(nboot_context_t *context,
-                                 uint32_t addr,
-                                 uint32_t *data,
-                                 uint32_t systemClockFrequencyMHz)
-{
-    assert(NULL != BOOTLOADER_API_TREE_POINTER);
-    assert(NULL != context);
-    assert(NULL != data);
-
-    return BOOTLOADER_API_TREE_POINTER->nbootAuthenticate->nboot_fuse_program(context, addr, data,
-                                                                              systemClockFrequencyMHz);
-}
-
-/*!
- * @brief Reads a fuse word
- * Reads a fuse word.
- */
-nboot_status_t NBOOT_FuseRead(nboot_context_t *context, uint32_t addr, uint32_t *data, uint32_t systemClockFrequencyMHz)
-{
-    assert(NULL != BOOTLOADER_API_TREE_POINTER);
-    assert(NULL != context);
-    assert(NULL != data);
-
-    return BOOTLOADER_API_TREE_POINTER->nbootAuthenticate->nboot_fuse_read(context, addr, data,
-                                                                           systemClockFrequencyMHz);
-}
-
-/*!
- * @brief Read property
- * One of the important properties that can be read is the property that last
- * authentication of signed image container has succeeded.
- */
-nboot_status_t NBOOT_PropertyGet(nboot_context_t *context, uint32_t propertyId, uint8_t *destData, size_t *dataLen)
-{
-    assert(NULL != BOOTLOADER_API_TREE_POINTER);
-    assert(NULL != context);
-    assert(NULL != destData);
-    assert(NULL != dataLen);
-
-    return BOOTLOADER_API_TREE_POINTER->nbootAuthenticate->nboot_property_get(context, propertyId, destData, dataLen);
-}
-
-/*!
- * @brief Switch ELE to specified secure level access for next command.
- */
-nboot_status_t NBOOT_ForceOneShotSecureLevel(nboot_context_t *context, nboot_security_level_t secLvl)
+nboot_status_protected_t NBOOT_BackgroundHashEnable(nboot_context_t *context, uint32_t hashDmaChannel)
 {
     assert(NULL != BOOTLOADER_API_TREE_POINTER);
     assert(NULL != context);
 
-    return BOOTLOADER_API_TREE_POINTER->nbootAuthenticate->nboot_force_one_shot_secure_level(context, secLvl);
-}
-
-/*!
- * @brief Authenticate SB3 header and verifies consistency of blocks.
- *
- * This function authenticates SB3 header and verifies consistency of all data blocks to avoid processing of corrupted
- * data.
- */
-nboot_status_t NBOOT_Sb3ConsistencyVerify(nboot_context_t *context, uint8_t sb3Data[], nboot_bool_t *isConsistent)
-{
-    assert(NULL != BOOTLOADER_API_TREE_POINTER);
-    assert(NULL != context);
-    assert(NULL != sb3Data);
-    assert(NULL != isConsistent);
-
-    return BOOTLOADER_API_TREE_POINTER->nbootAuthenticate->nboot_sb3_consistency_verify(context, sb3Data, isConsistent);
+    return BOOTLOADER_API_TREE_POINTER->nbootAuthenticate->nboot_background_hash_enable(context, hashDmaChannel);
 }

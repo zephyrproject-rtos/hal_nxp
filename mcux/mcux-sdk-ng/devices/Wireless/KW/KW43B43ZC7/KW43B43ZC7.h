@@ -6,9 +6,9 @@
 **                          Keil ARM C/C++ Compiler
 **                          MCUXpresso Compiler
 **
-**     Reference manual:    Rev. 1, 2026-07-08
+**     Reference manual:    Rev. 2 DraftA, 2026-10-20
 **     Version:             rev. 1.0, 2020-05-12
-**     Build:               b260722
+**     Build:               b261030
 **
 **     Abstract:
 **         CMSIS Peripheral Access Layer for KW43B43ZC7
@@ -47,7 +47,6 @@
 #include "PERI_BLE2_REG.h"
 #include "PERI_BRIC.h"
 #include "PERI_BTRTU1.h"
-#include "PERI_BTU2.h"
 #include "PERI_BTU2_REG.h"
 #include "PERI_CAN.h"
 #include "PERI_CCM32K.h"
@@ -89,7 +88,6 @@
 #include "PERI_RFMC.h"
 #include "PERI_RF_CMC1.h"
 #include "PERI_RTC.h"
-#include "PERI_RTU.h"
 #include "PERI_RX_PACKET_RAM.h"
 #include "PERI_SCG.h"
 #include "PERI_SECCON.h"

@@ -31,8 +31,8 @@
 **                          MIMXRT2663XVV8A
 **                          MIMXRT2663XVVAA
 **
-**     Version:             rev. 1.0, 2024-11-05
-**     Build:               b260818
+**     Version:             rev. 1.0, 2026-11-02
+**     Build:               b261103
 **
 **     Abstract:
 **         CMSIS Peripheral Access Layer for RESETCON
@@ -45,8 +45,8 @@
 **     mail:                 support@nxp.com
 **
 **     Revisions:
-**     - rev. 1.0 (2024-11-05)
-**         Initial version.
+**     - rev. 1.0 (2026-11-02)
+**         Initial version based on RM Rev1.
 **
 ** ###################################################################
 */
@@ -54,7 +54,7 @@
 /*!
  * @file PERI_RESETCON.h
  * @version 1.0
- * @date 2024-11-05
+ * @date 2026-11-02
  * @brief CMSIS Peripheral Access Layer for RESETCON
  *
  * CMSIS Peripheral Access Layer for RESETCON
@@ -316,7 +316,7 @@ typedef struct {
 
 #define RESETCON_RSTSTAT_CPU0_SW_MASK            (0x1000U)
 #define RESETCON_RSTSTAT_CPU0_SW_SHIFT           (12U)
-/*! CPU0_SW - CPU0 Software Warm Reset Status
+/*! CPU0_SW - Cortex-M85 Software Warm Reset Status
  *  0b0..Invalid
  *  0b1..Valid
  */
@@ -324,7 +324,7 @@ typedef struct {
 
 #define RESETCON_RSTSTAT_CPU0_ERR_MASK           (0x2000U)
 #define RESETCON_RSTSTAT_CPU0_ERR_SHIFT          (13U)
-/*! CPU0_ERR - CPU0 Lock Up Condition Reset Status
+/*! CPU0_ERR - Cortex-M85 Lock Up Condition Reset Status
  *  0b0..Invalid
  *  0b1..Valid
  */
@@ -480,7 +480,7 @@ typedef struct {
 
 #define RESETCON_RSTSTAT_STICKY_CPU0_SW_MASK     (0x1000U)
 #define RESETCON_RSTSTAT_STICKY_CPU0_SW_SHIFT    (12U)
-/*! CPU0_SW - CPU0 Software Warm Reset Status
+/*! CPU0_SW - Cortex-M85 Software Warm Reset Status
  *  0b0..Invalid
  *  0b1..Valid
  */
@@ -488,7 +488,7 @@ typedef struct {
 
 #define RESETCON_RSTSTAT_STICKY_CPU0_ERR_MASK    (0x2000U)
 #define RESETCON_RSTSTAT_STICKY_CPU0_ERR_SHIFT   (13U)
-/*! CPU0_ERR - CPU0 Lock Up Condition Reset Status
+/*! CPU0_ERR - Cortex-M85 Lock Up Condition Reset Status
  *  0b0..Invalid
  *  0b1..Valid
  */
@@ -726,7 +726,7 @@ typedef struct {
 
 #define RESETCON_ESCAEN_CPU0_SW_MASK             (0x10U)
 #define RESETCON_ESCAEN_CPU0_SW_SHIFT            (4U)
-/*! CPU0_SW - CPU0 Software Escalation Enable
+/*! CPU0_SW - Cortex-M85 Software Escalation Enable
  *  0b0..Disables
  *  0b1..Enables
  */
@@ -734,7 +734,7 @@ typedef struct {
 
 #define RESETCON_ESCAEN_CPU0_ERR_MASK            (0x20U)
 #define RESETCON_ESCAEN_CPU0_ERR_SHIFT           (5U)
-/*! CPU0_ERR - CPU0 Error Escalation Enable
+/*! CPU0_ERR - Cortex-M85 Error Escalation Enable
  *  0b0..Disables
  *  0b1..Enables
  */
@@ -810,7 +810,7 @@ typedef struct {
 
 #define RESETCON_RSTIE_CPU0_SW_MASK              (0x10U)
 #define RESETCON_RSTIE_CPU0_SW_SHIFT             (4U)
-/*! CPU0_SW - CPU0 Software Interrupt Enable
+/*! CPU0_SW - Cortex-M85 Software Interrupt Enable
  *  0b0..Disables interrupt
  *  0b1..Enables interrupt
  */
@@ -818,7 +818,7 @@ typedef struct {
 
 #define RESETCON_RSTIE_CPU0_ERR_MASK             (0x20U)
 #define RESETCON_RSTIE_CPU0_ERR_SHIFT            (5U)
-/*! CPU0_ERR - CPU0 Error Interrupt Enable
+/*! CPU0_ERR - Cortex-M85 Error Interrupt Enable
  *  0b0..Disables interrupt
  *  0b1..Enables interrupt
  */
@@ -894,7 +894,7 @@ typedef struct {
 
 #define RESETCON_RSTIS_CPU0_SW_MASK              (0x10U)
 #define RESETCON_RSTIS_CPU0_SW_SHIFT             (4U)
-/*! CPU0_SW - CPU0 Software Reset Interrupt Status
+/*! CPU0_SW - Cortex-M85 Software Reset Interrupt Status
  *  0b0..Invalid
  *  0b1..Valid
  */
@@ -902,7 +902,7 @@ typedef struct {
 
 #define RESETCON_RSTIS_CPU0_ERR_MASK             (0x20U)
 #define RESETCON_RSTIS_CPU0_ERR_SHIFT            (5U)
-/*! CPU0_ERR - CPU0 Error Interrupt Status
+/*! CPU0_ERR - Cortex-M85 Error Interrupt Status
  *  0b0..Invalid
  *  0b1..Valid
  */

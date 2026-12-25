@@ -13,7 +13,7 @@
 **
 **     Reference manual:    MCXAP144M180FS6_RM_Rev.1
 **     Version:             rev. 1.0, 2024-11-21
-**     Build:               b260604
+**     Build:               b261104
 **
 **     Abstract:
 **         CMSIS Peripheral Access Layer for MCXA265
@@ -897,16 +897,6 @@ typedef enum _erm_memory_channel
 /** Array initializer of TRNG peripheral base pointers */
 #define TRNG_BASE_PTRS                           { TRNG0 }
 
-/* UDF - Peripheral instance base addresses */
-/** Peripheral UDF0 base address */
-#define UDF0_BASE                                (0x400ED000u)
-/** Peripheral UDF0 base pointer */
-#define UDF0                                     ((UDF_Type *)UDF0_BASE)
-/** Array initializer of UDF peripheral base addresses */
-#define UDF_BASE_ADDRS                           { UDF0_BASE }
-/** Array initializer of UDF peripheral base pointers */
-#define UDF_BASE_PTRS                            { UDF0 }
-
 /* USB - Peripheral instance base addresses */
 /** Peripheral USB0 base address */
 #define USB0_BASE                                (0x400A4000u)
@@ -974,6 +964,8 @@ typedef enum _erm_memory_channel
 #define WWDT_BASE_ADDRS                          { WWDT0_BASE }
 /** Array initializer of WWDT peripheral base pointers */
 #define WWDT_BASE_PTRS                           { WWDT0 }
+/** Interrupt vectors for the WWDT peripheral type */
+#define WWDT_IRQS                                { WWDT0_IRQn }
 
 /* ----------------------------------------------------------------------------
    -- Macros for use with bit field definitions (xxx_SHIFT, xxx_MASK).

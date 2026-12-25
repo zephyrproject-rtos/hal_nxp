@@ -31,8 +31,8 @@
 **                          MIMXRT2663XVV8A
 **                          MIMXRT2663XVVAA
 **
-**     Version:             rev. 1.0, 2024-11-05
-**     Build:               b260818
+**     Version:             rev. 1.0, 2026-11-02
+**     Build:               b261103
 **
 **     Abstract:
 **         CMSIS Peripheral Access Layer for AXBS
@@ -45,8 +45,8 @@
 **     mail:                 support@nxp.com
 **
 **     Revisions:
-**     - rev. 1.0 (2024-11-05)
-**         Initial version.
+**     - rev. 1.0 (2026-11-02)
+**         Initial version based on RM Rev1.
 **
 ** ###################################################################
 */
@@ -54,7 +54,7 @@
 /*!
  * @file PERI_AXBS.h
  * @version 1.0
- * @date 2024-11-05
+ * @date 2026-11-02
  * @brief CMSIS Peripheral Access Layer for AXBS
  *
  * CMSIS Peripheral Access Layer for AXBS
@@ -115,6 +115,7 @@
 
 /** AXBS - Size of Registers Arrays */
 #define AXBS_SLAVE_COUNT                          6u
+#define AXBS_MGPCR_COUNT                          7u
 
 /** AXBS - Register Layout Typedef */
 typedef struct {
@@ -124,6 +125,11 @@ typedef struct {
     __IO uint32_t CRS;                               /**< Control Register, array offset: 0x10, array step: 0x100 */
          uint8_t RESERVED_1[236];
   } SLAVE[AXBS_SLAVE_COUNT];
+       uint8_t RESERVED_0[512];
+  struct {                                         /* offset: 0x800, array step: 0x100 */
+    __IO uint32_t MGPCR;                             /**< Initiator General Purpose Control Register, array offset: 0x800, array step: 0x100 */
+         uint8_t RESERVED_0[252];
+  } MGPCR[AXBS_MGPCR_COUNT];
 } AXBS_Type;
 
 /* ----------------------------------------------------------------------------
@@ -346,6 +352,24 @@ typedef struct {
 
 /* The count of AXBS_CRS */
 #define AXBS_CRS_COUNT                           (6U)
+
+/*! @name MGPCR - Initiator General Purpose Control Register */
+/*! @{ */
+
+#define AXBS_MGPCR_AULB_MASK                     (0x7U)
+#define AXBS_MGPCR_AULB_SHIFT                    (0U)
+/*! AULB - Arbitrates On Undefined Length Bursts
+ *  0b000..No arbitration is allowed during an undefined length burst.
+ *  0b001..Arbitration is allowed at any time during an undefined length burst.
+ *  0b010..Arbitration is allowed after four beats of an undefined length burst.
+ *  0b011..Arbitration is allowed after eight beats of an undefined length burst.
+ *  0b100..Arbitration is allowed after 16 beats of an undefined length burst.
+ *  0b101..Reserved
+ *  0b110..Reserved
+ *  0b111..Reserved
+ */
+#define AXBS_MGPCR_AULB(x)                       (((uint32_t)(((uint32_t)(x)) << AXBS_MGPCR_AULB_SHIFT)) & AXBS_MGPCR_AULB_MASK)
+/*! @} */
 
 
 /*!

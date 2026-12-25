@@ -26,9 +26,9 @@ enum _hashcrypt_status
  */
 /*! @name Driver version */
 /*! @{ */
-/*! @brief HASHCRYPT driver version. Version 2.2.18.
+/*! @brief HASHCRYPT driver version. Version 2.2.19.
  *
- * Current version: 2.2.18
+ * Current version: 2.2.19
  *
  * Change log:
  * - Version 2.0.0
@@ -101,8 +101,12 @@ enum _hashcrypt_status
  * - Version 2.2.18
  *    - Rename internal BUILD_ASSERT macro to HASHCRYPT_BUILD_ASSERT to
  *      avoid conflicts with environment-specific implementations.
+ * - Version 2.2.19
+ *    - Fix HASHCRYPT_AES_CryptCtr() producing wrong output when the counter rolls over a 16-bit
+ *      boundary. The AES engine implements only a 16-bit counter, so the driver now splits the
+ *      data at 16-bit counter boundaries and restarts the engine with the correct 128-bit counter.
  */
-#define FSL_HASHCRYPT_DRIVER_VERSION (MAKE_VERSION(2, 2, 18))
+#define FSL_HASHCRYPT_DRIVER_VERSION (MAKE_VERSION(2, 2, 19))
 /*! @} */
 
 /*! @brief Algorithm definitions correspond with the values for Mode field in Control register !*/

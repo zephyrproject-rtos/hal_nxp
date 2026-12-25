@@ -82,7 +82,7 @@ uint32_t CLOCK_GetBusClkFreq(void)
  */
 uint32_t CLOCK_GetPlatClkFreq(void)
 {
-    return CLOCK_GetSysClkFreq(kSCG_SysClkPlatform);
+    return CLOCK_GetSysClkFreq(kSCG_SysClkCore1);
 }
 
 /*!
@@ -115,7 +115,7 @@ uint32_t CLOCK_GetFreq(clock_name_t clockName)
             freq = CLOCK_GetSysClkFreq(kSCG_SysClkCore);
             break;
         case kCLOCK_PlatClk:
-            freq = CLOCK_GetSysClkFreq(kSCG_SysClkPlatform);
+            freq = CLOCK_GetSysClkFreq(kSCG_SysClkCore1);
             break;
         case kCLOCK_BusClk:
             freq = CLOCK_GetSysClkFreq(kSCG_SysClkBus);
@@ -363,7 +363,6 @@ uint32_t CLOCK_GetSysClkFreq(scg_sys_clk_t type)
         case kSCG_SysClkCore1:
             freq /= ((sysClkConfig.divCore + 1U) * (sysClkConfig.divCore1 + 1U)); /* Divided by the DIVCORE1. */
             break;
-        case kSCG_SysClkPlatform:
         case kSCG_SysClkCore:
             freq /= (sysClkConfig.divCore + 1U); /* Divided by the DIVCORE. */
             break;

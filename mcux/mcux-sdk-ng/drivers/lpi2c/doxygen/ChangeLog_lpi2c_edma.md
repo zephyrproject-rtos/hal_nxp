@@ -1,5 +1,10 @@
 # LPI2C_EDMA
 
+## [2.4.10]
+
+- Bug Fixes
+  - Fixed ISR dispatch corruption when multiple LPI2C instances use different transfer modes (IRQ and EDMA) simultaneously.
+
 ## [2.4.9]
 
 - Bug Fixes

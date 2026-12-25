@@ -1,5 +1,10 @@
 # QSCI
 
+## [2.0.6]
+
+- Bug Fixes
+  - Fixed ISR dispatch corruption when multiple QSCI instances use different transfer modes (IRQ and DMA) simultaneously.
+
 ## [2.0.5]
 
 - New Feature

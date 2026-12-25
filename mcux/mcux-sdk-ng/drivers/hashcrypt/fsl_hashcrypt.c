@@ -1,4 +1,4 @@
-/*
+﻿/*
  * Copyright 2017-2026 NXP
  * All rights reserved.
  *
@@ -1425,6 +1425,37 @@ status_t HASHCRYPT_AES_DecryptCbc(HASHCRYPT_Type *base,
     return status;
 }
 
+static status_t hashcrypt_aes_ctr_start(HASHCRYPT_Type *base, hashcrypt_handle_t *handle, uint8_t *counter)
+{
+    uint32_t keyType = (handle->keyType == kHASHCRYPT_UserKey) ? 0U : 1u;
+
+    hashcrypt_seed_prng(base);
+
+    base->CRYPTCFG = HASHCRYPT_CRYPTCFG_AESMODE(kHASHCRYPT_AesCtr) | HASHCRYPT_CRYPTCFG_AESDECRYPT(AES_ENCRYPT) |
+                     HASHCRYPT_CRYPTCFG_AESSECRET(keyType) | HASHCRYPT_CRYPTCFG_AESKEYSZ(handle->keySize) |
+                     HASHCRYPT_CRYPTCFG_MSW1ST_OUT(1) | HASHCRYPT_CRYPTCFG_SWAPKEY(1) | HASHCRYPT_CRYPTCFG_SWAPDAT(1) |
+                     HASHCRYPT_CRYPTCFG_MSW1ST(1);
+
+    hashcrypt_engine_init(base, kHASHCRYPT_Aes);
+
+    /* in case of HW AES key, check if it is available */
+    if (hashcrypt_check_need_key(base, handle) != kStatus_Success)
+    {
+        return kStatus_Fail;
+    }
+
+    /* load key if kHASHCRYPT_UserKey is selected */
+    if (handle->keyType == kHASHCRYPT_UserKey)
+    {
+        hashcrypt_aes_load_userKey(base, handle);
+    }
+
+    /* load counter */
+    hashcrypt_load_data(base, (uint32_t *)(uintptr_t)counter, HASHCRYPT_AES_BLOCK_SIZE);
+
+    return kStatus_Success;
+}
+
 status_t HASHCRYPT_AES_CryptCtr(HASHCRYPT_Type *base,
                                 hashcrypt_handle_t *handle,
                                 const uint8_t *input,
@@ -1438,55 +1469,76 @@ status_t HASHCRYPT_AES_CryptCtr(HASHCRYPT_Type *base,
     uint8_t lastBlock[HASHCRYPT_AES_BLOCK_SIZE] = {0};
     uint8_t *lastEncryptedCounter;
     status_t status = kStatus_Fail;
+    uint32_t ctrLow16;
+    size_t runSize;
 
     if (handle->keySize == kHASHCRYPT_InvalidKey)
     {
         return kStatus_InvalidArgument;
     }
 
-    hashcrypt_seed_prng(base);
-
-    uint32_t keyType = (handle->keyType == kHASHCRYPT_UserKey) ? 0U : 1u;
-    base->CRYPTCFG   = HASHCRYPT_CRYPTCFG_AESMODE(kHASHCRYPT_AesCtr) | HASHCRYPT_CRYPTCFG_AESDECRYPT(AES_ENCRYPT) |
-                     HASHCRYPT_CRYPTCFG_AESSECRET(keyType) | HASHCRYPT_CRYPTCFG_AESKEYSZ(handle->keySize) |
-                     HASHCRYPT_CRYPTCFG_MSW1ST_OUT(1) | HASHCRYPT_CRYPTCFG_SWAPKEY(1) | HASHCRYPT_CRYPTCFG_SWAPDAT(1) |
-                     HASHCRYPT_CRYPTCFG_MSW1ST(1);
-
-    hashcrypt_engine_init(base, kHASHCRYPT_Aes);
-
-    /* in case of HW AES key, check if it is available */
-    if (hashcrypt_check_need_key(base, handle) != kStatus_Success)
-    {
-        hashcrypt_engine_deinit(base);
-        return kStatus_Fail;
-    }
-
-    /* load key if kHASHCRYPT_UserKey is selected */
-    if (handle->keyType == kHASHCRYPT_UserKey)
-    {
-        hashcrypt_aes_load_userKey(base, handle);
-    }
-
-    /* load nonce */
-    hashcrypt_load_data(base, (uint32_t *)(uintptr_t)counter, 16);
-
-    lastSize = size % HASHCRYPT_AES_BLOCK_SIZE;
-    size -= lastSize;
-
-    /* encrypt full 16byte blocks */
-    status = hashcrypt_aes_one_block(base, input, output, size);
+    status = hashcrypt_aes_ctr_start(base, handle, counter);
     if (status != kStatus_Success)
     {
         hashcrypt_engine_deinit(base);
         return status;
     }
 
+    lastSize = size % HASHCRYPT_AES_BLOCK_SIZE;
+    size -= lastSize;
+
+    /*
+     * The AES engine implements only a 16-bit counter (see the AESCTRPOS field
+     * of the CRYPTCFG register: "Only supports 16b counter, so application must
+     * control any additional bytes if using more"). The hardware increments
+     * counter[14..15] only and never carries into counter[13].
+     *
+     * AES-CTR (NIST SP 800-38A) uses the whole 128-bit counter block, so a single
+     * hardware run must not cross a 16-bit boundary. The full blocks are split
+     * into runs that stay inside the 16-bit counter range. ctrIncrement() keeps
+     * the caller's counter correct over all 128 bits, and the engine is restarted
+     * with this counter each time the 16-bit hardware counter wraps.
+     */
     while (size != 0U)
     {
-        ctrIncrement(counter);
-        size -= 16u;
-        input += 16;
-        output += 16;
+        /* Number of blocks the 16-bit hardware counter can process before it wraps */
+        ctrLow16 = ((uint32_t)counter[14] << 8U) | (uint32_t)counter[15];
+        runSize  = (size_t)(0x10000U - ctrLow16) * HASHCRYPT_AES_BLOCK_SIZE;
+        if (runSize > size)
+        {
+            runSize = size;
+        }
+
+        /* encrypt full 16byte blocks */
+        status = hashcrypt_aes_one_block(base, input, output, runSize);
+        if (status != kStatus_Success)
+        {
+            hashcrypt_engine_deinit(base);
+            return status;
+        }
+
+        size -= runSize;
+        input += runSize;
+        output += runSize;
+
+        /* Advance the caller's counter by the processed blocks, with full 128-bit carry */
+        while (runSize != 0U)
+        {
+            ctrIncrement(counter);
+            runSize -= HASHCRYPT_AES_BLOCK_SIZE;
+        }
+
+        /* The hardware counter wrapped and lost the carry into the upper bytes.
+         * If more data follows, restart the engine with the corrected counter. */
+        if (((size != 0U) || (lastSize != 0U)) && (counter[14] == 0U) && (counter[15] == 0U))
+        {
+            status = hashcrypt_aes_ctr_start(base, handle, counter);
+            if (status != kStatus_Success)
+            {
+                hashcrypt_engine_deinit(base);
+                return status;
+            }
+        }
     }
 
     if (lastSize != 0U)

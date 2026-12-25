@@ -88,6 +88,21 @@ static uint32_t LPSPI_GetAddressOffset(uint32_t transferSize, bool isByteSwap);
  */
 static edma_transfer_size_t LPSPI_GetEdmaTransferSize(uint32_t bytes);
 
+/*!
+ * brief Adjust LPSPI PINCFG for half-duplex (3-wire) transfers.
+ *
+ * When the pin configuration routes both TX and RX through a single shared wire
+ * (kLPSPI_SdiInSdiOut or kLPSPI_SdoInSdoOut), this function reconfigures CFGR1.PINCFG
+ * before each transfer: RX-only transfers route SOUT away from the shared line so the
+ * slave can drive it; TX transfers restore the original pin mapping.
+ * The module is briefly disabled while CFGR1 is written, as required by the hardware.
+ *
+ * param base     LPSPI peripheral base address.
+ * param handle   Pointer to the master eDMA handle containing the pinCfg field.
+ * param transfer Pointer to transfer.
+ */
+static void LPSPI_AdjustPinCfg(LPSPI_Type *base, lpspi_master_edma_handle_t *handle, lpspi_transfer_t *transfer);
+
 /***********************************************************************************************************************
  * Variables
  ***********************************************************************************************************************/
@@ -183,6 +198,34 @@ static edma_transfer_size_t LPSPI_GetEdmaTransferSize(uint32_t bytes)
     return transferSize;
 }
 
+static void LPSPI_AdjustPinCfg(LPSPI_Type *base, lpspi_master_edma_handle_t *handle, lpspi_transfer_t *transfer)
+{
+    uint8_t pinCfg = (uint8_t)(((base->CFGR1 & LPSPI_CFGR1_PINCFG_MASK) >> LPSPI_CFGR1_PINCFG_SHIFT) & 0xFFU);
+
+    /* In half-duplex receive mode switch PINCFG so the master output does not drive the shared data pin and the
+       slave can transmit without interference. CFGR1 requires module to be disabled before writing. */
+    if (transfer->txData == NULL)
+    {
+        /* RX: route SOUT away from the shared wire so the master does not drive it while the slave transmits. */
+        if (pinCfg != (handle->pinCfg ^ 1U))
+        {
+            LPSPI_Enable(base, false);
+            base->CFGR1 = (base->CFGR1 & ~LPSPI_CFGR1_PINCFG_MASK) | LPSPI_CFGR1_PINCFG((uint32_t)handle->pinCfg ^ 1U);
+            LPSPI_Enable(base, true);
+        }
+    }
+    else
+    {
+        /* TX: restore the pin config (may differ from RX setting). */
+        if (pinCfg != handle->pinCfg)
+        {
+            LPSPI_Enable(base, false);
+            base->CFGR1 = (base->CFGR1 & ~LPSPI_CFGR1_PINCFG_MASK) | LPSPI_CFGR1_PINCFG(handle->pinCfg);
+            LPSPI_Enable(base, true);
+        }
+    }
+}
+
 /*!
  * brief Initializes the LPSPI master eDMA handle.
  *
@@ -227,6 +270,9 @@ void LPSPI_MasterTransferCreateHandleEDMA(LPSPI_Type *base,
 
     handle->edmaRxRegToRxDataHandle = edmaRxRegToRxDataHandle;
     handle->edmaTxDataToTxRegHandle = edmaTxDataToTxRegHandle;
+
+    /* Save configuration of PINCFG */
+    handle->pinCfg = (uint8_t)(((base->CFGR1 & LPSPI_CFGR1_PINCFG_MASK) >> LPSPI_CFGR1_PINCFG_SHIFT) & 0xFFU);
 }
 
 static void LPSPI_PrepareTransferEDMA(LPSPI_Type *base)
@@ -430,6 +476,12 @@ status_t LPSPI_MasterTransferEDMALite(LPSPI_Type *base, lpspi_master_edma_handle
             --handle->readRegRemainingTimes;
             handle->isThereExtraRxBytes = true;
         }
+    }
+
+    /* PINCFG configuration for half-duplex (3-wire) mode */
+    if ((handle->pinCfg == (uint8_t)kLPSPI_SdiInSdiOut) || (handle->pinCfg == (uint8_t)kLPSPI_SdoInSdoOut))
+    {
+        LPSPI_AdjustPinCfg(base, handle, transfer);
     }
 
     EDMA_SetCallback(handle->edmaRxRegToRxDataHandle, &EDMA_LpspiMasterCallback,

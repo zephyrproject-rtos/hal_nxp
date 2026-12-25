@@ -23,7 +23,7 @@
 /*! @name Driver version */
 /*! @{ */
 /*! @brief eDMA driver version */
-#define FSL_EDMA_DRIVER_VERSION (MAKE_VERSION(2, 4, 9)) /*!< Version 2.4.9. */
+#define FSL_EDMA_DRIVER_VERSION (MAKE_VERSION(2, 4, 10)) /*!< Version 2.4.10. */
 /*! @} */
 
 /*! @brief Compute the offset unit from DCHPRI3 */

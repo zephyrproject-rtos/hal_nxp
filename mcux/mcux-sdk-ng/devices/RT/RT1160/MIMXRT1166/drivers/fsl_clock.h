@@ -40,7 +40,7 @@
 /*! @name Driver version */
 /*@{*/
 /*! @brief CLOCK driver version. */
-#define FSL_CLOCK_DRIVER_VERSION (MAKE_VERSION(2, 2, 4))
+#define FSL_CLOCK_DRIVER_VERSION (MAKE_VERSION(2, 2, 6))
 
 /* Definition for delay API in clock driver, users can redefine it to the real application. */
 #ifndef SDK_DEVICE_MAXIMUM_CPU_CLOCK_FREQUENCY
@@ -2296,11 +2296,11 @@ static inline void CLOCK_OSC_EnableOsc48M(bool enable)
 {
     if (enable)
     {
-        ANADIG_OSC->OSC_48M_CTRL |= ANADIG_OSC_OSC_48M_CTRL_TEN_MASK;
+        ANADIG_OSC->OSC_48M_CTRL = ANADIG_OSC->OSC_48M_CTRL | ANADIG_OSC_OSC_48M_CTRL_TEN_MASK;
     }
     else
     {
-        ANADIG_OSC->OSC_48M_CTRL &= ~ANADIG_OSC_OSC_48M_CTRL_TEN_MASK;
+        ANADIG_OSC->OSC_48M_CTRL = ANADIG_OSC->OSC_48M_CTRL & ~ANADIG_OSC_OSC_48M_CTRL_TEN_MASK;
     }
 }
 
@@ -2328,11 +2328,11 @@ static inline void CLOCK_OSC_EnableOsc48MDiv2(bool enable)
 {
     if (enable)
     {
-        ANADIG_OSC->OSC_48M_CTRL |= ANADIG_OSC_OSC_48M_CTRL_RC_48M_DIV2_EN_MASK;
+        ANADIG_OSC->OSC_48M_CTRL = ANADIG_OSC->OSC_48M_CTRL | ANADIG_OSC_OSC_48M_CTRL_RC_48M_DIV2_EN_MASK;
     }
     else
     {
-        ANADIG_OSC->OSC_48M_CTRL &= ~ANADIG_OSC_OSC_48M_CTRL_RC_48M_DIV2_EN_MASK;
+        ANADIG_OSC->OSC_48M_CTRL = ANADIG_OSC->OSC_48M_CTRL & ~ANADIG_OSC_OSC_48M_CTRL_RC_48M_DIV2_EN_MASK;
     }
 }
 
@@ -2366,11 +2366,11 @@ static inline void CLOCK_OSC_GateOsc24M(bool enableGate)
 {
     if (enableGate)
     {
-        ANADIG_OSC->OSC_24M_CTRL |= ANADIG_OSC_OSC_24M_CTRL_OSC_24M_GATE_MASK;
+        ANADIG_OSC->OSC_24M_CTRL = ANADIG_OSC->OSC_24M_CTRL | ANADIG_OSC_OSC_24M_CTRL_OSC_24M_GATE_MASK;
     }
     else
     {
-        ANADIG_OSC->OSC_24M_CTRL &= ~ANADIG_OSC_OSC_24M_CTRL_OSC_24M_GATE_MASK;
+        ANADIG_OSC->OSC_24M_CTRL = ANADIG_OSC->OSC_24M_CTRL & ~ANADIG_OSC_OSC_24M_CTRL_OSC_24M_GATE_MASK;
     }
 }
 
@@ -2866,7 +2866,7 @@ void CLOCK_DisableUsbhs1PhyPllClock(void);
  */
 static inline void CLOCK_OSCPLL_LockControlMode(clock_name_t name)
 {
-    CCM->OSCPLL[name].AUTHEN |= CCM_OSCPLL_AUTHEN_LOCK_MODE_MASK;
+    CCM->OSCPLL[name].AUTHEN = CCM->OSCPLL[name].AUTHEN | CCM_OSCPLL_AUTHEN_LOCK_MODE_MASK;
 }
 
 /*!
@@ -2878,7 +2878,7 @@ static inline void CLOCK_OSCPLL_LockControlMode(clock_name_t name)
  */
 static inline void CLOCK_OSCPLL_LockWhiteList(clock_name_t name)
 {
-    CCM->OSCPLL[name].AUTHEN |= CCM_OSCPLL_AUTHEN_LOCK_LIST_MASK;
+    CCM->OSCPLL[name].AUTHEN = CCM->OSCPLL[name].AUTHEN | CCM_OSCPLL_AUTHEN_LOCK_LIST_MASK;
 }
 
 /*!
@@ -2918,7 +2918,8 @@ static inline bool CLOCK_OSCPLL_IsSetPointImplemented(clock_name_t name)
  */
 static inline void CLOCK_OSCPLL_ControlByUnassignedMode(clock_name_t name)
 {
-    CCM->OSCPLL[name].AUTHEN &=
+    CCM->OSCPLL[name].AUTHEN =
+        CCM->OSCPLL[name].AUTHEN &
         ~(CCM_OSCPLL_AUTHEN_CPULPM_MASK | CCM_OSCPLL_AUTHEN_DOMAIN_MODE_MASK | CCM_OSCPLL_AUTHEN_SETPOINT_MODE_MASK);
 }
 
@@ -2990,7 +2991,7 @@ static inline void CLOCK_OSCPLL_ControlByDomainMode(clock_name_t name, uint8_t d
  */
 static inline void CLOCK_ROOT_LockControlMode(clock_root_t name)
 {
-    CCM->CLOCK_ROOT[name].AUTHEN |= CCM_CLOCK_ROOT_AUTHEN_LOCK_MODE_MASK;
+    CCM->CLOCK_ROOT[name].AUTHEN = CCM->CLOCK_ROOT[name].AUTHEN | CCM_CLOCK_ROOT_AUTHEN_LOCK_MODE_MASK;
 }
 
 /*!
@@ -3002,7 +3003,7 @@ static inline void CLOCK_ROOT_LockControlMode(clock_root_t name)
  */
 static inline void CLOCK_ROOT_LockWhiteList(clock_root_t name)
 {
-    CCM->CLOCK_ROOT[name].AUTHEN |= CCM_CLOCK_ROOT_AUTHEN_LOCK_LIST_MASK;
+    CCM->CLOCK_ROOT[name].AUTHEN = CCM->CLOCK_ROOT[name].AUTHEN | CCM_CLOCK_ROOT_AUTHEN_LOCK_LIST_MASK;
 }
 
 /*!
@@ -3042,8 +3043,8 @@ static inline bool CLOCK_ROOT_IsSetPointImplemented(clock_root_t name)
  */
 static inline void CLOCK_ROOT_ControlByUnassignedMode(clock_root_t name)
 {
-    CCM->CLOCK_ROOT[name].AUTHEN &=
-        ~(CCM_CLOCK_ROOT_AUTHEN_DOMAIN_MODE_MASK | CCM_CLOCK_ROOT_AUTHEN_SETPOINT_MODE_MASK);
+    CCM->CLOCK_ROOT[name].AUTHEN = CCM->CLOCK_ROOT[name].AUTHEN &
+                                   ~(CCM_CLOCK_ROOT_AUTHEN_DOMAIN_MODE_MASK | CCM_CLOCK_ROOT_AUTHEN_SETPOINT_MODE_MASK);
 }
 
 /*!
@@ -3115,7 +3116,7 @@ static inline void CLOCK_ROOT_ControlByDomainMode(clock_root_t name, uint8_t dom
  */
 static inline void CLOCK_LPCG_LockControlMode(clock_lpcg_t name)
 {
-    CCM->LPCG[name].AUTHEN |= CCM_LPCG_AUTHEN_LOCK_MODE_MASK;
+    CCM->LPCG[name].AUTHEN = CCM->LPCG[name].AUTHEN | CCM_LPCG_AUTHEN_LOCK_MODE_MASK;
 }
 
 /*!
@@ -3127,7 +3128,7 @@ static inline void CLOCK_LPCG_LockControlMode(clock_lpcg_t name)
  */
 static inline void CLOCK_LPCG_LockWhiteList(clock_lpcg_t name)
 {
-    CCM->LPCG[name].AUTHEN |= CCM_LPCG_AUTHEN_LOCK_LIST_MASK;
+    CCM->LPCG[name].AUTHEN = CCM->LPCG[name].AUTHEN | CCM_LPCG_AUTHEN_LOCK_LIST_MASK;
 }
 
 /*!
@@ -3167,8 +3168,8 @@ static inline bool CLOCK_LPCG_IsSetPointImplemented(clock_lpcg_t name)
  */
 static inline void CLOCK_LPCG_ControlByUnassignedMode(clock_lpcg_t name)
 {
-    CCM->LPCG[name].AUTHEN &=
-        ~(CCM_LPCG_AUTHEN_CPULPM_MASK | CCM_LPCG_AUTHEN_DOMAIN_MODE_MASK | CCM_LPCG_AUTHEN_SETPOINT_MODE_MASK);
+    CCM->LPCG[name].AUTHEN = CCM->LPCG[name].AUTHEN & ~(CCM_LPCG_AUTHEN_CPULPM_MASK | CCM_LPCG_AUTHEN_DOMAIN_MODE_MASK |
+                                                        CCM_LPCG_AUTHEN_SETPOINT_MODE_MASK);
 }
 
 /*!

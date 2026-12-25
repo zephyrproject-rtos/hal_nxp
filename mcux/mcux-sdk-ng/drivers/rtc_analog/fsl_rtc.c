@@ -44,6 +44,8 @@ static inline status_t RTC_WaitForInterfaceReady(RTC_Type *base);
 /* Check if the given year is a leap year */
 static bool RTC_IsLeapYear(uint16_t year);
 
+static uint8_t RTC_CalculateDayOfWeek(uint32_t year, uint32_t month, uint32_t day);
+
 /* Check if the given date and time are valid */
 static bool RTC_ValidateDateTime(const rtc_datetime_t *datetime);
 
@@ -109,6 +111,19 @@ static bool RTC_IsLeapYear(uint16_t year)
     {
         return false;
     }
+}
+
+static uint8_t RTC_CalculateDayOfWeek(uint32_t year, uint32_t month, uint32_t day)
+{
+    /* Zeller's congruence treats January and February as months 13 and 14 of the previous year. */
+    if (month <= 2U)
+    {
+        month += 12U;
+        --year;
+    }
+
+    /* Shift the Saturday-based result to Sunday = 0. */
+    return (uint8_t)((day + (13U * (month + 1U)) / 5U + year + year / 4U - year / 100U + year / 400U + 6U) % 7U);
 }
 
 static bool RTC_ValidateDateTime(const rtc_datetime_t *datetime)
@@ -536,6 +551,8 @@ status_t RTC_SetDatetime(RTC_Type *base, const rtc_datetime_t *datetime)
 /*!
  * brief Retrieves the current RTC date and time.
  *
+ * The weekday is calculated from the calendar date because MONTH[WEEK] is write-only.
+ *
  * param base RTC peripheral base address.
  * param datetime Pointer to the rtc_datetime_t structure to store the current date and time.
  * return kStatus_Success if the operation was successful, kStatus_InvalidArgument if not in time/date mode,
@@ -569,10 +586,9 @@ status_t RTC_GetDatetime(RTC_Type *base, rtc_datetime_t *datetime)
         return kStatus_Timeout;
     }
     /* Read month and day */
-    uint32_t monthReg   = base->MONTH;
-    datetime->month     = (uint8_t)((monthReg & RTC_MONTH_MONTH_MASK) >> RTC_MONTH_MONTH_SHIFT) + 1U;
-    datetime->day       = (uint8_t)((monthReg & RTC_MONTH_DAY_MASK) >> RTC_MONTH_DAY_SHIFT) + 1U;
-    datetime->dayOfWeek = (uint8_t)((monthReg & RTC_MONTH_WEEK_MASK) >> RTC_MONTH_WEEK_SHIFT);
+    uint32_t monthReg = base->MONTH;
+    datetime->month   = (uint8_t)((monthReg & RTC_MONTH_MONTH_MASK) >> RTC_MONTH_MONTH_SHIFT) + 1U;
+    datetime->day     = (uint8_t)((monthReg & RTC_MONTH_DAY_MASK) >> RTC_MONTH_DAY_SHIFT) + 1U;
 
     if (kStatus_Success != RTC_WaitForInterfaceReady(base))
     {
@@ -598,6 +614,7 @@ status_t RTC_GetDatetime(RTC_Type *base, rtc_datetime_t *datetime)
         return kStatus_Fail;
     }
 
+    datetime->dayOfWeek = RTC_CalculateDayOfWeek(datetime->year, datetime->month, datetime->day);
     return kStatus_Success;
 }
 

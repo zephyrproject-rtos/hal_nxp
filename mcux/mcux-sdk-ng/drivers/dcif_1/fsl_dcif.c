@@ -199,18 +199,43 @@ void DCIF_SetLayerPosition(DCIF_Type *base, uint8_t layer, int32_t topLeftX, int
 }
 
 /*!
+ * brief Get the default DCIF layer configuration.
+ *
+ * param config Pointer to the configuration structure.
+ */
+void DCIF_GetLayerDefaultConfig(dcif_layer_config_t *config)
+{
+    assert(config != NULL);
+
+    (void)memset(config, 0, sizeof(*config));
+
+    config->format          = kDCIF_LayerPixelFormatRGB565;
+    config->globalAlpha     = 255U;
+    config->alphaBlendMode  = kDCIF_AlphaBlendEmbedded;
+    config->transactionSize = kDCIF_TransactionSize256Bytes;
+    config->payloadSize     = kDCIF_PayloadSize256Bytes;
+}
+
+/*!
  * brief Set the DCIF layer configuration.
  *
  * param base DCIF peripheral base address.
  * param layer Layer index.
  * param config Pointer to the configuration structure.
- * retval kStatus_Success Successfully get the configuration.
- * retval kStatus_InvalidArgument The blend mode not supported.
+ * retval kStatus_Success Successfully set the configuration.
+ * retval kStatus_InvalidArgument Unsupported pixel format for the layer or invalid transaction/payload sizes.
  */
 status_t DCIF_SetLayerConfig(DCIF_Type *base, uint8_t layer, const dcif_layer_config_t *config)
 {
     assert(layer < DCIF_L_COUNT);
     assert(config != NULL);
+
+    if (((uint32_t)config->transactionSize > (uint32_t)kDCIF_TransactionSize256Bytes) ||
+        ((uint32_t)config->payloadSize > (uint32_t)kDCIF_PayloadSize512Bytes) ||
+        ((uint32_t)config->payloadSize < (uint32_t)config->transactionSize))
+    {
+        return kStatus_InvalidArgument;
+    }
 
     /* Only the layer 0 and layer 1 support CSC for YUV format. */
     if ((((config->format & DCIF_CTRLDESC_L_FORMAT_MASK) == DCIF_CTRLDESC_L_FORMAT(7U)) ||
@@ -220,6 +245,11 @@ status_t DCIF_SetLayerConfig(DCIF_Type *base, uint8_t layer, const dcif_layer_co
     {
         return kStatus_InvalidArgument;
     }
+
+    base->L[layer].CTRLDESC_L[3] =
+        (base->L[layer].CTRLDESC_L[3] & ~(DCIF_CTRLDESC_L_T_SIZE_MASK | DCIF_CTRLDESC_L_P_SIZE_MASK)) |
+        DCIF_CTRLDESC_L_T_SIZE((uint32_t)config->transactionSize) |
+        DCIF_CTRLDESC_L_P_SIZE((uint32_t)config->payloadSize);
 
     /* Set the layer position. */
     DCIF_SetLayerPosition(base, layer, config->topLeftX, config->topLeftY, config->width, config->height);

@@ -1,5 +1,10 @@
 # LPSPI
 
+## [2.2.13]
+
+- Improvements
+  - Set TX FIFO watermark to half of FIFO size in LPSPI_SlaveTransferNonBlocking() to avoid underflow.
+
 ## [2.2.12]
 
 - Bug Fixes

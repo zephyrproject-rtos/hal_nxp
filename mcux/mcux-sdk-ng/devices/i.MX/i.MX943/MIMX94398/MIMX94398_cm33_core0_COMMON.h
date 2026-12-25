@@ -9202,56 +9202,58 @@ typedef enum _mu_core_boot_mode
 
 /* USDHC - Peripheral instance base addresses */
 #if (defined(__ARM_FEATURE_CMSE) && (__ARM_FEATURE_CMSE & 0x2))
-  /** Peripheral WAKEUP__USDHC1 base address */
-  #define WAKEUP__USDHC1_BASE                      (0x52850000u)
-  /** Peripheral WAKEUP__USDHC1 base address */
-  #define WAKEUP__USDHC1_BASE_NS                   (0x42850000u)
-  /** Peripheral WAKEUP__USDHC1 base pointer */
-  #define WAKEUP__USDHC1                           ((USDHC_Type *)WAKEUP__USDHC1_BASE)
-  /** Peripheral WAKEUP__USDHC1 base pointer */
-  #define WAKEUP__USDHC1_NS                        ((USDHC_Type *)WAKEUP__USDHC1_BASE_NS)
-  /** Peripheral WAKEUP__USDHC2 base address */
-  #define WAKEUP__USDHC2_BASE                      (0x52860000u)
-  /** Peripheral WAKEUP__USDHC2 base address */
-  #define WAKEUP__USDHC2_BASE_NS                   (0x42860000u)
-  /** Peripheral WAKEUP__USDHC2 base pointer */
-  #define WAKEUP__USDHC2                           ((USDHC_Type *)WAKEUP__USDHC2_BASE)
-  /** Peripheral WAKEUP__USDHC2 base pointer */
-  #define WAKEUP__USDHC2_NS                        ((USDHC_Type *)WAKEUP__USDHC2_BASE_NS)
-  /** Peripheral WAKEUP__USDHC3 base address */
-  #define WAKEUP__USDHC3_BASE                      (0x52880000u)
-  /** Peripheral WAKEUP__USDHC3 base address */
-  #define WAKEUP__USDHC3_BASE_NS                   (0x42880000u)
-  /** Peripheral WAKEUP__USDHC3 base pointer */
-  #define WAKEUP__USDHC3                           ((USDHC_Type *)WAKEUP__USDHC3_BASE)
-  /** Peripheral WAKEUP__USDHC3 base pointer */
-  #define WAKEUP__USDHC3_NS                        ((USDHC_Type *)WAKEUP__USDHC3_BASE_NS)
+  /** Peripheral USDHC1 base address */
+  #define USDHC1_BASE                              (0x52850000u)
+  /** Peripheral USDHC1 base address */
+  #define USDHC1_BASE_NS                           (0x42850000u)
+  /** Peripheral USDHC1 base pointer */
+  #define USDHC1                                   ((USDHC_Type *)USDHC1_BASE)
+  /** Peripheral USDHC1 base pointer */
+  #define USDHC1_NS                                ((USDHC_Type *)USDHC1_BASE_NS)
+  /** Peripheral USDHC2 base address */
+  #define USDHC2_BASE                              (0x52860000u)
+  /** Peripheral USDHC2 base address */
+  #define USDHC2_BASE_NS                           (0x42860000u)
+  /** Peripheral USDHC2 base pointer */
+  #define USDHC2                                   ((USDHC_Type *)USDHC2_BASE)
+  /** Peripheral USDHC2 base pointer */
+  #define USDHC2_NS                                ((USDHC_Type *)USDHC2_BASE_NS)
+  /** Peripheral USDHC3 base address */
+  #define USDHC3_BASE                              (0x52880000u)
+  /** Peripheral USDHC3 base address */
+  #define USDHC3_BASE_NS                           (0x42880000u)
+  /** Peripheral USDHC3 base pointer */
+  #define USDHC3                                   ((USDHC_Type *)USDHC3_BASE)
+  /** Peripheral USDHC3 base pointer */
+  #define USDHC3_NS                                ((USDHC_Type *)USDHC3_BASE_NS)
   /** Array initializer of USDHC peripheral base addresses */
-  #define USDHC_BASE_ADDRS                         { 0u, WAKEUP__USDHC1_BASE, WAKEUP__USDHC2_BASE, WAKEUP__USDHC3_BASE }
+  #define USDHC_BASE_ADDRS                         { 0u, USDHC1_BASE, USDHC2_BASE, USDHC3_BASE }
   /** Array initializer of USDHC peripheral base pointers */
-  #define USDHC_BASE_PTRS                          { (USDHC_Type *)0u, WAKEUP__USDHC1, WAKEUP__USDHC2, WAKEUP__USDHC3 }
+  #define USDHC_BASE_PTRS                          { (USDHC_Type *)0u, USDHC1, USDHC2, USDHC3 }
   /** Array initializer of USDHC peripheral base addresses */
-  #define USDHC_BASE_ADDRS_NS                      { 0u, WAKEUP__USDHC1_BASE_NS, WAKEUP__USDHC2_BASE_NS, WAKEUP__USDHC3_BASE_NS }
+  #define USDHC_BASE_ADDRS_NS                      { 0u, USDHC1_BASE_NS, USDHC2_BASE_NS, USDHC3_BASE_NS }
   /** Array initializer of USDHC peripheral base pointers */
-  #define USDHC_BASE_PTRS_NS                       { (USDHC_Type *)0u, WAKEUP__USDHC1_NS, WAKEUP__USDHC2_NS, WAKEUP__USDHC3_NS }
+  #define USDHC_BASE_PTRS_NS                       { (USDHC_Type *)0u, USDHC1_NS, USDHC2_NS, USDHC3_NS }
 #else
-  /** Peripheral WAKEUP__USDHC1 base address */
-  #define WAKEUP__USDHC1_BASE                      (0x42850000u)
-  /** Peripheral WAKEUP__USDHC1 base pointer */
-  #define WAKEUP__USDHC1                           ((USDHC_Type *)WAKEUP__USDHC1_BASE)
-  /** Peripheral WAKEUP__USDHC2 base address */
-  #define WAKEUP__USDHC2_BASE                      (0x42860000u)
-  /** Peripheral WAKEUP__USDHC2 base pointer */
-  #define WAKEUP__USDHC2                           ((USDHC_Type *)WAKEUP__USDHC2_BASE)
-  /** Peripheral WAKEUP__USDHC3 base address */
-  #define WAKEUP__USDHC3_BASE                      (0x42880000u)
-  /** Peripheral WAKEUP__USDHC3 base pointer */
-  #define WAKEUP__USDHC3                           ((USDHC_Type *)WAKEUP__USDHC3_BASE)
+  /** Peripheral USDHC1 base address */
+  #define USDHC1_BASE                              (0x42850000u)
+  /** Peripheral USDHC1 base pointer */
+  #define USDHC1                                   ((USDHC_Type *)USDHC1_BASE)
+  /** Peripheral USDHC2 base address */
+  #define USDHC2_BASE                              (0x42860000u)
+  /** Peripheral USDHC2 base pointer */
+  #define USDHC2                                   ((USDHC_Type *)USDHC2_BASE)
+  /** Peripheral USDHC3 base address */
+  #define USDHC3_BASE                              (0x42880000u)
+  /** Peripheral USDHC3 base pointer */
+  #define USDHC3                                   ((USDHC_Type *)USDHC3_BASE)
   /** Array initializer of USDHC peripheral base addresses */
-  #define USDHC_BASE_ADDRS                         { 0u, WAKEUP__USDHC1_BASE, WAKEUP__USDHC2_BASE, WAKEUP__USDHC3_BASE }
+  #define USDHC_BASE_ADDRS                         { 0u, USDHC1_BASE, USDHC2_BASE, USDHC3_BASE }
   /** Array initializer of USDHC peripheral base pointers */
-  #define USDHC_BASE_PTRS                          { (USDHC_Type *)0u, WAKEUP__USDHC1, WAKEUP__USDHC2, WAKEUP__USDHC3 }
+  #define USDHC_BASE_PTRS                          { (USDHC_Type *)0u, USDHC1, USDHC2, USDHC3 }
 #endif
+/** Interrupt vectors for the USDHC peripheral type */
+#define USDHC_IRQS                               { NotAvail_IRQn, USDHC1_IRQn, USDHC2_IRQn, USDHC3_IRQn }
 
 /* VDET - Peripheral instance base addresses */
 #if (defined(__ARM_FEATURE_CMSE) && (__ARM_FEATURE_CMSE & 0x2))

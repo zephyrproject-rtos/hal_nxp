@@ -183,11 +183,11 @@ void CLOCK_InitArmPll(const clock_arm_pll_config_t *config)
         /* no need to reconfigure the PLL if all the configuration is the same */
         if ((ANADIG_PLL->ARM_PLL_CTRL & ANADIG_PLL_ARM_PLL_CTRL_ENABLE_CLK_MASK) == 0UL)
         {
-            ANADIG_PLL->ARM_PLL_CTRL |= ANADIG_PLL_ARM_PLL_CTRL_ENABLE_CLK_MASK;
+            ANADIG_PLL->ARM_PLL_CTRL = ANADIG_PLL->ARM_PLL_CTRL | ANADIG_PLL_ARM_PLL_CTRL_ENABLE_CLK_MASK;
         }
         if ((ANADIG_PLL->ARM_PLL_CTRL & ANADIG_PLL_ARM_PLL_CTRL_ARM_PLL_GATE_MASK) != 0UL)
         {
-            ANADIG_PLL->ARM_PLL_CTRL &= ~ANADIG_PLL_ARM_PLL_CTRL_ARM_PLL_GATE_MASK;
+            ANADIG_PLL->ARM_PLL_CTRL = ANADIG_PLL->ARM_PLL_CTRL & ~ANADIG_PLL_ARM_PLL_CTRL_ARM_PLL_GATE_MASK;
         }
         return;
     }
@@ -257,12 +257,12 @@ void CLOCK_InitSysPll2(const clock_sys_pll2_config_t *config)
             /* no need to reconfigure the PLL if all the configuration is the same */
             if (0UL == (ANADIG_PLL->SYS_PLL2_CTRL & ANADIG_PLL_SYS_PLL2_CTRL_ENABLE_CLK_MASK))
             {
-                ANADIG_PLL->SYS_PLL2_CTRL |= ANADIG_PLL_SYS_PLL2_CTRL_ENABLE_CLK_MASK;
+                ANADIG_PLL->SYS_PLL2_CTRL = ANADIG_PLL->SYS_PLL2_CTRL | ANADIG_PLL_SYS_PLL2_CTRL_ENABLE_CLK_MASK;
             }
 
             if ((ANADIG_PLL->SYS_PLL2_CTRL & ANADIG_PLL_SYS_PLL2_CTRL_SYS_PLL2_GATE_MASK) != 0UL)
             {
-                ANADIG_PLL->SYS_PLL2_CTRL &= ~ANADIG_PLL_SYS_PLL2_CTRL_SYS_PLL2_GATE_MASK;
+                ANADIG_PLL->SYS_PLL2_CTRL = ANADIG_PLL->SYS_PLL2_CTRL & ~ANADIG_PLL_SYS_PLL2_CTRL_SYS_PLL2_GATE_MASK;
             }
             return;
         }
@@ -270,9 +270,10 @@ void CLOCK_InitSysPll2(const clock_sys_pll2_config_t *config)
 
     PMU_StaticEnablePllLdo(ANADIG_PMU);
     /* Gate all PFDs */
-    ANADIG_PLL->SYS_PLL2_PFD |=
-        ANADIG_PLL_SYS_PLL2_PFD_PFD0_DIV1_CLKGATE(1) | ANADIG_PLL_SYS_PLL2_PFD_PFD1_DIV1_CLKGATE(1) |
-        ANADIG_PLL_SYS_PLL2_PFD_PFD2_DIV1_CLKGATE(1) | ANADIG_PLL_SYS_PLL2_PFD_PFD3_DIV1_CLKGATE(1);
+    ANADIG_PLL->SYS_PLL2_PFD = ANADIG_PLL->SYS_PLL2_PFD | ANADIG_PLL_SYS_PLL2_PFD_PFD0_DIV1_CLKGATE(1) |
+                               ANADIG_PLL_SYS_PLL2_PFD_PFD1_DIV1_CLKGATE(1) |
+                               ANADIG_PLL_SYS_PLL2_PFD_PFD2_DIV1_CLKGATE(1) |
+                               ANADIG_PLL_SYS_PLL2_PFD_PFD3_DIV1_CLKGATE(1);
 
     reg = ANADIG_PLL->SYS_PLL2_CTRL;
     if ((reg & (ANADIG_PLL_SYS_PLL2_CTRL_POWERUP_MASK | ANADIG_PLL_SYS_PLL2_CTRL_ENABLE_CLK_MASK)) != 0UL)
@@ -318,22 +319,25 @@ void CLOCK_InitSysPll2(const clock_sys_pll2_config_t *config)
     /* REG_EN = 1, GATE = 0, DIV_SEL = 0, POWERUP = 1, HOLDRING_OFF = 0, CLK = 1*/
     reg &= ~ANADIG_PLL_SYS_PLL2_CTRL_SYS_PLL2_GATE_MASK;
     ANADIG_PLL->SYS_PLL2_CTRL = reg;
-    ANADIG_PLL->SYS_PLL2_PFD &=
+    ANADIG_PLL->SYS_PLL2_PFD =
+        ANADIG_PLL->SYS_PLL2_PFD &
         ~(ANADIG_PLL_SYS_PLL2_PFD_PFD0_DIV1_CLKGATE(1) | ANADIG_PLL_SYS_PLL2_PFD_PFD1_DIV1_CLKGATE(1) |
           ANADIG_PLL_SYS_PLL2_PFD_PFD2_DIV1_CLKGATE(1) | ANADIG_PLL_SYS_PLL2_PFD_PFD3_DIV1_CLKGATE(1));
 }
 
 void CLOCK_DeinitSysPll2(void)
 {
-    ANADIG_PLL->SYS_PLL2_PFD |=
-        ANADIG_PLL_SYS_PLL2_PFD_PFD0_DIV1_CLKGATE(1) | ANADIG_PLL_SYS_PLL2_PFD_PFD1_DIV1_CLKGATE(1) |
-        ANADIG_PLL_SYS_PLL2_PFD_PFD2_DIV1_CLKGATE(1) | ANADIG_PLL_SYS_PLL2_PFD_PFD3_DIV1_CLKGATE(1);
+    ANADIG_PLL->SYS_PLL2_PFD = ANADIG_PLL->SYS_PLL2_PFD | ANADIG_PLL_SYS_PLL2_PFD_PFD0_DIV1_CLKGATE(1) |
+                               ANADIG_PLL_SYS_PLL2_PFD_PFD1_DIV1_CLKGATE(1) |
+                               ANADIG_PLL_SYS_PLL2_PFD_PFD2_DIV1_CLKGATE(1) |
+                               ANADIG_PLL_SYS_PLL2_PFD_PFD3_DIV1_CLKGATE(1);
 
-    ANADIG_PLL->SYS_PLL2_CTRL |= ANADIG_PLL_SYS_PLL2_CTRL_SYS_PLL2_GATE_MASK;
-    ANADIG_PLL->SYS_PLL2_CTRL &= ~(ANADIG_PLL_SYS_PLL2_CTRL_ENABLE_CLK_MASK | ANADIG_PLL_SYS_PLL2_CTRL_POWERUP_MASK |
-                                   ANADIG_PLL_SYS_PLL2_CTRL_PLL_REG_EN_MASK);
+    ANADIG_PLL->SYS_PLL2_CTRL = ANADIG_PLL->SYS_PLL2_CTRL | ANADIG_PLL_SYS_PLL2_CTRL_SYS_PLL2_GATE_MASK;
+    ANADIG_PLL->SYS_PLL2_CTRL =
+        ANADIG_PLL->SYS_PLL2_CTRL & ~(ANADIG_PLL_SYS_PLL2_CTRL_ENABLE_CLK_MASK | ANADIG_PLL_SYS_PLL2_CTRL_POWERUP_MASK |
+                                      ANADIG_PLL_SYS_PLL2_CTRL_PLL_REG_EN_MASK);
 
-    ANADIG_PLL->SYS_PLL2_SS &= ~ANADIG_PLL_SYS_PLL2_SS_ENABLE_MASK;
+    ANADIG_PLL->SYS_PLL2_SS = ANADIG_PLL->SYS_PLL2_SS & ~ANADIG_PLL_SYS_PLL2_SS_ENABLE_MASK;
 }
 
 /*!
@@ -389,7 +393,7 @@ void CLOCK_InitPfd(clock_pll_t pll, clock_pfd_t pfd, uint8_t frac)
     }
 
     stable = val & ((uint32_t)ANADIG_PLL_SYS_PLL2_PFD_PFD0_STABLE_MASK << shift);
-    *pfdCtrl |= ((uint32_t)ANADIG_PLL_SYS_PLL2_PFD_PFD0_DIV1_CLKGATE_MASK << shift);
+    *pfdCtrl = *pfdCtrl | ((uint32_t)ANADIG_PLL_SYS_PLL2_PFD_PFD0_DIV1_CLKGATE_MASK << shift);
 
     /* all pfds support to be updated on-the-fly after corresponding PLL is stable */
     val = *pfdCtrl;
@@ -399,8 +403,8 @@ void CLOCK_InitPfd(clock_pll_t pll, clock_pfd_t pfd, uint8_t frac)
     /* Ensure pfdCtrl write completes before triggering pfdUpdate. */
     __DSB();
 
-    *pfdUpdate ^= ((uint32_t)ANADIG_PLL_SYS_PLL2_UPDATE_PFD0_UPDATE_MASK << (uint32_t)pfd);
-    *pfdCtrl &= ~((uint32_t)ANADIG_PLL_SYS_PLL2_PFD_PFD0_DIV1_CLKGATE_MASK << shift);
+    *pfdUpdate = *pfdUpdate ^ ((uint32_t)ANADIG_PLL_SYS_PLL2_UPDATE_PFD0_UPDATE_MASK << (uint32_t)pfd);
+    *pfdCtrl   = *pfdCtrl & ~((uint32_t)ANADIG_PLL_SYS_PLL2_PFD_PFD0_DIV1_CLKGATE_MASK << shift);
 
     /* Wait for stablizing */
     while (stable == (*pfdCtrl & ((uint32_t)ANADIG_PLL_SYS_PLL2_PFD_PFD0_STABLE_MASK << shift)))
@@ -439,7 +443,7 @@ void CLOCK_DeinitPfd(clock_pll_t pll, clock_pfd_t pfd)
     }
 
     /* Clock gate the selected pfd. */
-    *pfdCtrl |= ((uint32_t)ANADIG_PLL_SYS_PLL2_PFD_PFD0_DIV1_CLKGATE_MASK << (8UL * (uint32_t)pfd));
+    *pfdCtrl = *pfdCtrl | ((uint32_t)ANADIG_PLL_SYS_PLL2_PFD_PFD0_DIV1_CLKGATE_MASK << (8UL * (uint32_t)pfd));
 }
 
 #ifndef GET_FREQ_FROM_OBS
@@ -505,12 +509,12 @@ void CLOCK_InitSysPll3(void)
         /* no need to reconfigure the PLL if all the configuration is the same */
         if (0UL == (ANADIG_PLL->SYS_PLL3_CTRL & ANADIG_PLL_SYS_PLL3_CTRL_ENABLE_CLK_MASK))
         {
-            ANADIG_PLL->SYS_PLL3_CTRL |= ANADIG_PLL_SYS_PLL3_CTRL_ENABLE_CLK_MASK;
+            ANADIG_PLL->SYS_PLL3_CTRL = ANADIG_PLL->SYS_PLL3_CTRL | ANADIG_PLL_SYS_PLL3_CTRL_ENABLE_CLK_MASK;
         }
 
         if (0UL != (ANADIG_PLL->SYS_PLL3_CTRL & ANADIG_PLL_SYS_PLL3_CTRL_SYS_PLL3_GATE_MASK))
         {
-            ANADIG_PLL->SYS_PLL3_CTRL &= ~ANADIG_PLL_SYS_PLL3_CTRL_SYS_PLL3_GATE_MASK;
+            ANADIG_PLL->SYS_PLL3_CTRL = ANADIG_PLL->SYS_PLL3_CTRL & ~ANADIG_PLL_SYS_PLL3_CTRL_SYS_PLL3_GATE_MASK;
         }
         return;
     }
@@ -518,9 +522,10 @@ void CLOCK_InitSysPll3(void)
     PMU_StaticEnablePllLdo(ANADIG_PMU);
 
     /* Gate all PFDs */
-    ANADIG_PLL->SYS_PLL3_PFD |=
-        ANADIG_PLL_SYS_PLL3_PFD_PFD0_DIV1_CLKGATE(1) | ANADIG_PLL_SYS_PLL3_PFD_PFD1_DIV1_CLKGATE(1) |
-        ANADIG_PLL_SYS_PLL3_PFD_PFD2_DIV1_CLKGATE(1) | ANADIG_PLL_SYS_PLL3_PFD_PFD3_DIV1_CLKGATE(1);
+    ANADIG_PLL->SYS_PLL3_PFD = ANADIG_PLL->SYS_PLL3_PFD | ANADIG_PLL_SYS_PLL3_PFD_PFD0_DIV1_CLKGATE(1) |
+                               ANADIG_PLL_SYS_PLL3_PFD_PFD1_DIV1_CLKGATE(1) |
+                               ANADIG_PLL_SYS_PLL3_PFD_PFD2_DIV1_CLKGATE(1) |
+                               ANADIG_PLL_SYS_PLL3_PFD_PFD3_DIV1_CLKGATE(1);
     /*
      * 1. configure PLL registres
      * 2. Enable internal LDO
@@ -556,13 +561,15 @@ void CLOCK_InitSysPll3(void)
 
 void CLOCK_DeinitSysPll3(void)
 {
-    ANADIG_PLL->SYS_PLL3_PFD |=
-        ANADIG_PLL_SYS_PLL3_PFD_PFD0_DIV1_CLKGATE(1) | ANADIG_PLL_SYS_PLL3_PFD_PFD1_DIV1_CLKGATE(1) |
-        ANADIG_PLL_SYS_PLL3_PFD_PFD2_DIV1_CLKGATE(1) | ANADIG_PLL_SYS_PLL3_PFD_PFD3_DIV1_CLKGATE(1);
+    ANADIG_PLL->SYS_PLL3_PFD = ANADIG_PLL->SYS_PLL3_PFD | ANADIG_PLL_SYS_PLL3_PFD_PFD0_DIV1_CLKGATE(1) |
+                               ANADIG_PLL_SYS_PLL3_PFD_PFD1_DIV1_CLKGATE(1) |
+                               ANADIG_PLL_SYS_PLL3_PFD_PFD2_DIV1_CLKGATE(1) |
+                               ANADIG_PLL_SYS_PLL3_PFD_PFD3_DIV1_CLKGATE(1);
 
-    ANADIG_PLL->SYS_PLL3_CTRL |= ANADIG_PLL_SYS_PLL3_CTRL_SYS_PLL3_GATE_MASK;
-    ANADIG_PLL->SYS_PLL3_CTRL &= ~(ANADIG_PLL_SYS_PLL3_CTRL_ENABLE_CLK_MASK | ANADIG_PLL_SYS_PLL3_CTRL_POWERUP_MASK |
-                                   ANADIG_PLL_SYS_PLL3_CTRL_PLL_REG_EN_MASK);
+    ANADIG_PLL->SYS_PLL3_CTRL = ANADIG_PLL->SYS_PLL3_CTRL | ANADIG_PLL_SYS_PLL3_CTRL_SYS_PLL3_GATE_MASK;
+    ANADIG_PLL->SYS_PLL3_CTRL =
+        ANADIG_PLL->SYS_PLL3_CTRL & ~(ANADIG_PLL_SYS_PLL3_CTRL_ENABLE_CLK_MASK | ANADIG_PLL_SYS_PLL3_CTRL_POWERUP_MASK |
+                                      ANADIG_PLL_SYS_PLL3_CTRL_PLL_REG_EN_MASK);
 }
 
 /*!
@@ -717,11 +724,11 @@ static void ANATOP_AudioPllGate(bool enable)
 {
     if (!enable)
     {
-        ANADIG_PLL->PLL_AUDIO_CTRL &= ~ANADIG_PLL_PLL_AUDIO_CTRL_PLL_AUDIO_GATE_MASK;
+        ANADIG_PLL->PLL_AUDIO_CTRL = ANADIG_PLL->PLL_AUDIO_CTRL & ~ANADIG_PLL_PLL_AUDIO_CTRL_PLL_AUDIO_GATE_MASK;
     }
     else
     {
-        ANADIG_PLL->PLL_AUDIO_CTRL |= ANADIG_PLL_PLL_AUDIO_CTRL_PLL_AUDIO_GATE_MASK;
+        ANADIG_PLL->PLL_AUDIO_CTRL = ANADIG_PLL->PLL_AUDIO_CTRL | ANADIG_PLL_PLL_AUDIO_CTRL_PLL_AUDIO_GATE_MASK;
     }
 }
 
@@ -729,11 +736,11 @@ static void ANATOP_AudioPllSwEnClk(bool enable)
 {
     if (!enable)
     {
-        ANADIG_PLL->PLL_AUDIO_CTRL &= ~ANADIG_PLL_PLL_AUDIO_CTRL_ENABLE_CLK_MASK;
+        ANADIG_PLL->PLL_AUDIO_CTRL = ANADIG_PLL->PLL_AUDIO_CTRL & ~ANADIG_PLL_PLL_AUDIO_CTRL_ENABLE_CLK_MASK;
     }
     else
     {
-        ANADIG_PLL->PLL_AUDIO_CTRL |= ANADIG_PLL_PLL_AUDIO_CTRL_ENABLE_CLK_MASK;
+        ANADIG_PLL->PLL_AUDIO_CTRL = ANADIG_PLL->PLL_AUDIO_CTRL | ANADIG_PLL_PLL_AUDIO_CTRL_ENABLE_CLK_MASK;
     }
 }
 
@@ -889,7 +896,8 @@ status_t CLOCK_CalcAudioPllFreq(clock_audio_pll_config_t *config, uint32_t freqI
      * freqInMhz = osc_freq * (loopDivider + numerator / (2^28 - 1) ) / 2^postDivider
      *   - loopDivider:  27---54
      *   - postDivider: 0---5
-     *   - numerator is a signed number, 30 bit,  numer[29] is the sign bit, such as +1--->0x00000001; -1---> 0x20000001
+     *   - numerator is a signed number in two's complement, 30 bit, numer[29] is the sign bit,
+     *     such as +1--->0x00000001; -1--->0x3FFFFFFF
      * such as: div_sel = 27, numer = 0x026EEEEF, post_div =0, fref = 24.0MHZ, output_fre =24.0*(27 + 40824559/(2^28 -
      * 1))/2^0 = 651.65M such as: div_sel = 33, numer = 0x0F0AAAAA, post_div =0, fref = 19.2MHZ, output_fre =19.2*(33 +
      * 252357290/(2^28 - 1))/2^0= 651.65M
@@ -950,11 +958,11 @@ static void ANATOP_SysPll1Gate(bool enable)
 {
     if (!enable)
     {
-        ANADIG_PLL->SYS_PLL1_CTRL &= ~ANADIG_PLL_SYS_PLL1_CTRL_SYS_PLL1_GATE_MASK;
+        ANADIG_PLL->SYS_PLL1_CTRL = ANADIG_PLL->SYS_PLL1_CTRL & ~ANADIG_PLL_SYS_PLL1_CTRL_SYS_PLL1_GATE_MASK;
     }
     else
     {
-        ANADIG_PLL->SYS_PLL1_CTRL |= ANADIG_PLL_SYS_PLL1_CTRL_SYS_PLL1_GATE_MASK;
+        ANADIG_PLL->SYS_PLL1_CTRL = ANADIG_PLL->SYS_PLL1_CTRL | ANADIG_PLL_SYS_PLL1_CTRL_SYS_PLL1_GATE_MASK;
     }
 }
 
@@ -962,11 +970,11 @@ static void ANATOP_SysPll1Div2En(bool enable)
 {
     if (!enable)
     {
-        ANADIG_PLL->SYS_PLL1_CTRL &= ~ANADIG_PLL_SYS_PLL1_CTRL_SYS_PLL1_DIV2_MASK;
+        ANADIG_PLL->SYS_PLL1_CTRL = ANADIG_PLL->SYS_PLL1_CTRL & ~ANADIG_PLL_SYS_PLL1_CTRL_SYS_PLL1_DIV2_MASK;
     }
     else
     {
-        ANADIG_PLL->SYS_PLL1_CTRL |= ANADIG_PLL_SYS_PLL1_CTRL_SYS_PLL1_DIV2_MASK;
+        ANADIG_PLL->SYS_PLL1_CTRL = ANADIG_PLL->SYS_PLL1_CTRL | ANADIG_PLL_SYS_PLL1_CTRL_SYS_PLL1_DIV2_MASK;
     }
 }
 
@@ -974,11 +982,11 @@ static void ANATOP_SysPll1Div5En(bool enable)
 {
     if (!enable)
     {
-        ANADIG_PLL->SYS_PLL1_CTRL &= ~ANADIG_PLL_SYS_PLL1_CTRL_SYS_PLL1_DIV5_MASK;
+        ANADIG_PLL->SYS_PLL1_CTRL = ANADIG_PLL->SYS_PLL1_CTRL & ~ANADIG_PLL_SYS_PLL1_CTRL_SYS_PLL1_DIV5_MASK;
     }
     else
     {
-        ANADIG_PLL->SYS_PLL1_CTRL |= ANADIG_PLL_SYS_PLL1_CTRL_SYS_PLL1_DIV5_MASK;
+        ANADIG_PLL->SYS_PLL1_CTRL = ANADIG_PLL->SYS_PLL1_CTRL | ANADIG_PLL_SYS_PLL1_CTRL_SYS_PLL1_DIV5_MASK;
     }
 }
 
@@ -986,11 +994,11 @@ static void ANATOP_SysPll1SwEnClk(bool enable)
 {
     if (!enable)
     {
-        ANADIG_PLL->SYS_PLL1_CTRL &= ~ANADIG_PLL_SYS_PLL1_CTRL_ENABLE_CLK_MASK;
+        ANADIG_PLL->SYS_PLL1_CTRL = ANADIG_PLL->SYS_PLL1_CTRL & ~ANADIG_PLL_SYS_PLL1_CTRL_ENABLE_CLK_MASK;
     }
     else
     {
-        ANADIG_PLL->SYS_PLL1_CTRL |= ANADIG_PLL_SYS_PLL1_CTRL_ENABLE_CLK_MASK;
+        ANADIG_PLL->SYS_PLL1_CTRL = ANADIG_PLL->SYS_PLL1_CTRL | ANADIG_PLL_SYS_PLL1_CTRL_ENABLE_CLK_MASK;
     }
 }
 
@@ -1060,7 +1068,7 @@ void CLOCK_OSC_EnableOsc24M(void)
 {
     if (0UL == (ANADIG_OSC->OSC_24M_CTRL & ANADIG_OSC_OSC_24M_CTRL_OSC_EN_MASK))
     {
-        ANADIG_OSC->OSC_24M_CTRL |= ANADIG_OSC_OSC_24M_CTRL_OSC_EN_MASK;
+        ANADIG_OSC->OSC_24M_CTRL = ANADIG_OSC->OSC_24M_CTRL | ANADIG_OSC_OSC_24M_CTRL_OSC_EN_MASK;
         while (ANADIG_OSC_OSC_24M_CTRL_OSC_24M_STABLE_MASK !=
                (ANADIG_OSC->OSC_24M_CTRL & ANADIG_OSC_OSC_24M_CTRL_OSC_24M_STABLE_MASK))
         {
@@ -1302,11 +1310,18 @@ static uint32_t CLOCK_GetAudioPllFreq(void)
     double tmpDouble;
     double denom;
     double numer;
+    uint32_t numerField;
 
     div      = (AUDIO_PLL->CTRL0.RW & PLL_CTRL0_DIV_SELECT_MASK) >> PLL_CTRL0_DIV_SELECT_SHIFT;
     post_div = (AUDIO_PLL->CTRL0.RW & PLL_CTRL0_POST_DIV_SEL_MASK) >> PLL_CTRL0_POST_DIV_SEL_SHIFT;
     denom    = (double)(AUDIO_PLL->DENOMINATOR.RW);
-    numer    = (double)(AUDIO_PLL->NUMERATOR.RW);
+    /* The numerator is a signed 30-bit number (MFN): bit 29 is the sign. */
+    numerField = AUDIO_PLL->NUMERATOR.RW & PLL_NUMERATOR_NUM_MASK;
+    numer      = (double)numerField;
+    if ((numerField & 0x20000000UL) != 0UL)
+    {
+        numer -= (double)(1UL << 30UL);
+    }
 
     tmpDouble = ((double)XTAL_FREQ * ((double)div + (numer / denom)) / (double)(uint32_t)(1UL << post_div));
     freq      = (uint32_t)tmpDouble;
@@ -1674,7 +1689,7 @@ void CLOCK_OSC_TrimOscRc400M(bool enable, bool bypass, uint16_t trim)
 
 void CLOCK_OSC_EnableOscRc400M(void)
 {
-    ANADIG_OSC->OSC_400M_CTRL1 &= ~ANADIG_OSC_OSC_400M_CTRL1_PWD_MASK;
+    ANADIG_OSC->OSC_400M_CTRL1 = ANADIG_OSC->OSC_400M_CTRL1 & ~ANADIG_OSC_OSC_400M_CTRL1_PWD_MASK;
 }
 
 /* Note: If this function gets invoked in different core's application, user should use different obsIndex in case
@@ -1684,9 +1699,10 @@ uint32_t CLOCK_GetFreqFromObs(uint8_t obsIndex, uint32_t obsSigIndex)
     CCM->OBSERVE[obsIndex].CONTROL     = CCM_OBSERVE_CONTROL_OFF_MASK;   /* turn off detect */
     CCM->OBSERVE[obsIndex].CONTROL_SET = CCM_OBSERVE_CONTROL_RESET_MASK; /* reset slice */
     CCM->OBSERVE[obsIndex].CONTROL_CLR = CCM_OBSERVE_CONTROL_RAW_MASK;   /* select raw obsSigIndex */
-    CCM->OBSERVE[obsIndex].CONTROL &= ~CCM_OBSERVE_CONTROL_SELECT_MASK;  /* Select observed obsSigIndex */
-    CCM->OBSERVE[obsIndex].CONTROL |=
-        CCM_OBSERVE_CONTROL_SELECT(obsSigIndex) | CCM_OBSERVE_CONTROL_DIVIDE(CCM_OBS_DIV); /* turn on detection */
+    CCM->OBSERVE[obsIndex].CONTROL =
+        CCM->OBSERVE[obsIndex].CONTROL & ~CCM_OBSERVE_CONTROL_SELECT_MASK;    /* Select observed obsSigIndex */
+    CCM->OBSERVE[obsIndex].CONTROL = CCM->OBSERVE[obsIndex].CONTROL | CCM_OBSERVE_CONTROL_SELECT(obsSigIndex) |
+                                     CCM_OBSERVE_CONTROL_DIVIDE(CCM_OBS_DIV); /* turn on detection */
     CCM->OBSERVE[obsIndex].CONTROL_CLR =
         CCM_OBSERVE_CONTROL_RESET_MASK | CCM_OBSERVE_CONTROL_OFF_MASK; /* unreset and turn on detect */
 
@@ -1813,7 +1829,7 @@ bool CLOCK_EnableUsbhs0PhyPllClock(clock_usb_phy_src_t src, uint32_t freq)
 void CLOCK_DisableUsbhs0PhyPllClock(void)
 {
     USBPHY1->PLL_SIC_CLR = (USBPHY_PLL_SIC_PLL_EN_USB_CLKS_MASK);
-    USBPHY1->CTRL |= USBPHY_CTRL_CLKGATE_MASK; /* Set to 1U to gate clocks */
+    USBPHY1->CTRL        = USBPHY1->CTRL | USBPHY_CTRL_CLKGATE_MASK; /* Set to 1U to gate clocks */
 }
 #if !(defined(MIMXRT1186_cm33_SERIES) || defined(MIMXRT1186_cm7_SERIES) || defined(MIMXRT1185_cm33_SERIES) || \
       defined(MIMXRT1185_cm7_SERIES) || defined(MIMXRT118C_cm33_SERIES) || defined(MIMXRT118C_cm7_SERIES) || \
@@ -1914,7 +1930,7 @@ bool CLOCK_EnableUsbhs1PhyPllClock(clock_usb_phy_src_t src, uint32_t freq)
 void CLOCK_DisableUsbhs1PhyPllClock(void)
 {
     USBPHY2->PLL_SIC_CLR = (USBPHY_PLL_SIC_PLL_EN_USB_CLKS_MASK);
-    USBPHY2->CTRL |= USBPHY_CTRL_CLKGATE_MASK; /* Set to 1U to gate clocks */
+    USBPHY2->CTRL        = USBPHY2->CTRL | USBPHY_CTRL_CLKGATE_MASK; /* Set to 1U to gate clocks */
 }
 #endif
 #endif
@@ -1927,7 +1943,8 @@ void CLOCK_OSCPLL_ControlByCpuLowPowerMode(clock_name_t name, uint32_t domainMap
     volatile uint32_t *ptrMemLpmReg = NULL;
 
     /* Set control mode to unassigned mode. */
-    CCM->OSCPLL[name].AUTHEN &= ~(CCM_OSCPLL_AUTHEN_AUTO_CTRL_MASK | CCM_OSCPLL_AUTHEN_CPULPM_MODE_MASK);
+    CCM->OSCPLL[name].AUTHEN =
+        CCM->OSCPLL[name].AUTHEN & ~(CCM_OSCPLL_AUTHEN_AUTO_CTRL_MASK | CCM_OSCPLL_AUTHEN_CPULPM_MODE_MASK);
 
     /* Change clock depend level for each domain in unassigned mode. */
     domainMap &= 0xFFFFU;
@@ -1948,7 +1965,7 @@ void CLOCK_OSCPLL_ControlByCpuLowPowerMode(clock_name_t name, uint32_t domainMap
     }
 
     /* Set control mode to CPU low power mode. */
-    CCM->OSCPLL[name].AUTHEN |= CCM_OSCPLL_AUTHEN_CPULPM_MODE_MASK;
+    CCM->OSCPLL[name].AUTHEN = CCM->OSCPLL[name].AUTHEN | CCM_OSCPLL_AUTHEN_CPULPM_MODE_MASK;
 }
 
 void CLOCK_LPCG_ControlByCpuLowPowerMode(clock_lpcg_t name, uint32_t domainMap, clock_level_t level)
@@ -1959,7 +1976,7 @@ void CLOCK_LPCG_ControlByCpuLowPowerMode(clock_lpcg_t name, uint32_t domainMap, 
     volatile uint32_t *ptrMemLpmReg = NULL;
 
     /* Set control mode to unassigned mode. */
-    CCM->LPCG[name].AUTHEN &= ~CCM_LPCG_AUTHEN_CPULPM_MODE_MASK;
+    CCM->LPCG[name].AUTHEN = CCM->LPCG[name].AUTHEN & ~CCM_LPCG_AUTHEN_CPULPM_MODE_MASK;
 
     /* Change clock depend level for each domain in unassigned mode. */
     domainMap &= 0xFFFFU;
@@ -1980,5 +1997,5 @@ void CLOCK_LPCG_ControlByCpuLowPowerMode(clock_lpcg_t name, uint32_t domainMap, 
     }
 
     /* Set control mode to CPU low power mode. */
-    CCM->LPCG[name].AUTHEN |= CCM_LPCG_AUTHEN_CPULPM_MODE_MASK;
+    CCM->LPCG[name].AUTHEN = CCM->LPCG[name].AUTHEN | CCM_LPCG_AUTHEN_CPULPM_MODE_MASK;
 }

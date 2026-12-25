@@ -21,7 +21,7 @@
 /*! @name Driver version */
 /*! @{ */
 /*! @brief eDMA driver version */
-#define FSL_EDMA_DRIVER_VERSION (MAKE_VERSION(2, 10, 15)) /*!< Version 2.10.15. */
+#define FSL_EDMA_DRIVER_VERSION (MAKE_VERSION(2, 10, 16)) /*!< Version 2.10.16. */
 /*! @} */
 
 /*! @brief eDMA driver name.
@@ -235,6 +235,8 @@ typedef enum _edma_channel_swap_size
 } edma_channel_swap_size_t;
 #endif
 
+#if !(defined(FSL_FEATURE_EDMA_HAS_NO_CH_SBR_ATTR) && FSL_FEATURE_EDMA_HAS_NO_CH_SBR_ATTR) || \
+    defined(DMA_CH_SBR_PAL_MASK) || defined(DMA_CH_SBR_MID_MASK)
 /*! @brief eDMA channel system bus information, _edma_channel_sys_bus_info*/
 enum
 {
@@ -242,11 +244,16 @@ enum
     kEDMA_AttributeOutput = DMA_CH_SBR_ATTR_MASK, /*!< DMA's AHB system bus attribute output value. */
 #endif
 
+#if defined(DMA_CH_SBR_PAL_MASK)
     kEDMA_PrivilegedAccessLevel = DMA_CH_SBR_PAL_MASK, /*!< Privileged Access Level for DMA transfers. 0b - User
                                                           protection level; 1b - Privileged protection level. */
+#endif
+#if defined(DMA_CH_SBR_MID_MASK)
     kEDMA_MasterId =
         DMA_CH_SBR_MID_MASK, /*!< DMA's master ID when channel is active and master ID replication is enabled. */
+#endif
 };
+#endif
 
 #if defined FSL_FEATURE_EDMA_HAS_CHANNEL_ACCESS_TYPE && FSL_FEATURE_EDMA_HAS_CHANNEL_ACCESS_TYPE
 /*! @brief eDMA4 channel access type */
@@ -829,6 +836,7 @@ static inline void EDMA_SetChannelSecurityLevel(EDMA_Type *base, uint32_t channe
 }
 #endif
 
+#if defined(DMA_CH_SBR_PAL_MASK)
 /*!
  * @brief Set channel security level.
  *
@@ -867,6 +875,7 @@ static inline void EDMA_SetChannelProtectionLevel(EDMA_Type *base,
         }
     }
 }
+#endif
 
 #endif
 /*!
@@ -1028,11 +1037,15 @@ static inline void EDMA_EnableAutoStopRequest(EDMA_Type *base, uint32_t channel,
 
     if (enable)
     {
-        EDMA_TCD_CSR(EDMA_TCD_BASE(base, channel), EDMA_TCD_TYPE(base)) |= DMA_CSR_DREQ_MASK;
+        EDMA_TCD_SET16(base, EDMA_TCD_CSR(EDMA_TCD_BASE(base, channel), EDMA_TCD_TYPE(base)),
+                       EDMA_TCD_GET16(base, EDMA_TCD_CSR(EDMA_TCD_BASE(base, channel), EDMA_TCD_TYPE(base))) |
+                           (DMA_CSR_DREQ_MASK));
     }
     else
     {
-        EDMA_TCD_CSR(EDMA_TCD_BASE(base, channel), EDMA_TCD_TYPE(base)) &= MCUX_MASK_INVERT_16(DMA_CSR_DREQ_MASK);
+        EDMA_TCD_SET16(base, EDMA_TCD_CSR(EDMA_TCD_BASE(base, channel), EDMA_TCD_TYPE(base)),
+                       EDMA_TCD_GET16(base, EDMA_TCD_CSR(EDMA_TCD_BASE(base, channel), EDMA_TCD_TYPE(base))) &
+                           (MCUX_MASK_INVERT_16(DMA_CSR_DREQ_MASK)));
     }
 }
 
@@ -1377,8 +1390,10 @@ static inline void EDMA_TcdSetBandWidthExt(EDMA_Type *base, edma_tcd_t *tcd, edm
     assert(tcd != NULL);
     assert(((uint32_t)tcd & 0x1FU) == 0U);
 
-    EDMA_TCD_CSR(tcd, EDMA_TCD_TYPE(base)) =
-        (uint16_t)(((EDMA_TCD_CSR(tcd, EDMA_TCD_TYPE(base)) & MCUX_MASK_INVERT_16(DMA_CSR_BWC_MASK)) | DMA_CSR_BWC(bandWidth)));
+    EDMA_TCD_SET16(base, EDMA_TCD_CSR(tcd, EDMA_TCD_TYPE(base)),
+                   (uint16_t)(((EDMA_TCD_GET16(base, EDMA_TCD_CSR(tcd, EDMA_TCD_TYPE(base))) &
+                                MCUX_MASK_INVERT_16(DMA_CSR_BWC_MASK)) |
+                               DMA_CSR_BWC(bandWidth))));
 }
 #endif
 
@@ -1410,8 +1425,10 @@ static inline void EDMA_TcdEnableAutoStopRequestExt(EDMA_Type *base, edma_tcd_t 
     assert(tcd != NULL);
     assert(((uint32_t)tcd & 0x1FU) == 0U);
 
-    EDMA_TCD_CSR(tcd, EDMA_TCD_TYPE(base)) = (uint16_t)(((EDMA_TCD_CSR(tcd, EDMA_TCD_TYPE(base)) & MCUX_MASK_INVERT_16(DMA_CSR_DREQ_MASK)) |
-                                                       DMA_CSR_DREQ((true == enable ? 1U : 0U))));
+    EDMA_TCD_SET16(base, EDMA_TCD_CSR(tcd, EDMA_TCD_TYPE(base)),
+                   (uint16_t)(((EDMA_TCD_GET16(base, EDMA_TCD_CSR(tcd, EDMA_TCD_TYPE(base))) &
+                                MCUX_MASK_INVERT_16(DMA_CSR_DREQ_MASK)) |
+                               DMA_CSR_DREQ((true == enable ? 1U : 0U)))));
 }
 
 /*!
@@ -1505,7 +1522,9 @@ static inline void EDMA_TriggerChannelStart(EDMA_Type *base, uint32_t channel)
 #if defined FSL_EDMA_SOC_IP_EDMA && FSL_EDMA_SOC_IP_EDMA
     EDMA_CORE_BASE(base)->SSRT = DMA_SSRT_SSRT(channel);
 #else
-    EDMA_TCD_CSR(EDMA_TCD_BASE(base, channel), EDMA_TCD_TYPE(base)) |= DMA_CSR_START_MASK;
+    EDMA_TCD_SET16(
+        base, EDMA_TCD_CSR(EDMA_TCD_BASE(base, channel), EDMA_TCD_TYPE(base)),
+        EDMA_TCD_GET16(base, EDMA_TCD_CSR(EDMA_TCD_BASE(base, channel), EDMA_TCD_TYPE(base))) | (DMA_CSR_START_MASK));
 #endif
 }
 

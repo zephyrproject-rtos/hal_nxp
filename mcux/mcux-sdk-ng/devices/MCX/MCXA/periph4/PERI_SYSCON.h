@@ -50,7 +50,7 @@
 **                          MCXA577VPN
 **
 **     Version:             rev. 2.0, 2024-10-29
-**     Build:               b261020
+**     Build:               b261104
 **
 **     Abstract:
 **         CMSIS Peripheral Access Layer for SYSCON
@@ -181,19 +181,17 @@ typedef struct {
   __IO uint32_t NVM_CTRL;                          /**< NVM Control, offset: 0x200 */
        uint8_t RESERVED_10[16];
   __IO uint32_t SMARTDMAINT;                       /**< SmartDMA Interrupt Hijack, offset: 0x214 */
-       uint8_t RESERVED_11[36];
-  __I  uint32_t BOOTROM;                           /**< Immediate cessation of execution following the completion of ROM execution, offset: 0x23C */
-       uint8_t RESERVED_12[48];
+       uint8_t RESERVED_11[88];
   __IO uint32_t RAM_CASP_CTRL;                     /**< Controls Shared RAM Integration, offset: 0x270 */
-       uint8_t RESERVED_13[152];
+       uint8_t RESERVED_12[152];
   __I  uint32_t CPUSTAT;                           /**< CPU Status, offset: 0x30C */
-       uint8_t RESERVED_14[20];
+       uint8_t RESERVED_13[20];
   __IO uint32_t LPCAC_CTRL;                        /**< LPCAC Control, offset: 0x324 */
   __IO uint32_t I3C_MISC_CTRL;                     /**< I3C Misc Control, offset: 0x328 */
-       uint8_t RESERVED_15[276];
+       uint8_t RESERVED_14[276];
   __IO uint32_t CTIMERGLOBALSTARTEN;               /**< CTIMER Global Start Enable, offset: 0x440 */
   __IO uint32_t RAM_CTRL;                          /**< RAM Control, offset: 0x444 */
-       uint8_t RESERVED_16[936];
+       uint8_t RESERVED_15[936];
   __I  uint32_t JTAG_ID;                           /**< JTAG Chip ID, offset: 0x7F0 */
   __I  uint32_t DEVICE_TYPE;                       /**< Device Type, offset: 0x7F4 */
   __I  uint32_t DEVICE_ID0;                        /**< Device ID, offset: 0x7F8 */
@@ -299,7 +297,7 @@ typedef struct {
 
 #define SYSCON_AHBMATPRIO_CPU0_CBUS_MASK         (0x3U)
 #define SYSCON_AHBMATPRIO_CPU0_CBUS_SHIFT        (0U)
-/*! CPU0_CBUS - CPU0 C-AHB bus master priority level
+/*! CPU0_CBUS - CPU0 C-AHB bus initiator priority level
  *  0b00..level 0
  *  0b01..level 1
  *  0b10..level 2
@@ -309,7 +307,7 @@ typedef struct {
 
 #define SYSCON_AHBMATPRIO_CPU0_SBUS_MASK         (0xCU)
 #define SYSCON_AHBMATPRIO_CPU0_SBUS_SHIFT        (2U)
-/*! CPU0_SBUS - CPU0 S-AHB bus master priority level
+/*! CPU0_SBUS - CPU0 S-AHB bus initiator priority level
  *  0b00..level 0
  *  0b01..level 1
  *  0b10..level 2
@@ -319,7 +317,7 @@ typedef struct {
 
 #define SYSCON_AHBMATPRIO_CPU1_CBUS_SMARTDMA_I_MASK (0x30U)
 #define SYSCON_AHBMATPRIO_CPU1_CBUS_SMARTDMA_I_SHIFT (4U)
-/*! CPU1_CBUS_SmartDMA_I - SmartDMA-I bus master priority level
+/*! CPU1_CBUS_SmartDMA_I - SmartDMA-I bus initiator priority level
  *  0b00..level 0
  *  0b01..level 1
  *  0b10..level 2
@@ -329,7 +327,7 @@ typedef struct {
 
 #define SYSCON_AHBMATPRIO_CPU1_SBUS_SMARTDMA_D_MASK (0xC0U)
 #define SYSCON_AHBMATPRIO_CPU1_SBUS_SMARTDMA_D_SHIFT (6U)
-/*! CPU1_SBUS_SmartDMA_D - SmartDMA-D bus master priority level
+/*! CPU1_SBUS_SmartDMA_D - SmartDMA-D bus initiator priority level
  *  0b00..level 0
  *  0b01..level 1
  *  0b10..level 2
@@ -339,7 +337,7 @@ typedef struct {
 
 #define SYSCON_AHBMATPRIO_DMA0_MASK              (0x300U)
 #define SYSCON_AHBMATPRIO_DMA0_SHIFT             (8U)
-/*! DMA0 - DMA0 controller bus master priority level
+/*! DMA0 - DMA0 controller bus initiator priority level
  *  0b00..level 0
  *  0b01..level 1
  *  0b10..level 2
@@ -349,7 +347,7 @@ typedef struct {
 
 #define SYSCON_AHBMATPRIO_DMA1_MASK              (0xC00U)
 #define SYSCON_AHBMATPRIO_DMA1_SHIFT             (10U)
-/*! DMA1 - DMA1 controller bus master priority level
+/*! DMA1 - DMA1 controller bus initiator priority level
  *  0b00..level 0
  *  0b01..level 1
  *  0b10..level 2
@@ -359,7 +357,7 @@ typedef struct {
 
 #define SYSCON_AHBMATPRIO_PKC_ELS_MASK           (0x3000U)
 #define SYSCON_AHBMATPRIO_PKC_ELS_SHIFT          (12U)
-/*! PKC_ELS - PKC and ELS bus master priority level
+/*! PKC_ELS - PKC and ELS bus initiator priority level
  *  0b00..level 0
  *  0b01..level 1
  *  0b10..level 2
@@ -369,7 +367,7 @@ typedef struct {
 
 #define SYSCON_AHBMATPRIO_COOLFLUX_Y_ESPI_MASK   (0x300000U)
 #define SYSCON_AHBMATPRIO_COOLFLUX_Y_ESPI_SHIFT  (20U)
-/*! COOLFLUX_Y_ESPI - ESPI bus master priority level
+/*! COOLFLUX_Y_ESPI - ESPI bus initiator priority level
  *  0b00..level 0
  *  0b01..level 1
  *  0b10..level 2
@@ -379,7 +377,7 @@ typedef struct {
 
 #define SYSCON_AHBMATPRIO_USB_FS_ENET_MASK       (0x3000000U)
 #define SYSCON_AHBMATPRIO_USB_FS_ENET_SHIFT      (24U)
-/*! USB_FS_ENET - ENET bus master priority level
+/*! USB_FS_ENET - ENET bus initiator priority level
  *  0b00..level 0
  *  0b01..level 1
  *  0b10..level 2
@@ -389,7 +387,7 @@ typedef struct {
 
 #define SYSCON_AHBMATPRIO_USB_HS_MASK            (0xC000000U)
 #define SYSCON_AHBMATPRIO_USB_HS_SHIFT           (26U)
-/*! USB_HS - USB-HS bus master priority level
+/*! USB_HS - USB-HS bus initiator priority level
  *  0b00..level 0
  *  0b01..level 1
  *  0b10..level 2
@@ -420,7 +418,7 @@ typedef struct {
 
 #define SYSCON_PROTLVL_PRIV_MASK                 (0x1U)
 #define SYSCON_PROTLVL_PRIV_SHIFT                (0U)
-/*! PRIV - Control privileged access of EIM, ERM, Flexcan, MBC, SCG, DMA, ROMCP and Flexspi.
+/*! PRIV - Control privileged access of EIM, ERM, Flexcan, MBC, SCG, DMA, GPIO5, ROMCP and Flexspi.
  *  0b0..privileged access is disabled. the peripherals could be access in user mode.
  *  0b1..privileged access is enabled. the peripherals could be access in privilege mode.
  */
@@ -657,14 +655,14 @@ typedef struct {
 /*! @name CLKUNLOCK - Clock Configuration Unlock */
 /*! @{ */
 
-#define SYSCON_CLKUNLOCK_UNLOCK_MASK             (0x1U)
-#define SYSCON_CLKUNLOCK_UNLOCK_SHIFT            (0U)
-/*! UNLOCK - Controls clock configuration registers access (for example, SLOWCLKDIV, BUSCLKDIV,
+#define SYSCON_CLKUNLOCK_LOCK_MASK               (0x1U)
+#define SYSCON_CLKUNLOCK_LOCK_SHIFT              (0U)
+/*! LOCK - Controls clock configuration registers access (for example, SLOWCLKDIV, BUSCLKDIV,
  *    AHBCLKDIV, FROHFDIV, FROLFDIV, PLLxCLKDIV, MRCC_xxx_CLKDIV, MRCC_xxx_CLKSEL, MRCC_GLB_xxx)
- *  0b0..Updates are allowed to all clock configuration registers
+ *  0b0..Updates are allowed to all clock configuration registers.
  *  0b1..Freezes all clock configuration registers update.
  */
-#define SYSCON_CLKUNLOCK_UNLOCK(x)               (((uint32_t)(((uint32_t)(x)) << SYSCON_CLKUNLOCK_UNLOCK_SHIFT)) & SYSCON_CLKUNLOCK_UNLOCK_MASK)
+#define SYSCON_CLKUNLOCK_LOCK(x)                 (((uint32_t)(((uint32_t)(x)) << SYSCON_CLKUNLOCK_LOCK_SHIFT)) & SYSCON_CLKUNLOCK_LOCK_MASK)
 /*! @} */
 
 /*! @name GRAY_CODE_LSB - Gray to Binary Converter Gray Code [31:0] */
@@ -1065,64 +1063,64 @@ typedef struct {
 #define SYSCON_I3C_MISC_CTRL_I3C0_SCL_FILT_MASK  (0xFU)
 #define SYSCON_I3C_MISC_CTRL_I3C0_SCL_FILT_SHIFT (0U)
 /*! I3C0_SCL_FILT - Disables/enables the I3C0 filter function on SCL pin.
- *  0b0000..Enable Spike filter on SCL input when clear both I3C0's SDA_FILT and SCL_FILT 0b0000. Width of Glitch on SCL line is 1 half cycle of FCLK.
- *  0b0001..Disabled filter function when set both I3C0's SDA_FILT and SCL_FILT 0b0001
+ *  0b0000..Disabled filter function when I3C0 SDA_FILT=0b0000
+ *  0b0001..Enable Spike filter on SCL input. Non_zero value means width of Glitch on SCL line to be filtered in number of half cycles of CLK_FLT.
  */
 #define SYSCON_I3C_MISC_CTRL_I3C0_SCL_FILT(x)    (((uint32_t)(((uint32_t)(x)) << SYSCON_I3C_MISC_CTRL_I3C0_SCL_FILT_SHIFT)) & SYSCON_I3C_MISC_CTRL_I3C0_SCL_FILT_MASK)
 
 #define SYSCON_I3C_MISC_CTRL_I3C0_SDA_FILT_MASK  (0xF0U)
 #define SYSCON_I3C_MISC_CTRL_I3C0_SDA_FILT_SHIFT (4U)
 /*! I3C0_SDA_FILT - Disables/enables the I3C0 filter function on SDA pin.
- *  0b0000..Enable Spike filter on SDA input when clear both I3C0's SDA_FILT and SCL_FILT 0b0000. Width of Glitch on SDA line is 1 half cycle of FCLK.
- *  0b0001..Disabled filter function when set both I3C0's SDA_FILT and SCL_FILT 0b0001
+ *  0b0000..Disabled filter function when I3C0 SCL_FILT=0b0000
+ *  0b0001..Enable Spike filter on SDA input. Non_zero value means width of Glitch on SDA line to be filtered in number of half cycles of CLK_FLT.
  */
 #define SYSCON_I3C_MISC_CTRL_I3C0_SDA_FILT(x)    (((uint32_t)(((uint32_t)(x)) << SYSCON_I3C_MISC_CTRL_I3C0_SDA_FILT_SHIFT)) & SYSCON_I3C_MISC_CTRL_I3C0_SDA_FILT_MASK)
 
 #define SYSCON_I3C_MISC_CTRL_I3C1_SCL_FILT_MASK  (0xF00U)
 #define SYSCON_I3C_MISC_CTRL_I3C1_SCL_FILT_SHIFT (8U)
 /*! I3C1_SCL_FILT - Disables/enables the I3C1 filter I3C1 function on SCL pin.
- *  0b0000..Enable Spike filter on SCL input when clear both I3C1's SDA_FILT and SCL_FILT 0b0000. Width of Glitch on SCL line is 1 half cycle of FCLK.
- *  0b0001..Disabled filter function when set both I3C1's SDA_FILT and SCL_FILT 0b0001
+ *  0b0000..Disabled filter function when SDA_FILT=0b0000
+ *  0b0001..Enable Spike filter on SCL input. Non_zero value means width of Glitch on SCL line to be filtered in number of half cycles of CLK_FLT.
  */
 #define SYSCON_I3C_MISC_CTRL_I3C1_SCL_FILT(x)    (((uint32_t)(((uint32_t)(x)) << SYSCON_I3C_MISC_CTRL_I3C1_SCL_FILT_SHIFT)) & SYSCON_I3C_MISC_CTRL_I3C1_SCL_FILT_MASK)
 
 #define SYSCON_I3C_MISC_CTRL_I3C1_SDA_FILT_MASK  (0xF000U)
 #define SYSCON_I3C_MISC_CTRL_I3C1_SDA_FILT_SHIFT (12U)
 /*! I3C1_SDA_FILT - Disables/enables the I3C1 filter function on SDA pin.
- *  0b0000..Enable Spike filter on SDA input when clear both I3C1's SDA_FILT and SCL_FILT 0b0000. Width of Glitch on SDA line is 1 half cycle of FCLK.
- *  0b0001..Disabled filter function when set both I3C1's SDA_FILT and SCL_FILT 0b0001
+ *  0b0000..Disabled filter function when I3C1 SCL_FILT=0b0000
+ *  0b0001..Enable Spike filter on SDA input. Non_zero value means width of Glitch on SDA line to be filtered in number of half cycles of CLK_FLT.
  */
 #define SYSCON_I3C_MISC_CTRL_I3C1_SDA_FILT(x)    (((uint32_t)(((uint32_t)(x)) << SYSCON_I3C_MISC_CTRL_I3C1_SDA_FILT_SHIFT)) & SYSCON_I3C_MISC_CTRL_I3C1_SDA_FILT_MASK)
 
 #define SYSCON_I3C_MISC_CTRL_I3C2_SCL_FILT_MASK  (0xF0000U)
 #define SYSCON_I3C_MISC_CTRL_I3C2_SCL_FILT_SHIFT (16U)
 /*! I3C2_SCL_FILT - Disables/enables the I3C2 filter function on SCL pin.
- *  0b0000..Enable Spike filter on SCL input when clear both I3C2's SDA_FILT and SCL_FILT 0b0000. Width of Glitch on SCL line is 1 half cycle of FCLK.
- *  0b0001..Disabled filter function when set both I3C2's SDA_FILT and SCL_FILT 0b0001
+ *  0b0000..Disabled filter function when I3C2 SDA_FILT=0b0000
+ *  0b0001..Enable Spike filter on SCL input. Non_zero value means width of Glitch on SCL line to be filtered in number of half cycles of CLK_FLT.
  */
 #define SYSCON_I3C_MISC_CTRL_I3C2_SCL_FILT(x)    (((uint32_t)(((uint32_t)(x)) << SYSCON_I3C_MISC_CTRL_I3C2_SCL_FILT_SHIFT)) & SYSCON_I3C_MISC_CTRL_I3C2_SCL_FILT_MASK)
 
 #define SYSCON_I3C_MISC_CTRL_I3C2_SDA_FILT_MASK  (0xF00000U)
 #define SYSCON_I3C_MISC_CTRL_I3C2_SDA_FILT_SHIFT (20U)
 /*! I3C2_SDA_FILT - Disables/enables the I3C2 filter function on SDA pin.
- *  0b0000..Enable Spike filter on SDA input when clear both I3C2's SDA_FILT and SCL_FILT 0b0000. Width of Glitch on SDA line is 1 half cycle of FCLK.
- *  0b0001..Disabled filter function when set both I3C2's SDA_FILT and SCL_FILT 0b0001
+ *  0b0000..Disabled filter function when I3C2 SCL_FILT=0b0000
+ *  0b0001..Enable Spike filter on SDA input. Non_zero value means width of Glitch on SDA line to be filtered in number of half cycles of CLK_FLT.
  */
 #define SYSCON_I3C_MISC_CTRL_I3C2_SDA_FILT(x)    (((uint32_t)(((uint32_t)(x)) << SYSCON_I3C_MISC_CTRL_I3C2_SDA_FILT_SHIFT)) & SYSCON_I3C_MISC_CTRL_I3C2_SDA_FILT_MASK)
 
 #define SYSCON_I3C_MISC_CTRL_I3C3_SCL_FILT_MASK  (0xF000000U)
 #define SYSCON_I3C_MISC_CTRL_I3C3_SCL_FILT_SHIFT (24U)
 /*! I3C3_SCL_FILT - Disables/enables the I3C3 filter function on SCL pin.
- *  0b0000..Enable Spike filter on SCL input when clear both I3C3's SDA_FILT and SCL_FILT 0b0000. Width of Glitch on SCL line is 1 half cycle of FCLK.
- *  0b0001..Disabled filter function when set both I3C3's SDA_FILT and SCL_FILT 0b0001
+ *  0b0000..Disabled filter function when I3C3 SDA_FILT=0b0000
+ *  0b0001..Enable Spike filter on SCL input. Non_zero value means width of Glitch on SCL line to be filtered in number of half cycles of CLK_FLT.
  */
 #define SYSCON_I3C_MISC_CTRL_I3C3_SCL_FILT(x)    (((uint32_t)(((uint32_t)(x)) << SYSCON_I3C_MISC_CTRL_I3C3_SCL_FILT_SHIFT)) & SYSCON_I3C_MISC_CTRL_I3C3_SCL_FILT_MASK)
 
 #define SYSCON_I3C_MISC_CTRL_I3C3_SDA_FILT_MASK  (0xF0000000U)
 #define SYSCON_I3C_MISC_CTRL_I3C3_SDA_FILT_SHIFT (28U)
 /*! I3C3_SDA_FILT - Disables/enables the I3C3 filter function on SDA pin.
- *  0b0000..Enable Spike filter on SDA input when clear both I3C3's SDA_FILT and SCL_FILT 0b0000. Width of Glitch on SDA line is 1 half cycle of FCLK.
- *  0b0001..Disabled filter function when set both I3C3's SDA_FILT and SCL_FILT 0b0001
+ *  0b0000..Disabled filter function when I3C3 SCL_FILT=0b0000
+ *  0b0001..Enable Spike filter on SDA input. Non_zero value means width of Glitch on SDA line to be filtered in number of half cycles of CLK_FLT.
  */
 #define SYSCON_I3C_MISC_CTRL_I3C3_SDA_FILT(x)    (((uint32_t)(((uint32_t)(x)) << SYSCON_I3C_MISC_CTRL_I3C3_SDA_FILT_SHIFT)) & SYSCON_I3C_MISC_CTRL_I3C3_SDA_FILT_MASK)
 /*! @} */

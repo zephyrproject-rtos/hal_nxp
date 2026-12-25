@@ -1,7 +1,7 @@
 /*
 ** ###################################################################
-**     Version:             rev. 1.0, 2024-11-13
-**     Build:               b261020
+**     Version:             rev. 1.0, 2026-11-02
+**     Build:               b261105
 **
 **     Abstract:
 **         Chip specific module features.
@@ -14,8 +14,8 @@
 **     mail:                 support@nxp.com
 **
 **     Revisions:
-**     - rev. 1.0 (2024-11-13)
-**         Initial version.
+**     - rev. 1.0 (2026-11-02)
+**         Initial version based on RM Rev1.
 **
 ** ###################################################################
 */
@@ -83,6 +83,8 @@
 #define FSL_FEATURE_SOC_LPUART_COUNT (8)
 /* @brief MCM availability on the SoC. */
 #define FSL_FEATURE_SOC_MCM_COUNT (1)
+/* @brief NPU availability on the SoC. */
+#define FSL_FEATURE_SOC_NPU_COUNT (1)
 /* @brief PDM availability on the SoC. */
 #define FSL_FEATURE_SOC_PDM_COUNT (2)
 /* @brief PMU availability on the SoC. */
@@ -609,6 +611,43 @@
 /* @brief Internal Current Trim Register (bitfield GCR[IREF_INT_TRIM]). */
 #define FSL_FEATURE_LPDAC_HAS_GCR_IREF_INT_TRIM (1)
 
+/* PWM module features */
+
+/* @brief If (e)FlexPWM has module A channels (outputs). */
+#define FSL_FEATURE_PWM_HAS_CHANNELA (1)
+/* @brief If (e)FlexPWM has module B channels (outputs). */
+#define FSL_FEATURE_PWM_HAS_CHANNELB (1)
+/* @brief If (e)FlexPWM has module X channels (outputs). */
+#define FSL_FEATURE_PWM_HAS_CHANNELX (1)
+/* @brief If (e)FlexPWM has fractional feature. */
+#define FSL_FEATURE_PWM_HAS_FRACTIONAL (1)
+/* @brief If (e)FlexPWM has mux trigger source select bit field. */
+#define FSL_FEATURE_PWM_HAS_MUX_TRIGGER_SOURCE_SEL (1)
+/* @brief Number of submodules in each (e)FlexPWM module. */
+#define FSL_FEATURE_PWM_SUBMODULE_COUNT (4)
+/* @brief Number of fault channel in each (e)FlexPWM module. */
+#define FSL_FEATURE_PWM_FAULT_CH_COUNT (2)
+/* @brief (e)FlexPWM has no WAITEN Bitfield In CTRL2 Register. */
+#define FSL_FEATURE_PWM_HAS_NO_WAITEN (0)
+/* @brief If (e)FlexPWM has phase delay feature. */
+#define FSL_FEATURE_PWM_HAS_PHASE_DELAY (1)
+/* @brief If (e)FlexPWM has input filter capture feature. */
+#define FSL_FEATURE_PWM_HAS_INPUT_FILTER_CAPTURE (1)
+/* @brief If (e)FlexPWM has module capture functionality on A channels (inputs). */
+#define FSL_FEATURE_PWM_HAS_CAPTURE_ON_CHANNELA (1)
+/* @brief If (e)FlexPWM has module capture functionality on B channels (inputs). */
+#define FSL_FEATURE_PWM_HAS_CAPTURE_ON_CHANNELB (1)
+/* @brief If (e)FlexPWM has module capture functionality on X channels (inputs). */
+#define FSL_FEATURE_PWM_HAS_CAPTURE_ON_CHANNELX (1)
+/* @brief Is affected by errata with ID 51989. */
+#define FSL_FEATURE_PWM_HAS_ERRATA_51989 (0)
+/* @brief If (e)FlexPWM MASK register has UPDATE_MASK bit field. */
+#define FSL_FEATURE_PWM_MASK_HAS_UPDATE_MASK_BITFIELD (1)
+/* @brief If (e)FlexPWM MCTRL2 register has STRETCH_CNT_PRSC bit field. */
+#define FSL_FEATURE_PWM_MCTRL2_HAS_STRETCH_CNT_PRSC_BITFIELD (1)
+/* @brief If (e)FlexPWM MCTRL2 register has WRPROT bit field. */
+#define FSL_FEATURE_PWM_MCTRL2_HAS_WRPROT_BITFIELD (0)
+
 /* EQDC module features */
 
 /* @brief Is affected by errata with ID 051383 (Quadrature decoder CTRL[DMAEN] bit can not be cleared by SW). */
@@ -740,43 +779,6 @@
 #define FSL_FEATURE_FLEXIO_HAS_DOZE_MODE_SUPPORT (1)
 /* @brief Has register TIMERSDEN */
 #define FSL_FEATURE_FLEXIO_HAS_TIMER_STATUS_DMA (1)
-
-/* PWM module features */
-
-/* @brief If (e)FlexPWM has module A channels (outputs). */
-#define FSL_FEATURE_PWM_HAS_CHANNELA (1)
-/* @brief If (e)FlexPWM has module B channels (outputs). */
-#define FSL_FEATURE_PWM_HAS_CHANNELB (1)
-/* @brief If (e)FlexPWM has module X channels (outputs). */
-#define FSL_FEATURE_PWM_HAS_CHANNELX (1)
-/* @brief If (e)FlexPWM has fractional feature. */
-#define FSL_FEATURE_PWM_HAS_FRACTIONAL (1)
-/* @brief If (e)FlexPWM has mux trigger source select bit field. */
-#define FSL_FEATURE_PWM_HAS_MUX_TRIGGER_SOURCE_SEL (1)
-/* @brief Number of submodules in each (e)FlexPWM module. */
-#define FSL_FEATURE_PWM_SUBMODULE_COUNT (4)
-/* @brief Number of fault channel in each (e)FlexPWM module. */
-#define FSL_FEATURE_PWM_FAULT_CH_COUNT (2)
-/* @brief (e)FlexPWM has no WAITEN Bitfield In CTRL2 Register. */
-#define FSL_FEATURE_PWM_HAS_NO_WAITEN (0)
-/* @brief If (e)FlexPWM has phase delay feature. */
-#define FSL_FEATURE_PWM_HAS_PHASE_DELAY (1)
-/* @brief If (e)FlexPWM has input filter capture feature. */
-#define FSL_FEATURE_PWM_HAS_INPUT_FILTER_CAPTURE (1)
-/* @brief If (e)FlexPWM has module capture functionality on A channels (inputs). */
-#define FSL_FEATURE_PWM_HAS_CAPTURE_ON_CHANNELA (1)
-/* @brief If (e)FlexPWM has module capture functionality on B channels (inputs). */
-#define FSL_FEATURE_PWM_HAS_CAPTURE_ON_CHANNELB (1)
-/* @brief If (e)FlexPWM has module capture functionality on X channels (inputs). */
-#define FSL_FEATURE_PWM_HAS_CAPTURE_ON_CHANNELX (1)
-/* @brief Is affected by errata with ID 51989. */
-#define FSL_FEATURE_PWM_HAS_ERRATA_51989 (0)
-/* @brief If (e)FlexPWM MASK register has UPDATE_MASK bit field. */
-#define FSL_FEATURE_PWM_MASK_HAS_UPDATE_MASK_BITFIELD (1)
-/* @brief If (e)FlexPWM MCTRL2 register has STRETCH_CNT_PRSC bit field. */
-#define FSL_FEATURE_PWM_MCTRL2_HAS_STRETCH_CNT_PRSC_BITFIELD (1)
-/* @brief If (e)FlexPWM MCTRL2 register has WRPROT bit field. */
-#define FSL_FEATURE_PWM_MCTRL2_HAS_WRPROT_BITFIELD (0)
 
 /* GPIO module features */
 
@@ -939,17 +941,6 @@
 /* @brief Has 32-bit width register. */
 #define FSL_FEATURE_TMR_HAS_32BIT_REGISTER (1)
 
-/* SINC module features */
-
-/* @brief SINC channel count. */
-#define FSL_FEATURE_SINC_CHANNEL_COUNT (4)
-/* @brief SINC CACFR register has bitfield ADMASEL. */
-#define FSL_FEATURE_SINC_CACFR_HAS_ADMASEL (0)
-/* @brief SINC CACFR register has no bitfield PTMUX. */
-#define FSL_FEATURE_SINC_CACFR_HAS_NO_PTMUX (0)
-/* @brief SINC MCR register has bitfield DOZEN. */
-#define FSL_FEATURE_SINC_MCR_HAS_DOZEN (0)
-
 /* TPM module features */
 
 /* @brief Number of channels. */
@@ -998,6 +989,17 @@
 #define FSL_FEATURE_TPM_HAS_ERRATA_050050 (0)
 /* @brief Has no CPWMS field in SC register (bitfield SC[CPWMS]). */
 #define FSL_FEATURE_TPM_HAS_NO_SC_CPWMS (1)
+
+/* SINC module features */
+
+/* @brief SINC channel count. */
+#define FSL_FEATURE_SINC_CHANNEL_COUNT (4)
+/* @brief SINC CACFR register has bitfield ADMASEL. */
+#define FSL_FEATURE_SINC_CACFR_HAS_ADMASEL (0)
+/* @brief SINC CACFR register has no bitfield PTMUX. */
+#define FSL_FEATURE_SINC_CACFR_HAS_NO_PTMUX (0)
+/* @brief SINC MCR register has bitfield DOZEN. */
+#define FSL_FEATURE_SINC_MCR_HAS_DOZEN (0)
 
 /* TRGSYNC module features */
 
@@ -1051,6 +1053,8 @@
 #define FSL_FEATURE_XSPI_HAS_DDR (1)
 /* @brief XSPI has Environment Module Configuration */
 #define FSL_FEATURE_XSPI_HAS_EENV (0)
+/* @brief XSPI has AHB Performance Monitor */
+#define FSL_FEATURE_XSPI_HAS_PERF (0)
 
 /* DCIF module features */
 
@@ -1065,7 +1069,7 @@
 
 /* ISI module features */
 
-/* @brief Indicate whether ISI supports destination selection (bitfield CTRL[DEST]). */
+/* @brief Indicate whether ISI supports destination selection (bitfield CHNL_CTRL[DEST]). */
 #define FSL_FEATURE_ISI_SUPPORT_DEST (1)
 
 /* MEMORY module features */
@@ -1074,6 +1078,10 @@
 #define FSL_FEATURE_MEMORY_HAS_ADDRESS_OFFSET (1)
 
 /* MQS module features */
+
+/* No feature definitions */
+
+/* NPU module features */
 
 /* No feature definitions */
 
@@ -1118,6 +1126,8 @@
 #define FSL_FEATURE_RTC_HAS_NO_GP_DATA_REG (1)
 /* @brief Has TIMER_STB_MASK bitfile in CTRL register. */
 #define FSL_FEATURE_RTC_HAS_NO_TIMER_STB_MASK (1)
+/* @brief Target(slave) instance. */
+#define FSL_FEATURE_RTC_IS_SLAVE (0)
 /* @brief Has RTC Tamper 45 Filter Configuration Register support */
 #define FSL_FEATURE_RTC_HAS_FILTER45_CFG (0)
 /* @brief Has RTC Tamper 67 Filter Configuration Register support */
@@ -1167,7 +1177,7 @@
 /* @brief Has No C0 SE Bit */
 #define FSL_FEATURE_ACMP_HAS_NO_C0_SE_BIT (0)
 /* @brief Has C3 RDIVE Bit */
-#define FSL_FEATURE_ACMP_HAS_C3_RDIVE_BIT (0)
+#define FSL_FEATURE_ACMP_HAS_C3_RDIVE_BIT (1)
 /* @brief Has C3 PCHCTEN Bit */
 #define FSL_FEATURE_ACMP_HAS_CONTINUOUS_MODE (0)
 
@@ -1182,6 +1192,8 @@
 
 /* @brief Has ERRATA_052226. */
 #define FSL_FEATURE_SWT_HAS_ERRATA_052226 (0)
+/* @brief Has reigster RRR. */
+#define FSL_FEATURE_SWT_HAS_NO_RRR (1)
 
 #endif /* _MIMXRT2661_FEATURES_H_ */
 

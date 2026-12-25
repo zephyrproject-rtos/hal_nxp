@@ -14,7 +14,7 @@
 **
 **     Reference manual:    MCXAP144M180FS6_RM_Rev.1
 **     Version:             rev. 1.0, 2024-11-21
-**     Build:               b260714
+**     Build:               b261102
 **
 **     Abstract:
 **         Provides a system configuration function and a global variable that

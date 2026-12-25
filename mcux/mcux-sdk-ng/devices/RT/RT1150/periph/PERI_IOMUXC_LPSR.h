@@ -1,18 +1,22 @@
 /*
 ** ###################################################################
-**     Processors:          MIMXRT1151DHM8B
+**     Processors:          MIMXRT1151CHM8B
+**                          MIMXRT1151CVM8B
+**                          MIMXRT1151DHM8B
 **                          MIMXRT1151DVM8B
 **                          MIMXRT1151XHM8B
 **                          MIMXRT1151XVM8B
 **                          MIMXRT1152AHM6B
 **                          MIMXRT1152AVM6B
+**                          MIMXRT1152CHM8B
+**                          MIMXRT1152CVM8B
 **                          MIMXRT1152DHM8B
 **                          MIMXRT1152DVM8B
 **                          MIMXRT1152XHM8B
 **                          MIMXRT1152XVM8B
 **
-**     Version:             rev. 0.2, 2026-02-26
-**     Build:               b260707
+**     Version:             rev. 0.3, 2026-10-23
+**     Build:               b261029
 **
 **     Abstract:
 **         CMSIS Peripheral Access Layer for IOMUXC_LPSR
@@ -29,14 +33,16 @@
 **         Initial version.
 **     - rev. 0.2 (2026-02-26)
 **         Update header file based on RM Rev1.
+**     - rev. 0.3 (2026-10-23)
+**         Update header file based on RM Rev1.1.
 **
 ** ###################################################################
 */
 
 /*!
  * @file PERI_IOMUXC_LPSR.h
- * @version 0.2
- * @date 2026-02-26
+ * @version 0.3
+ * @date 2026-10-23
  * @brief CMSIS Peripheral Access Layer for IOMUXC_LPSR
  *
  * CMSIS Peripheral Access Layer for IOMUXC_LPSR
@@ -45,9 +51,9 @@
 #if !defined(PERI_IOMUXC_LPSR_H_)
 #define PERI_IOMUXC_LPSR_H_                      /**< Symbol preventing repeated inclusion */
 
-#if (defined(CPU_MIMXRT1151DHM8B) || defined(CPU_MIMXRT1151DVM8B) || defined(CPU_MIMXRT1151XHM8B) || defined(CPU_MIMXRT1151XVM8B))
+#if (defined(CPU_MIMXRT1151CHM8B) || defined(CPU_MIMXRT1151CVM8B) || defined(CPU_MIMXRT1151DHM8B) || defined(CPU_MIMXRT1151DVM8B) || defined(CPU_MIMXRT1151XHM8B) || defined(CPU_MIMXRT1151XVM8B))
 #include "MIMXRT1151_COMMON.h"
-#elif (defined(CPU_MIMXRT1152AHM6B) || defined(CPU_MIMXRT1152AVM6B) || defined(CPU_MIMXRT1152DHM8B) || defined(CPU_MIMXRT1152DVM8B) || defined(CPU_MIMXRT1152XHM8B) || defined(CPU_MIMXRT1152XVM8B))
+#elif (defined(CPU_MIMXRT1152AHM6B) || defined(CPU_MIMXRT1152AVM6B) || defined(CPU_MIMXRT1152CHM8B) || defined(CPU_MIMXRT1152CVM8B) || defined(CPU_MIMXRT1152DHM8B) || defined(CPU_MIMXRT1152DVM8B) || defined(CPU_MIMXRT1152XHM8B) || defined(CPU_MIMXRT1152XVM8B))
 #include "MIMXRT1152_COMMON.h"
 #else
   #error "No valid CPU defined!"
@@ -239,10 +245,10 @@ typedef struct {
 #define IOMUXC_LPSR_SW_MUX_CTL_PAD_MUX_MODE_MASK (0xFU)
 #define IOMUXC_LPSR_SW_MUX_CTL_PAD_MUX_MODE_SHIFT (0U)
 /*! MUX_MODE - MUX Mode Select Field.
- *  0b0000..Select mux mode: ALT0 mux port: JTAG_MUX_TDO of instance: JTAG_MUX
+ *  0b0000..Select mux mode: ALT0 mux port: JTAG_TDO of instance: JTAG_MUX
  *  0b0010..Select mux mode: ALT2 mux port: LPI2C6_SCL of instance: LPI2C6
- *  0b0011..Select mux mode: ALT3 mux port: MIC_BITSTREAM2 of instance: MIC
- *  0b0101..Select mux mode: ALT5 mux port: GPIO_MUX6_IO11 of instance: GPIO_MUX6
+ *  0b0011..Select mux mode: ALT3 mux port: PDM_DATA2 of instance: PDM
+ *  0b0101..Select mux mode: ALT5 mux port: GPIO6_IO11 of instance: GPIO6
  *  0b0111..Select mux mode: ALT7 mux port: ARM_TRACE_SWO of instance: ARM
  *  0b1000..Select mux mode: ALT8 mux port: LPUART12_RXD of instance: LPUART12
  *  0b1010..Select mux mode: ALT10 mux port: GPIO12_IO11 of instance: GPIO12

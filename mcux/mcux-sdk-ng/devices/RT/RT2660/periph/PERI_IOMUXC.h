@@ -31,8 +31,8 @@
 **                          MIMXRT2663XVV8A
 **                          MIMXRT2663XVVAA
 **
-**     Version:             rev. 1.0, 2024-11-05
-**     Build:               b260818
+**     Version:             rev. 1.0, 2026-11-02
+**     Build:               b261103
 **
 **     Abstract:
 **         CMSIS Peripheral Access Layer for IOMUXC
@@ -45,8 +45,8 @@
 **     mail:                 support@nxp.com
 **
 **     Revisions:
-**     - rev. 1.0 (2024-11-05)
-**         Initial version.
+**     - rev. 1.0 (2026-11-02)
+**         Initial version based on RM Rev1.
 **
 ** ###################################################################
 */
@@ -54,7 +54,7 @@
 /*!
  * @file PERI_IOMUXC.h
  * @version 1.0
- * @date 2024-11-05
+ * @date 2026-11-02
  * @brief CMSIS Peripheral Access Layer for IOMUXC
  *
  * CMSIS Peripheral Access Layer for IOMUXC
@@ -315,17 +315,17 @@ typedef enum _main_iomuxc_sw_daisy_config
     kCOMM_10BASET1S0_RX             = 54U,         /**< IOMUXC DAISY index */
     kCOMM_10BASET1S1_ED             = 55U,         /**< IOMUXC DAISY index */
     kCOMM_10BASET1S1_RX             = 56U,         /**< IOMUXC DAISY index */
-    kCOMM_FlexSPI_FLR_XSPI_FLR_CS   = 57U,         /**< IOMUXC DAISY index */
-    kCOMM_FlexSPI_FLR_XSPI_FLR_DQS  = 58U,         /**< IOMUXC DAISY index */
-    kCOMM_FlexSPI_FLR_XSPI_FLR_DATA0 = 59U,        /**< IOMUXC DAISY index */
-    kCOMM_FlexSPI_FLR_XSPI_FLR_DATA1 = 60U,        /**< IOMUXC DAISY index */
-    kCOMM_FlexSPI_FLR_XSPI_FLR_DATA2 = 61U,        /**< IOMUXC DAISY index */
-    kCOMM_FlexSPI_FLR_XSPI_FLR_DATA3 = 62U,        /**< IOMUXC DAISY index */
-    kCOMM_FlexSPI_FLR_XSPI_FLR_DATA4 = 63U,        /**< IOMUXC DAISY index */
-    kCOMM_FlexSPI_FLR_XSPI_FLR_DATA5 = 64U,        /**< IOMUXC DAISY index */
-    kCOMM_FlexSPI_FLR_XSPI_FLR_DATA6 = 65U,        /**< IOMUXC DAISY index */
-    kCOMM_FlexSPI_FLR_XSPI_FLR_DATA7 = 66U,        /**< IOMUXC DAISY index */
-    kCOMM_FlexSPI_FLR_XSPI_FLR_CLK  = 67U,         /**< IOMUXC DAISY index */
+    kCOMM_XSPI_FLR_XSPI_FLR_CS      = 57U,         /**< IOMUXC DAISY index */
+    kCOMM_XSPI_FLR_XSPI_FLR_DQS     = 58U,         /**< IOMUXC DAISY index */
+    kCOMM_XSPI_FLR_XSPI_FLR_DATA0   = 59U,         /**< IOMUXC DAISY index */
+    kCOMM_XSPI_FLR_XSPI_FLR_DATA1   = 60U,         /**< IOMUXC DAISY index */
+    kCOMM_XSPI_FLR_XSPI_FLR_DATA2   = 61U,         /**< IOMUXC DAISY index */
+    kCOMM_XSPI_FLR_XSPI_FLR_DATA3   = 62U,         /**< IOMUXC DAISY index */
+    kCOMM_XSPI_FLR_XSPI_FLR_DATA4   = 63U,         /**< IOMUXC DAISY index */
+    kCOMM_XSPI_FLR_XSPI_FLR_DATA5   = 64U,         /**< IOMUXC DAISY index */
+    kCOMM_XSPI_FLR_XSPI_FLR_DATA6   = 65U,         /**< IOMUXC DAISY index */
+    kCOMM_XSPI_FLR_XSPI_FLR_DATA7   = 66U,         /**< IOMUXC DAISY index */
+    kCOMM_XSPI_FLR_XSPI_FLR_CLK     = 67U,         /**< IOMUXC DAISY index */
     kHSP_CAN1_RX                    = 68U,         /**< IOMUXC DAISY index */
     kHSP_CAN2_RX                    = 69U,         /**< IOMUXC DAISY index */
     kHSP_FLEXIO0_FXIO_D28           = 70U,         /**< IOMUXC DAISY index */
@@ -518,7 +518,7 @@ typedef enum _main_iomuxc_sw_daisy_config
     kMAIN_AHB_SRAMC_SRAMC_DA15      = 257U,        /**< IOMUXC DAISY index */
     kMAIN_AHB_SRAMC_SRAMC_WP0       = 258U,        /**< IOMUXC DAISY index */
     kMAIN_AHB_SRAMC_SRAMC_WP1       = 259U,        /**< IOMUXC DAISY index */
-    kMAIN_XSPI0_ECS                 = 260U,        /**< IOMUXC DAISY index */
+    kMAIN_XSPI0_INTA                = 260U,        /**< IOMUXC DAISY index */
     kMEDIA_CSI_DATA00               = 261U,        /**< IOMUXC DAISY index */
     kMEDIA_CSI_DATA01               = 262U,        /**< IOMUXC DAISY index */
     kMEDIA_CSI_DATA02               = 263U,        /**< IOMUXC DAISY index */

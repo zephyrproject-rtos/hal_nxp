@@ -1,7 +1,7 @@
 /*
 ** ###################################################################
 **     Version:             rev. 1.0, 2025-12-13
-**     Build:               b261012
+**     Build:               b261109
 **
 **     Abstract:
 **         Chip specific module features.
@@ -114,6 +114,13 @@
 #define FSL_FEATURE_ADC_SELF_TEST_THRESHOLDS_COUNT (6)
 /* @brief Has external trigger or not. */
 #define FSL_FEATURE_ADC_HAS_EXTERNAL_TRIGGER (0)
+
+/* BBNSM module features */
+
+/* @brief Has SET/CLR/TOG registers. */
+#define FSL_FEATURE_BBNSM_HAS_SET_CLR_TOG (0)
+/* @brief Does not require waiting for register synchronization. */
+#define FSL_FEATURE_BBNSM_HAS_NO_SYNC_WAIT (0)
 
 /* FLEXCAN module features */
 
@@ -409,6 +416,11 @@
 #define FSL_FEATURE_I3C_HAS_START_SCL_DELAY (1)
 /* @brief Has no the master write data register for DMA. */
 #define FSL_FEATURE_I3C_HAS_NO_MASTER_DMA_WDATA_REG (0)
+
+/* ISI module features */
+
+/* @brief Indicate whether ISI supports destination selection (bitfield CHNL_CTRL[DEST]). */
+#define FSL_FEATURE_ISI_SUPPORT_DEST (0)
 
 /* XCACHE module features */
 

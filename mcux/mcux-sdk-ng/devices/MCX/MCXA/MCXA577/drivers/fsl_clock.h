@@ -1029,12 +1029,12 @@ static inline void CLOCK_EnableClock(clock_ip_name_t clk)
     }
 
     /* Unlock clock configuration */
-    SYSCON->CLKUNLOCK &= ~SYSCON_CLKUNLOCK_UNLOCK_MASK;
+    SYSCON->CLKUNLOCK &= ~SYSCON_CLKUNLOCK_LOCK_MASK;
 
     *pClkCtrl = (1UL << bit_shift);
 
     /* Freeze clock configuration */
-    SYSCON->CLKUNLOCK |= SYSCON_CLKUNLOCK_UNLOCK_MASK;
+    SYSCON->CLKUNLOCK |= SYSCON_CLKUNLOCK_LOCK_MASK;
 }
 
 /**
@@ -1054,12 +1054,12 @@ static inline void CLOCK_DisableClock(clock_ip_name_t clk)
     }
 
     /* Unlock clock configuration */
-    SYSCON->CLKUNLOCK &= ~SYSCON_CLKUNLOCK_UNLOCK_MASK;
+    SYSCON->CLKUNLOCK &= ~SYSCON_CLKUNLOCK_LOCK_MASK;
 
     *pClkCtrl = (1UL << bit_shift);
 
     /* Freeze clock configuration */
-    SYSCON->CLKUNLOCK |= SYSCON_CLKUNLOCK_UNLOCK_MASK;
+    SYSCON->CLKUNLOCK |= SYSCON_CLKUNLOCK_LOCK_MASK;
 }
 
 /**

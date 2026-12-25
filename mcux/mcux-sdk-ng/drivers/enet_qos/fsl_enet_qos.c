@@ -4276,8 +4276,8 @@ void EMAC_0_DriverIRQHandler(void)
 #if defined(COMM__ENET_QOS)
 /* Route RT2660's ENET_QOS vector through the parameterized common handler. This thin wrapper can be
  * dropped once the startup is generated to call ENET_QOS_CommonDriverIRQHandler directly. */
-void COMM_ENET_QOS_DriverIRQHandler(void);
-void COMM_ENET_QOS_DriverIRQHandler(void)
+void COMM__ENET_QOS_DriverIRQHandler(void);
+void COMM__ENET_QOS_DriverIRQHandler(void)
 {
     ENET_QOS_CommonDriverIRQHandler(ENET_QOS_GetInstance(COMM__ENET_QOS));
 }

@@ -24,7 +24,7 @@
 
 /*! @name Driver version */
 /*! @{ */
-#define FSL_LCDIF_DRIVER_VERSION (MAKE_VERSION(2, 3, 1))
+#define FSL_LCDIF_DRIVER_VERSION (MAKE_VERSION(2, 4, 0))
 /*! @} */
 
 /*! @brief Construct the cursor color, every element should be in the range of 0 ~ 255. */
@@ -1080,6 +1080,21 @@ static inline void LCDIF_EnablePanel(LCDIF_Type *base, bool enable)
 static inline void LCDIF_Start(LCDIF_Type *base)
 {
     base->PANELWORKING = LCDIF_PANELWORKING_WORKING_MASK;
+}
+
+/*!
+ * @brief Stops the interface mode transfer.
+ *
+ * Explicitly clears the (self-clearing) start trigger set by LCDIF_Start().
+ * Useful on top of disabling the panel with LCDIF_EnablePanel(base, false),
+ * for platforms/models that need the trigger register itself cleared rather
+ * than relying solely on its self-clear.
+ *
+ * @param base LCDIF peripheral base address.
+ */
+static inline void LCDIF_Stop(LCDIF_Type *base)
+{
+    base->PANELWORKING = 0U;
 }
 
 /*!

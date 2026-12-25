@@ -1,5 +1,13 @@
 # PWT
 
+## [2.0.4]
+
+- Bug Fixes
+  - Fixed high/low byte assembly bug for 32-bit PWT registers, impacted APIs:
+    - `PWT_ReadPositivePulseWidth`
+    - `PWT_ReadNegativePulseWidth`
+    - `PWT_GetCurrentTimerCount`
+
 ## [2.0.3]
 
 - Improvements

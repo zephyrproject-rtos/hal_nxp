@@ -26,7 +26,7 @@
  * @{
  */
 /*! @brief LPI2C driver version. */
-#define FSL_LPI2C_DRIVER_VERSION (MAKE_VERSION(2, 6, 8))
+#define FSL_LPI2C_DRIVER_VERSION (MAKE_VERSION(2, 6, 9))
 /*! @} */
 
 /*! @brief Retry times for waiting flag. */
@@ -450,7 +450,7 @@ extern IRQn_Type const kLpi2cIrqs[];
 
 /*! Pointer to master IRQ handler for each instance, used internally for LPI2C master interrupt and EDMA transactional
 APIs. */
-extern lpi2c_master_isr_t s_lpi2cMasterIsr;
+extern lpi2c_master_isr_t s_lpi2cMasterIsr[];
 
 /*! Pointers to master handles for each instance, used internally for LPI2C master interrupt and EDMA transactional
 APIs. */

@@ -6,7 +6,7 @@
 **
 **     Reference manual:    IMX93WRM, Internal, December 2025
 **     Version:             rev. 1.0, 2025-12-13
-**     Build:               b260708
+**     Build:               b261109
 **
 **     Abstract:
 **         CMSIS Peripheral Access Layer for MIMX93W52_cm33

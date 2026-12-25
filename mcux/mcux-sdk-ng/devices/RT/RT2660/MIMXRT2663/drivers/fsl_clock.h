@@ -42,8 +42,8 @@
 
 /*! @name Driver version */
 /*@{*/
-/*! @brief CLOCK driver version 1.2.0. */
-#define FSL_CLOCK_DRIVER_VERSION (MAKE_VERSION(1, 2, 0))
+/*! @brief CLOCK driver version 1.3.1. */
+#define FSL_CLOCK_DRIVER_VERSION (MAKE_VERSION(1, 3, 2))
 /*! @} */
 
 /*! @name FREQME-based frequency measurement configuration (set via Kconfig, or override before including this header) */
@@ -728,15 +728,7 @@ typedef enum _clock_root {
   kCLOCK_Root_CGU_VIDEO_ROOTCLK            = 46,  /*!< Clock Root CGU SS index 46 VIDEO_ROOTCLK */
   kCLOCK_Root_CGU_USB1_ROOTCLK             = 47,  /*!< Clock Root CGU SS index 47 USB1_ROOTCLK */
   kCLOCK_Root_CGU_ETH_ROOTCLK              = 48,  /*!< Clock Root CGU SS index 48 ETH_ROOTCLK */
-#if 0
-  kCLOCK_Root_CGU_TEST_ROOTCLK             = 49,  /*!< Clock Root CGU SS index 49 TEST_ROOTCLK */
-  kCLOCK_Root_CGU_CLKOUT                   = 50,  /*!< Clock Root CGU SS index 50 CLKOUT */
-  kCLOCK_Root_CGU_MAIN_FRO192M             = 51,  /*!< Clock Root CGU SS index 51 MAIN_FRO192M */
-  kCLOCK_Root_CGU_MAIN_ULP32K              = 52,  /*!< Clock Root CGU SS index 52 MAIN_ULP32K */
-  kCLOCK_Root_CGU_END                      = 52,
-#else
   kCLOCK_Root_CGU_END                      = 48,
-#endif
   // Clock Root for Cmpt SS
   kCLOCK_Root_CMPT_START                   = 64,
   kCLOCK_Root_CMPT_cmpt_clk                = 64,  /*!< Clock Root Cmpt SS index 0 cmpt_clk (MAIN_ROOTCLK) */
@@ -857,7 +849,6 @@ typedef enum _clock_root {
   kCLOCK_Root_MEDIA_mipicsi_clk            = 211, /*!< Clock Root Media SS index 3 mipicsi_clk            */
   kCLOCK_Root_MEDIA_mipidsi_escclk_divided = 212, /*!< Clock Root Media SS index 4 mipidsi_escclk_divided */
   kCLOCK_Root_MEDIA_mipidsi_refclk         = 213, /*!< Clock Root Media SS index 5 mipidsi_refclk         */
-  kCLOCK_Root_MEDIA_mipidsi_clk            = 214, /*!< Clock Root Media SS index 6 mipidsi_clk            */
   kCLOCK_Root_MEDIA_reformat_fclk          = 215, /*!< Clock Root Media SS index 7 reformat_fclk          */
   kCLOCK_Root_MEDIA_dcpixel_fclk           = 216, /*!< Clock Root Media SS index 8 dcpixel_fclk           */
   kCLOCK_Root_MEDIA_csi_mclkout            = 217, /*!< Clock Root Media SS index 9 csi_mclkout            */
@@ -1105,26 +1096,6 @@ typedef enum _clock_root_mux_source {
     kCLOCK_ETH_ClockRoot_MAINPLL_DIV8            = 1U, /*!< ETH mux from MAINPLL_DIV8            */
     kCLOCK_ETH_ClockRoot_MAINPLL_DIV20           = 2U, /*!< ETH mux from MAINPLL_DIV20           */
     kCLOCK_ETH_ClockRoot_SYSPLL_DIV20            = 3U, /*!< ETH mux from SYSPLL_DIV20            */
-
-#if 0
-    /*CGU ROOT 49 TEST */
-    kCLOCK_TEST_ClockRoot_TIE_LOW                = 0U, /*!< TEST mux from TIE_LOW                */
-    kCLOCK_TEST_ClockRoot_COREPLL_OUT            = 1U, /*!< TEST mux from COREPLL_OUT            */
-    kCLOCK_TEST_ClockRoot_MAINPLL_DIVOUT0        = 2U, /*!< TEST mux from MAINPLL_DIVOUT0        */
-    kCLOCK_TEST_ClockRoot_SYSPLL_DIVOUT0         = 3U, /*!< TEST mux from SYSPLL_DIVOUT0         */
-
-    /*CGU ROOT 50 CLKOUT */
-    kCLOCK_CLKOUT_ClockRoot_PERI3                = 0U, /*!< CLKOUT mux from PERI3                */
-    kCLOCK_CLKOUT_ClockRoot_PERI5                = 1U, /*!< CLKOUT mux from PERI5                */
-    kCLOCK_CLKOUT_ClockRoot_FRO192M              = 2U, /*!< CLKOUT mux from FRO192M              */
-    kCLOCK_CLKOUT_ClockRoot_MAINPLLDIV10         = 3U, /*!< CLKOUT mux from MAINPLLDIV10         */
-
-    /*CGU ROOT 51 MAIN_FRO192M */
-    kCLOCK_MAIN_FRO192M_ClockRoot_FRO192M        = 0U, /*!< MAIN_FRO192M mux from FRO192M        */
-
-    /*CGU ROOT 52 MAIN_ULP32K */
-    kCLOCK_MAIN_ULP32K_ClockRoot_ULP32K          = 0U, /*!< MAIN_ULP32K mux from ULP32K          */
-#endif
 
     /*
      * CMPT Clock Roots
@@ -2038,7 +2009,6 @@ typedef struct _clock_cguana_fro12m_config
 /*! @brief Core PLL configuration. */
 typedef struct _clock_cguana_core_pll_config
 {
-    clock_cguana_pll_start_mode_t startMode;  /*!< Calibration/start mode */
     bool                          vcoSelHf;   /*!< false=LF VCO (600-858 MHz), true=HF VCO (858-1200 MHz) */
     clock_cguana_ref_freq_t       refFreq;    /*!< Reference clock frequency */
     uint8_t                       loopDivNint; /*!< Integer feedback division ratio [6:0] */
@@ -2056,7 +2026,6 @@ typedef struct _clock_cguana_frac_div_config
 /*! @brief Main/System PLL (fractional-N) configuration. */
 typedef struct _clock_cguana_frac_pll_config
 {
-    clock_cguana_pll_start_mode_t    startMode; /*!< Calibration/start mode */
     clock_cguana_ref_freq_t          refFreq;   /*!< Reference clock frequency */
     clock_cguana_frac_pll_vco_freq_t lowFreq;  /*!< VCO frequency selection */
     bool                             div5En;    /*!< Enable divide-by-5 output */
@@ -2077,7 +2046,6 @@ typedef struct _clock_cguana_frac_pll_config
  */
 typedef struct _clock_cguana_avpll_config
 {
-    clock_cguana_pll_start_mode_t startMode;   /*!< Calibration/start mode */
     clock_cguana_ref_freq_t       refFreq;     /*!< Reference clock frequency */
     uint8_t                       ccoBandSel;  /*!< CCO_FREQ_BAND_SEL [2:0] for VCO band */
     uint8_t                       postDivRatio; /*!< POSTDIV_DIVRATIO_SEL [6:0], minimum value 8 */
@@ -2434,9 +2402,7 @@ void CLOCK_DeinitSxosc(void);
 /*!
  * @brief Initialize the FRO 192 MHz oscillator.
  *
- * Configures the oscillator band and requests FSM enable. Blocks until ready.
- *
- * @param config  Pointer to FRO192M configuration; must not be NULL.
+ * @param config Pointer to FRO192M configuration; must not be NULL.
  */
 void CLOCK_InitFro192M(const clock_cguana_fro192m_config_t *config);
 
@@ -2448,7 +2414,7 @@ void CLOCK_DeinitFro192M(void);
 /*!
  * @brief Initialize the FRO 12 MHz oscillator.
  *
- * @param config  Pointer to FRO12M configuration; must not be NULL.
+ * @param config Pointer to FRO12M configuration; must not be NULL.
  */
 void CLOCK_InitFro12M(const clock_cguana_fro12m_config_t *config);
 
@@ -2893,6 +2859,75 @@ void CLOCK_EnableFroTuner(clock_fro_tuner_target_t target, clock_fro_tuner_src_t
  * @param target Which FRO tuner to disable, see \ref clock_fro_tuner_target_t.
  */
 void CLOCK_DisableFroTuner(clock_fro_tuner_target_t target);
+
+/*!
+ * @brief Query whether the FRO tuner (FLL) has locked the selected FRO.
+ *
+ * Reads the CGUAD_FROTUNER_FRO12M_LOCKED or CGUAD_FROTUNER_FRO192M_LOCKED
+ * flag from CGUAD_FROTUNER_CTRL_STS. The flag is set by hardware once the
+ * tuner has accumulated the number of consecutive in-window results programmed
+ * in the FROxxM_LOCK_CRITERIA field, and is cleared automatically when the
+ * tuner is disabled (TUNE_EN = 0).
+ *
+ * @note This function is ISR-safe and reentrant (read-only).
+ *
+ * @param target Which FRO tuner to query, see \ref clock_fro_tuner_target_t.
+ * @return true  if the FRO tuner has acquired lock.
+ * @return false if the tuner is still converging or has not been enabled.
+ */
+bool CLOCK_IsFroTunerLocked(clock_fro_tuner_target_t target);
+
+/*!
+ * @brief Enable the lock-acquired IRQ for the selected FRO tuner.
+ *
+ * Sets CGUAD_FROTUNER_FRO12M_LOCKED_IRQ_EN or
+ * CGUAD_FROTUNER_FRO192M_LOCKED_IRQ_EN in CGUAD_IRQ_EN so that the
+ * FROTUNER_FRO12M_LOCKED_IRQ or FROTUNER_FRO192M_LOCKED_IRQ interrupt
+ * line is asserted when the tuner achieves lock. All other bits of
+ * CGUAD_IRQ_EN are preserved.
+ *
+ * @param target Which FRO tuner IRQ to enable, see \ref clock_fro_tuner_target_t.
+ */
+void CLOCK_EnableFroTunerLockedIrq(clock_fro_tuner_target_t target);
+
+/*!
+ * @brief Disable the lock-acquired IRQ for the selected FRO tuner.
+ *
+ * Clears CGUAD_FROTUNER_FRO12M_LOCKED_IRQ_EN or
+ * CGUAD_FROTUNER_FRO192M_LOCKED_IRQ_EN in CGUAD_IRQ_EN. All other bits
+ * of CGUAD_IRQ_EN are preserved.
+ *
+ * @param target Which FRO tuner IRQ to disable, see \ref clock_fro_tuner_target_t.
+ */
+void CLOCK_DisableFroTunerLockedIrq(clock_fro_tuner_target_t target);
+
+/*!
+ * @brief Read the sticky lock-IRQ flag for the selected FRO tuner.
+ *
+ * Reads CGUAD_FROTUNER_FRO12M_LOCKED_IRQ_FLAG or
+ * CGUAD_FROTUNER_FRO192M_LOCKED_IRQ_FLAG from CGUAD_IRQ_FLAG. This flag
+ * latches when the tuner first achieves lock and remains set until explicitly
+ * cleared with ::CLOCK_ClearFroTunerLockedIrqFlag.
+ *
+ * @note This function is ISR-safe and reentrant (read-only).
+ *
+ * @param target Which FRO tuner flag to read, see \ref clock_fro_tuner_target_t.
+ * @return true  if the lock flag is set.
+ * @return false if the flag has not been set or was already cleared.
+ */
+bool CLOCK_GetFroTunerLockedIrqFlag(clock_fro_tuner_target_t target);
+
+/*!
+ * @brief Clear the sticky lock-IRQ flag for the selected FRO tuner.
+ *
+ * Writes the W1C clear bit for CGUAD_FROTUNER_FRO12M_LOCKED_IRQ_FLAG or
+ * CGUAD_FROTUNER_FRO192M_LOCKED_IRQ_FLAG in CGUAD_IRQ_FLAG_CLEAR. Call this
+ * inside the FROTUNER_FROxxM_LOCKED_IRQ handler or after polling
+ * ::CLOCK_GetFroTunerLockedIrqFlag to acknowledge the event.
+ *
+ * @param target Which FRO tuner flag to clear, see \ref clock_fro_tuner_target_t.
+ */
+void CLOCK_ClearFroTunerLockedIrqFlag(clock_fro_tuner_target_t target);
 
 /*!
  * @brief Dump a clock-root capability table to the debug console.

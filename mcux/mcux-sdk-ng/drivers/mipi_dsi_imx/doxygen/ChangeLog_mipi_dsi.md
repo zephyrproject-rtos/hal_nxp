@@ -1,5 +1,17 @@
 # MIPI_DSI
 
+## [2.2.0]
+
+- New Features.
+  - Add APIs to support command mode interface, guarded by feature macro.
+  - Add numChunks to dsi_dpi_config_t with default value set to 1. Leaving it at 0 may
+    silently drops all DPI video data downstream on some SoC.
+- Bug Fixes.
+  - Fixed tx_dphy_write_control() to use the passed base pointer instead of a hardcoded
+    single MIPI_DSI instance.
+  - Fixed DSI_PowerUp() to clear PHY_TST_CTRL0 before powering up; left uncleared, the
+    PHY stays in test mode and packets are dropped.
+
 ## [2.1.2]
 
 - Bug Fixes.

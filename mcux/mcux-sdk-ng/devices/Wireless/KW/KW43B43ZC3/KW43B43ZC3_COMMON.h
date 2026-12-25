@@ -6,9 +6,9 @@
 **                          Keil ARM C/C++ Compiler
 **                          MCUXpresso Compiler
 **
-**     Reference manual:    Rev. 1, 2026-07-08
+**     Reference manual:    Rev. 2 DraftA, 2026-10-20
 **     Version:             rev. 1.0, 2020-05-12
-**     Build:               b260721
+**     Build:               b261030
 **
 **     Abstract:
 **         CMSIS Peripheral Access Layer for KW43B43ZC3
@@ -434,35 +434,6 @@ typedef enum IRQn {
   #define BTRTU1_BASE_ADDRS                        { BTRTU1_BASE }
   /** Array initializer of BTRTU1 peripheral base pointers */
   #define BTRTU1_BASE_PTRS                         { BTRTU1 }
-#endif
-
-/* BTU2 - Peripheral instance base addresses */
-#if (defined(__ARM_FEATURE_CMSE) && (__ARM_FEATURE_CMSE & 0x2))
-  /** Peripheral BTU2 base address */
-  #define BTU2_BASE                                (0x50110000u)
-  /** Peripheral BTU2 base address */
-  #define BTU2_BASE_NS                             (0x40110000u)
-  /** Peripheral BTU2 base pointer */
-  #define BTU2                                     ((BTU2_Type *)BTU2_BASE)
-  /** Peripheral BTU2 base pointer */
-  #define BTU2_NS                                  ((BTU2_Type *)BTU2_BASE_NS)
-  /** Array initializer of BTU2 peripheral base addresses */
-  #define BTU2_BASE_ADDRS                          { BTU2_BASE }
-  /** Array initializer of BTU2 peripheral base pointers */
-  #define BTU2_BASE_PTRS                           { BTU2 }
-  /** Array initializer of BTU2 peripheral base addresses */
-  #define BTU2_BASE_ADDRS_NS                       { BTU2_BASE_NS }
-  /** Array initializer of BTU2 peripheral base pointers */
-  #define BTU2_BASE_PTRS_NS                        { BTU2_NS }
-#else
-  /** Peripheral BTU2 base address */
-  #define BTU2_BASE                                (0x40110000u)
-  /** Peripheral BTU2 base pointer */
-  #define BTU2                                     ((BTU2_Type *)BTU2_BASE)
-  /** Array initializer of BTU2 peripheral base addresses */
-  #define BTU2_BASE_ADDRS                          { BTU2_BASE }
-  /** Array initializer of BTU2 peripheral base pointers */
-  #define BTU2_BASE_PTRS                           { BTU2 }
 #endif
 
 /* BTU2_REG - Peripheral instance base addresses */
@@ -1859,35 +1830,6 @@ typedef enum IRQn {
 /** Interrupt vectors for the RTC peripheral type */
 #define RTC_IRQS                                 { RTC_Alarm_IRQn }
 #define RTC_SECONDS_IRQS                         { RTC_Seconds_IRQn }
-
-/* RTU - Peripheral instance base addresses */
-#if (defined(__ARM_FEATURE_CMSE) && (__ARM_FEATURE_CMSE & 0x2))
-  /** Peripheral RTU base address */
-  #define RTU_BASE                                 (0x5010B400u)
-  /** Peripheral RTU base address */
-  #define RTU_BASE_NS                              (0x4010B400u)
-  /** Peripheral RTU base pointer */
-  #define RTU                                      ((RTU_Type *)RTU_BASE)
-  /** Peripheral RTU base pointer */
-  #define RTU_NS                                   ((RTU_Type *)RTU_BASE_NS)
-  /** Array initializer of RTU peripheral base addresses */
-  #define RTU_BASE_ADDRS                           { RTU_BASE }
-  /** Array initializer of RTU peripheral base pointers */
-  #define RTU_BASE_PTRS                            { RTU }
-  /** Array initializer of RTU peripheral base addresses */
-  #define RTU_BASE_ADDRS_NS                        { RTU_BASE_NS }
-  /** Array initializer of RTU peripheral base pointers */
-  #define RTU_BASE_PTRS_NS                         { RTU_NS }
-#else
-  /** Peripheral RTU base address */
-  #define RTU_BASE                                 (0x4010B400u)
-  /** Peripheral RTU base pointer */
-  #define RTU                                      ((RTU_Type *)RTU_BASE)
-  /** Array initializer of RTU peripheral base addresses */
-  #define RTU_BASE_ADDRS                           { RTU_BASE }
-  /** Array initializer of RTU peripheral base pointers */
-  #define RTU_BASE_PTRS                            { RTU }
-#endif
 
 /* RX_PACKET_RAM - Peripheral instance base addresses */
 #if (defined(__ARM_FEATURE_CMSE) && (__ARM_FEATURE_CMSE & 0x2))

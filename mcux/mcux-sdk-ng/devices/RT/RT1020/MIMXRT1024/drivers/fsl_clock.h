@@ -40,7 +40,7 @@
 /*! @name Driver version */
 /*@{*/
 /*! @brief CLOCK driver version 2.5.4. */
-#define FSL_CLOCK_DRIVER_VERSION (MAKE_VERSION(2, 5, 4))
+#define FSL_CLOCK_DRIVER_VERSION (MAKE_VERSION(2, 5, 5))
 
 /* Definition for delay API in clock driver, users can redefine it to the real application. */
 #ifndef SDK_DEVICE_MAXIMUM_CPU_CLOCK_FREQUENCY
@@ -1580,7 +1580,8 @@ static inline bool CLOCK_IsPllEnabled(CCM_ANALOG_Type *base, clock_pll_t pll)
  */
 static inline void CLOCK_SetPllBypassRefClkSrc(CCM_ANALOG_Type *base, clock_pll_t pll, uint32_t src)
 {
-    CCM_ANALOG_TUPLE_REG(base, pll) |= (CCM_ANALOG_TUPLE_REG(base, pll) & (~CCM_ANALOG_PLL_BYPASS_CLK_SRC_MASK)) | src;
+    CCM_ANALOG_TUPLE_REG(base, pll) = CCM_ANALOG_TUPLE_REG(base, pll) |
+                                      ((CCM_ANALOG_TUPLE_REG(base, pll) & (~CCM_ANALOG_PLL_BYPASS_CLK_SRC_MASK)) | src);
 }
 
 /*!

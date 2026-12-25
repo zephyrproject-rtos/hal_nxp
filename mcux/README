@@ -40,7 +40,7 @@ Origin:
 
    NXP MCUXpresso SDK Core
    https://github.com/nxp-mcuxpresso/mcuxsdk-core
-   SHA: 19b4cd9c4151edd6165306c82e750b06a9a4c54b
+   SHA: 3f0d3b387868a169bbe4eae184641a731a799667
    Source folders: arch, devices/arm, devices/xtensa, drivers, cmake/extension
    Destination folders: matching subdirectories under mcux-sdk-ng
 
@@ -58,37 +58,37 @@ Origin:
 
    NXP MCUXpresso SDK Device i.MX
    https://github.com/nxp-mcuxpresso/mcux-devices-imx
-   SHA: 55088d0cc88e2dd0c71bb7208aaf8439915560f5
+   SHA: 52d0103f79f15432ca35117dcc3319c7e5a4146f
    Source folder: Root folder of the NXP MCUXpresso SDK Device i.MX Repository
    Destination folder: mcux-sdk-ng/devices/i.MX
 
    NXP MCUXpresso SDK Device RT
    https://github.com/nxp-mcuxpresso/mcux-devices-rt
-   SHA: 85cc37edc7b9d00a69f41b1072e8cb19ae6e5311
+   SHA: c874f096b4e06ef50dd800516e1c1c88501decf6
    Source folder: Root folder of the NXP MCUXpresso SDK Device RT Repository
    Destination folder: mcux-sdk-ng/devices/RT
 
    NXP MCUXpresso SDK Device Kinetis
    https://github.com/nxp-mcuxpresso/mcux-devices-kinetis
-   SHA: 711c6a17812d63f4f112236d5e4b4aaca0340e87
+   SHA: 3812545b2138cccbcedf1fc2822a363d4e9b3a50
    Source folder: Root folder of the NXP MCUXpresso SDK Device Kinetis Repository
    Destination folder: mcux-sdk-ng/devices/Kinetis
 
    NXP MCUXpresso SDK Device LPC
    https://github.com/nxp-mcuxpresso/mcux-devices-lpc
-   SHA: d84baf6dc00aedeb3c575757d036038f494db9e7
+   SHA: 831100f42ae66d43657b7253b355ed3f4de613db
    Source folder: Root folder of the NXP MCUXpresso SDK Device LPC Repository
    Destination folder: mcux-sdk-ng/devices/LPC
 
    NXP MCUXpresso SDK Device MCX
    https://github.com/nxp-mcuxpresso/mcux-devices-mcx
-   SHA: 82f9b7f2602cbba71eeca8b9ac45dc868a990ca2
+   SHA: eff1a82858b950aabbd92b00c08167ef659a9379
    Source folder: Root folder of the NXP MCUXpresso SDK Device MCX Repository
    Destination folder: mcux-sdk-ng/devices/MCX
 
    NXP MCUXpresso SDK Device Wireless
    https://github.com/nxp-mcuxpresso/mcux-devices-wireless
-   SHA: 2ed137880edb5c89e0612e2e99f7669c1c363cc1
+   SHA: 8ffc1c85c4bfad41eccbe8418cf18c954a0cf128
    Source folder: Root folder of the NXP MCUXpresso SDK Device Wireless Repository
    Destination folder: mcux-sdk-ng/devices/Wireless
 
@@ -185,26 +185,15 @@ Patch List:
   - drivers: edma_rev2: support MUX register in MP space
   - drivers: edma_rev2: support 64-bit TCD registers
   - devices: MIMX9596: add EDMA rev2 soc layer definition
-  - Add missing CMAKE files device_system.cmake device_CMSIS.cmake and drivers/driver_reset.cmake to MCXW716C.
-  - Add missing CMAKE file to ccm32k driver driver_ccm32k.cmake.
-  - Add missing CMAKE file to flash_k4 driver driver_flash_k4.cmake.
-  - drivers: k4_flash: update to support MCXN series
-  - mcux-sdk-ng/devices/MCX/MCXN/MCXNx4x/MCXNx4x_cm33_core0_features.h and core1 added PFLASH feature macros
-  - Add missing CMAKE file to spc driver driver_spc.cmake
   - mcux-sdk/drivers/dspi/fsl_dspi.c, mcux-sdk/drivers/dspi/fsl_dspi.h, mcux-sdk/drivers/dspi/fsl_dspi_edma.c,
   mcux-sdk/drivers/dspi/fsl_dspi_edma.h: add the guards for unsupport features on S32Z27x devices
-  - drivers: irqsteer: adjust CHn_MASK index computation
   - mcux-sdk/drivers/cache/cache64/fsl_cache.c: remove invalid assertion when
     CACHE64_GetInstanceByAddr() is passed an address not managed by the CACHE64
     controller
   - drivers: edma_rev2: add macro for CHn_CSR's ACTIVE bit
-  - drivers: rtwdog: Fix the issue that driver doesn't wait the over status after CS register operation
-  - drivers: elemu: undefine BIT macro to avoid collision from util_macro.h in Zephyr
   - mcux-sdk-middleware-ieee_802.15.4: adapt code to be supported with Zephyr
   - mcux-sdk-middleware-usb: Disable the control endpoint ZLT (Zero Length Transaction) of MCUX hal USB controller drivers
     (usb_device_ehci.c and usb_device_lpcip3511.c) in Zephyr environment.
-  - drivers: dmamux: Fix build error when FSL_SDK_DISABLE_DRIVER_CLOCK_CONTROL is defined as 1.
-  - mcux-sdk-ng: drivers: dma3: Add peripheral to peripheral support.
   - Add usb_host_mcux_drv_port.h file for using MCUX SDK USB host controller driver easily in Zephyr.
       - usb_host_mcux_drv_port.h contains the simplified structs, enums and APIs that MCUX SDK USB host controller drivers need.
       - Update usb_host_ehci.c, usb_host_khci.c, usb_host_ohci.c and usb_host_ip3516hs.c if in Zephyr environment.
@@ -220,20 +209,37 @@ Patch List:
      Also since the additions about C40 Flash geometry in S32K344_features.h and defining local Flash Aliases in
      S32K344_glue_mcux.h, are for S32K344 SoC so they are not present in the mcusdk-core repo.
 
-   - MCUX SDK 26.12.00 pvw2 sync special patches:
+   - MCUX SDK 26.12.00 sync special patches:
     - hal_nxp: undefine PAGESIZE macro before naming fields
-      - Commit: https://github.com/zephyrproject-rtos/hal_nxp/commit/97f0fca9d96d25d93c789f49b874ac67d4ce9795
-    - mcux: sdk-ng: RT11xx: fsl_clock: read the PLL numerator as signed
-      - Commit: https://github.com/zephyrproject-rtos/hal_nxp/commit/c42276f25b6e28dd9f56fb0320fcfb64633cf5a8
+      - Commit: https://github.com/zephyrproject-rtos/hal_nxp/commit/1fe02d4f6e80b2629fd5027954c7132adb7c6eb1
     - mcux: sdk-ng: pint: support legacy device headers
       - Guard clock metadata when SDK driver clock control is disabled.
       - Retain kCLOCK_Pint and the fixed connected-output count for legacy device headers.
-      - Commit: https://github.com/zephyrproject-rtos/hal_nxp/commit/5e99b552e2df0407fee58e29d89cef94e6b8cf2f
+      - Commit: https://github.com/zephyrproject-rtos/hal_nxp/commit/1e401823786996516fc4443577b7b7d5e98a7554
     - mcux: sdk-ng: pint: keep instance lookup within bounds
       - Return matched instances directly; assert and use the documented zero fallback on a miss.
       - Avoid the optimized legacy-callback array-bounds diagnostic without changing IRQ offsets.
-      - Commit: https://github.com/zephyrproject-rtos/hal_nxp/commit/a96a3a937d916893a66b49f61ff0ae1e04353035
+      - Commit: https://github.com/zephyrproject-rtos/hal_nxp/commit/36bbf806763c4b12b5aae4bc6931f593b093eb3a
     - mcux: sdk-ng: sramc: split controller and chip-select config
-      - Commit: https://github.com/zephyrproject-rtos/hal_nxp/commit/73c209df23a1abd3e5953467237433cd1d55a77b
-    - mcux: sdk-ng: rw: add power mode enumeration
-      - Commit: https://github.com/zephyrproject-rtos/hal_nxp/commit/340b1709747a42e552004832b2452e1c2a905bc3
+      - Commit: https://github.com/zephyrproject-rtos/hal_nxp/commit/c4be3a35b5de4d49b6aba79210062ac8c460e628
+    - Keep the newer MCXC163, MCXC164, MCXC453 and MCXC454 device import and Zephyr startup integration.
+      - Commit: https://github.com/zephyrproject-rtos/hal_nxp/commit/3903cebda6f1ad6ef16c2fb0af18d9dd791289a7
+    - Keep the newer RT2660 POWER 2.2.0 driver and its POWERCON and RT2K PMU dependencies.
+      - Use the release device header's wake IRQ names without changing the wake IRQ numbers.
+      - Commit: https://github.com/zephyrproject-rtos/hal_nxp/commit/6ed7cd6bb769034540fca231fd3acf50b1885071
+      - Commit: https://github.com/zephyrproject-rtos/hal_nxp/commit/0bb37a0ecc310acc1b4e6e2e09db93cf4eb136e6
+      - Commit: https://github.com/zephyrproject-rtos/hal_nxp/commit/8f3d66192d26451bc66ea2a4d53471ee10eabf72
+    - Keep RT2660 FRO configuration types and function signatures used by Zephyr,
+      with the POWER clock-source API.
+      - Commit: https://github.com/zephyrproject-rtos/hal_nxp/commit/26b1b5eb19add960c1659940f72f4ed5caf099a9
+    - mcux: sdk-ng: lpc546xx: fix the RNG power-down bit
+      - Commit: https://github.com/zephyrproject-rtos/hal_nxp/commit/d4e917fac101b0e34eef84bcf1ba24956016e785
+    - mcux: sdk-ng: i.MX8MP: add FlexSPI feature macros and clock array
+      - Commit: https://github.com/zephyrproject-rtos/hal_nxp/commit/dbd5a150e506ee971c04ce7f40b00720f33f80f1
+    - mcux: sdk-ng: semc: Set default AXI queue weights to 0x81
+      - Commit: https://github.com/zephyrproject-rtos/hal_nxp/commit/75d7323c2abcb237ad9a7ce471e22f0c38b84db8
+    - mcux: edma: fix pointer-width casts in unified eDMA driver
+      - Commit: https://github.com/zephyrproject-rtos/hal_nxp/commit/96931d430beab42cf9a87eecbabad39c9f10b006
+    - drivers: flash_k4: FLW address space support
+      - Keep the FLW-relative offsets used by the Zephyr flash API.
+      - Commit: https://github.com/zephyrproject-rtos/hal_nxp/commit/64c2963563d79941fda35f672b4f93e86b19376d

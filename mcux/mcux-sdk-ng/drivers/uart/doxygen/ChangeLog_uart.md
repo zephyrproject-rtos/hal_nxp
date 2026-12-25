@@ -1,5 +1,10 @@
 # UART
 
+## [2.5.4]
+
+- Bug Fixes
+  - Fixed ISR dispatch corruption when multiple UART instances use different transfer modes (IRQ and DMA/EDMA) simultaneously.
+
 ## [2.5.3]
 
 - Bug Fixes

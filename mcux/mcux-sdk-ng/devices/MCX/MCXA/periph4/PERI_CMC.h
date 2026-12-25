@@ -50,7 +50,7 @@
 **                          MCXA577VPN
 **
 **     Version:             rev. 2.0, 2024-10-29
-**     Build:               b261020
+**     Build:               b261104
 **
 **     Abstract:
 **         CMSIS Peripheral Access Layer for CMC
@@ -768,6 +768,14 @@ typedef struct {
  *  0b1..Reset source pending
  */
 #define CMC_SRIF_LPACK(x)                        (((uint32_t)(((uint32_t)(x)) << CMC_SRIF_LPACK_SHIFT)) & CMC_SRIF_LPACK_MASK)
+
+#define CMC_SRIF_SCG_MASK                        (0x1000U)
+#define CMC_SRIF_SCG_SHIFT                       (12U)
+/*! SCG - System Clock Generation Reset
+ *  0b0..Reset source not pending
+ *  0b1..Reset source pending
+ */
+#define CMC_SRIF_SCG(x)                          (((uint32_t)(((uint32_t)(x)) << CMC_SRIF_SCG_SHIFT)) & CMC_SRIF_SCG_MASK)
 
 #define CMC_SRIF_WWDT0_MASK                      (0x2000U)
 #define CMC_SRIF_WWDT0_SHIFT                     (13U)

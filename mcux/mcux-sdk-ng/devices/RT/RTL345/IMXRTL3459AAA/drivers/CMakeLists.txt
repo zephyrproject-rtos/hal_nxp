@@ -47,8 +47,20 @@ if (CONFIG_MCUX_COMPONENT_driver.flexcomm_qspi_flr_dma)
 endif()
 
 if (CONFIG_MCUX_COMPONENT_driver.event_ctrl)
-    mcux_component_version(1.0.0)
+    mcux_component_version(1.1.0)
     mcux_add_source( SOURCES fsl_event_ctrl.c fsl_event_ctrl.h )
+    mcux_add_include( INCLUDES . )
+endif()
+
+if (CONFIG_MCUX_COMPONENT_driver.nss_event)
+    mcux_component_version(1.0.0)
+    mcux_add_source( SOURCES fsl_nss_event.c fsl_nss_event.h )
+    mcux_add_include( INCLUDES . )
+endif()
+
+if (CONFIG_MCUX_COMPONENT_driver.edma_soc)
+    mcux_component_version(2.0.0)
+    mcux_add_source( SOURCES fsl_edma_soc.c fsl_edma_soc.h )
     mcux_add_include( INCLUDES . )
 endif()
 

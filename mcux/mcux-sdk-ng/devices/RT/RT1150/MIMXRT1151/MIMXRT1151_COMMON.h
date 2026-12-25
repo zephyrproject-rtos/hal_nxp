@@ -1,6 +1,8 @@
 /*
 ** ###################################################################
-**     Processors:          MIMXRT1151DHM8B
+**     Processors:          MIMXRT1151CHM8B
+**                          MIMXRT1151CVM8B
+**                          MIMXRT1151DHM8B
 **                          MIMXRT1151DVM8B
 **                          MIMXRT1151XHM8B
 **                          MIMXRT1151XVM8B
@@ -11,9 +13,9 @@
 **                          Keil ARM C/C++ Compiler
 **                          MCUXpresso Compiler
 **
-**     Reference manual:    IMXRT1150RM, Rev 1, 01/2026
-**     Version:             rev. 0.2, 2026-02-26
-**     Build:               b260709
+**     Reference manual:    IMXRT1150RM, Rev 1.1, 10/2026
+**     Version:             rev. 0.3, 2026-10-23
+**     Build:               b261029
 **
 **     Abstract:
 **         CMSIS Peripheral Access Layer for MIMXRT1151
@@ -30,14 +32,16 @@
 **         Initial version.
 **     - rev. 0.2 (2026-02-26)
 **         Update header file based on RM Rev1.
+**     - rev. 0.3 (2026-10-23)
+**         Update header file based on RM Rev1.1.
 **
 ** ###################################################################
 */
 
 /*!
  * @file MIMXRT1151_COMMON.h
- * @version 0.2
- * @date 2026-02-26
+ * @version 0.3
+ * @date 2026-10-23
  * @brief CMSIS Peripheral Access Layer for MIMXRT1151
  *
  * CMSIS Peripheral Access Layer for MIMXRT1151
@@ -50,7 +54,7 @@
  * compatible) */
 #define MCU_MEM_MAP_VERSION 0x0000U
 /** Memory map minor version */
-#define MCU_MEM_MAP_VERSION_MINOR 0x0002U
+#define MCU_MEM_MAP_VERSION_MINOR 0x0003U
 
 /* ----------------------------------------------------------------------------
    --
@@ -152,11 +156,11 @@ typedef enum IRQn {
   LCDIFv2_IRQn                 = 55,               /**< LCDIFv2 interrupt */
   Reserved72_IRQn              = 56,               /**< Reserved interrupt */
   Reserved73_IRQn              = 57,               /**< Reserved interrupt */
-  MIPI_CSI_IRQn                = 58,               /**< MIPI_CSI interrupt */
-  MIPI_DSI_IRQn                = 59,               /**< MIPI_DSI interrupt */
-  GPU2D_IRQn                   = 60,               /**< GPU2D interrupt */
+  Reserved74_IRQn              = 58,               /**< Reserved interrupt */
+  Reserved75_IRQn              = 59,               /**< Reserved interrupt */
+  Reserved76_IRQn              = 60,               /**< Reserved interrupt */
   GPIO6_Combined_0_15_IRQn     = 61,               /**< Combined interrupt indication for GPIO6 signal 0 throughout 15 */
-  GPIO6_Combined_16_31_IRQn    = 62,               /**< Combined interrupt indication for GPIO6 signal 16 throughout 31 */
+  Reserved78_IRQn              = 62,               /**< Reserved interrupt */
   DAC_IRQn                     = 63,               /**< DAC interrupt */
   KEY_MANAGER_IRQn             = 64,               /**< PUF interrupt */
   WDOG2_IRQn                   = 65,               /**< WDOG2 interrupt */
@@ -181,7 +185,7 @@ typedef enum IRQn {
   TMPSNS_LOW_HIGH_IRQn         = 84,               /**< TMPSNS low high interrupt */
   TMPSNS_PANIC_IRQn            = 85,               /**< TMPSNS panic interrupt */
   LPSR_LP8_BROWNOUT_IRQn       = 86,               /**< LPSR 1p8 brownout interrupt */
-  LPSR_LP0_BROWNOUT_IRQn       = 87,               /**< LPSR 1p0 brownout interrupt */
+  Reserved103_IRQn             = 87,               /**< Reserved interrupt */
   ADC1_IRQn                    = 88,               /**< ADC1 interrupt */
   ADC2_IRQn                    = 89,               /**< ADC2 interrupt */
   USBPHY1_IRQn                 = 90,               /**< USBPHY1 interrupt */
@@ -619,7 +623,7 @@ typedef enum _xrdc2_mem_slot
 {
     kXRDC2_MemSlot_GPV0             = 0U,          /**< GPV0 */
     kXRDC2_MemSlot_GPV1             = 1U,          /**< GPV1 */
-    kXRDC2_MemSlot_GPV2             = 2U,          /**< GPV2 */
+    kXRDC2_MemSlot_GPV4             = 2U,          /**< GPV4 */
     kXRDC2_MemSlot_ROMCP            = 3U,          /**< ROMCP */
 } xrdc2_mem_slot_t;
 
@@ -702,7 +706,6 @@ typedef enum _xrdc2_periph
     kXRDC2_Periph_IEE               = XRDC2_MAKE_PERIPH(0, 27 ), /**< IEE */
     kXRDC2_Periph_IEE_APC           = XRDC2_MAKE_PERIPH(0, 26 ), /**< IEE_APC */
     kXRDC2_Periph_DAC               = XRDC2_MAKE_PERIPH(0, 25 ), /**< DAC */
-    kXRDC2_Periph_TSC_DIG           = XRDC2_MAKE_PERIPH(0, 23 ), /**< TSC_DIG */
     kXRDC2_Periph_ADC2              = XRDC2_MAKE_PERIPH(0, 21 ), /**< ADC2 */
     kXRDC2_Periph_ADC1              = XRDC2_MAKE_PERIPH(0, 20 ), /**< ADC1 */
     kXRDC2_Periph_ADC_ETC           = XRDC2_MAKE_PERIPH(0, 18 ), /**< ADC_ETC */
@@ -800,6 +803,7 @@ typedef enum _xrdc2_periph
     kXRDC2_Periph_SRC               = XRDC2_MAKE_PERIPH(3, 1  ), /**< SRC */
     kXRDC2_Periph_GPC               = XRDC2_MAKE_PERIPH(3, 0  ), /**< GPC */
     kXRDC2_Periph_GPU               = XRDC2_MAKE_PERIPH(4, 0  ), /**< GPU */
+    kXRDC2_Periph_CDOG              = XRDC2_MAKE_PERIPH(5, 0  ), /**< CDOG */
 } xrdc2_periph_t;
 
 /* @} */
@@ -1105,50 +1109,6 @@ typedef enum _xrdc2_periph
 /** Array initializer of DMAMUX peripheral base pointers */
 #define DMAMUX_BASE_PTRS                         { DMAMUX0 }
 
-/* DSI_HOST - Peripheral instance base addresses */
-/** Peripheral DSI_HOST base address */
-#define DSI_HOST_BASE                            (0x4080C000u)
-/** Peripheral DSI_HOST base pointer */
-#define DSI_HOST                                 ((DSI_HOST_Type *)DSI_HOST_BASE)
-/** Array initializer of DSI_HOST peripheral base addresses */
-#define DSI_HOST_BASE_ADDRS                      { DSI_HOST_BASE }
-/** Array initializer of DSI_HOST peripheral base pointers */
-#define DSI_HOST_BASE_PTRS                       { DSI_HOST }
-/** Interrupt vectors for the DSI_HOST peripheral type */
-#define DSI_HOST_DSI_IRQS                        { MIPI_DSI_IRQn }
-
-/* DSI_HOST_APB_PKT_IF - Peripheral instance base addresses */
-/** Peripheral DSI_HOST_APB_PKT_IF base address */
-#define DSI_HOST_APB_PKT_IF_BASE                 (0x4080C280u)
-/** Peripheral DSI_HOST_APB_PKT_IF base pointer */
-#define DSI_HOST_APB_PKT_IF                      ((DSI_HOST_APB_PKT_IF_Type *)DSI_HOST_APB_PKT_IF_BASE)
-/** Array initializer of DSI_HOST_APB_PKT_IF peripheral base addresses */
-#define DSI_HOST_APB_PKT_IF_BASE_ADDRS           { DSI_HOST_APB_PKT_IF_BASE }
-/** Array initializer of DSI_HOST_APB_PKT_IF peripheral base pointers */
-#define DSI_HOST_APB_PKT_IF_BASE_PTRS            { DSI_HOST_APB_PKT_IF }
-
-/* DSI_HOST_DPI_INTFC - Peripheral instance base addresses */
-/** Peripheral DSI_HOST_DPI_INTFC base address */
-#define DSI_HOST_DPI_INTFC_BASE                  (0x4080C200u)
-/** Peripheral DSI_HOST_DPI_INTFC base pointer */
-#define DSI_HOST_DPI_INTFC                       ((DSI_HOST_DPI_INTFC_Type *)DSI_HOST_DPI_INTFC_BASE)
-/** Array initializer of DSI_HOST_DPI_INTFC peripheral base addresses */
-#define DSI_HOST_DPI_INTFC_BASE_ADDRS            { DSI_HOST_DPI_INTFC_BASE }
-/** Array initializer of DSI_HOST_DPI_INTFC peripheral base pointers */
-#define DSI_HOST_DPI_INTFC_BASE_PTRS             { DSI_HOST_DPI_INTFC }
-
-/* DSI_HOST_NXP_FDSOI28_DPHY_INTFC - Peripheral instance base addresses */
-/** Peripheral DSI_HOST_DPHY_INTFC base address */
-#define DSI_HOST_DPHY_INTFC_BASE                 (0x4080C300u)
-/** Peripheral DSI_HOST_DPHY_INTFC base pointer */
-#define DSI_HOST_DPHY_INTFC                      ((DSI_HOST_NXP_FDSOI28_DPHY_INTFC_Type *)DSI_HOST_DPHY_INTFC_BASE)
-/** Array initializer of DSI_HOST_NXP_FDSOI28_DPHY_INTFC peripheral base
- * addresses */
-#define DSI_HOST_NXP_FDSOI28_DPHY_INTFC_BASE_ADDRS { DSI_HOST_DPHY_INTFC_BASE }
-/** Array initializer of DSI_HOST_NXP_FDSOI28_DPHY_INTFC peripheral base
- * pointers */
-#define DSI_HOST_NXP_FDSOI28_DPHY_INTFC_BASE_PTRS { DSI_HOST_DPHY_INTFC }
-
 /* ENC - Peripheral instance base addresses */
 /** Peripheral ENC1 base address */
 #define ENC1_BASE                                (0x40174000u)
@@ -1400,7 +1360,7 @@ typedef enum _xrdc2_periph
 #define GPIO_BASE_PTRS                           { (GPIO_Type *)0u, GPIO1, GPIO2, GPIO3, GPIO4, GPIO5, GPIO6, GPIO7, GPIO8, GPIO9, GPIO10, GPIO11, GPIO12, GPIO13, CM7_GPIO2, CM7_GPIO3 }
 /** Interrupt vectors for the GPIO peripheral type */
 #define GPIO_COMBINED_LOW_IRQS                   { NotAvail_IRQn, GPIO1_Combined_0_15_IRQn, GPIO2_Combined_0_15_IRQn, GPIO3_Combined_0_15_IRQn, GPIO4_Combined_0_15_IRQn, GPIO5_Combined_0_15_IRQn, GPIO6_Combined_0_15_IRQn, NotAvail_IRQn, NotAvail_IRQn, NotAvail_IRQn, NotAvail_IRQn, NotAvail_IRQn, NotAvail_IRQn, GPIO13_Combined_0_31_IRQn, CM7_GPIO2_3_IRQn, CM7_GPIO2_3_IRQn }
-#define GPIO_COMBINED_HIGH_IRQS                  { NotAvail_IRQn, GPIO1_Combined_16_31_IRQn, GPIO2_Combined_16_31_IRQn, GPIO3_Combined_16_31_IRQn, GPIO4_Combined_16_31_IRQn, GPIO5_Combined_16_31_IRQn, GPIO6_Combined_16_31_IRQn, NotAvail_IRQn, NotAvail_IRQn, NotAvail_IRQn, NotAvail_IRQn, NotAvail_IRQn, NotAvail_IRQn, GPIO13_Combined_0_31_IRQn, CM7_GPIO2_3_IRQn, CM7_GPIO2_3_IRQn }
+#define GPIO_COMBINED_HIGH_IRQS                  { NotAvail_IRQn, GPIO1_Combined_16_31_IRQn, GPIO2_Combined_16_31_IRQn, GPIO3_Combined_16_31_IRQn, GPIO4_Combined_16_31_IRQn, GPIO5_Combined_16_31_IRQn, NotAvail_IRQn, NotAvail_IRQn, NotAvail_IRQn, NotAvail_IRQn, NotAvail_IRQn, NotAvail_IRQn, NotAvail_IRQn, GPIO13_Combined_0_31_IRQn, CM7_GPIO2_3_IRQn, CM7_GPIO2_3_IRQn }
 
 /* GPT - Peripheral instance base addresses */
 /** Peripheral GPT1 base address */
@@ -1700,16 +1660,6 @@ typedef enum _xrdc2_periph
 #define MECC_BASE_ADDRS                          { 0u, MECC1_BASE, MECC2_BASE }
 /** Array initializer of MECC peripheral base pointers */
 #define MECC_BASE_PTRS                           { (MECC_Type *)0u, MECC1, MECC2 }
-
-/* MIPI_CSI2RX - Peripheral instance base addresses */
-/** Peripheral MIPI_CSI2RX base address */
-#define MIPI_CSI2RX_BASE                         (0x40810000u)
-/** Peripheral MIPI_CSI2RX base pointer */
-#define MIPI_CSI2RX                              ((MIPI_CSI2RX_Type *)MIPI_CSI2RX_BASE)
-/** Array initializer of MIPI_CSI2RX peripheral base addresses */
-#define MIPI_CSI2RX_BASE_ADDRS                   { MIPI_CSI2RX_BASE }
-/** Array initializer of MIPI_CSI2RX peripheral base pointers */
-#define MIPI_CSI2RX_BASE_PTRS                    { MIPI_CSI2RX }
 
 /* OCOTP - Peripheral instance base addresses */
 /** Peripheral OCOTP base address */

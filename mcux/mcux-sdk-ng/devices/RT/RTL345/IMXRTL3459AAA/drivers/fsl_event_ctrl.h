@@ -342,8 +342,12 @@ void EVENT_CTRL_SetPeriphEvtDmaInstSel(EVENT_CTRL_Type *base, uint32_t mask);
  * DMA channels 6-11: output_event[1]
  * DMA channels 12-17: output_event[2]
  * DMA channels 18-23: output_event[3]
+ * Output event k arrives on NSS event bus line 32 + k.
+ * The channel is of the SDMA instance chosen with EVENT_CTRL_SelectDMAInstance(); SDMA1 has
+ * 12 channels, so with SDMA1 selected channels 12-23 are refused.
  * 
- * @return Status of the operation.
+ * @return kStatus_Success, kStatus_EventCtrl_InvalidParam for a channel out of range,
+ *         kStatus_EventCtrl_MuxInUse if the output event is already used.
  */
 status_t EVENT_CTRL_EnableDMACompleteEventToNSS(EVENT_CTRL_Type *base, uint32_t dmaChannel);
 
@@ -360,8 +364,11 @@ status_t EVENT_CTRL_EnableDMACompleteEventToNSS(EVENT_CTRL_Type *base, uint32_t 
  * DMA channels 6-11: output_event[1]
  * DMA channels 12-17: output_event[2]
  * DMA channels 18-23: output_event[3]
+ * Output event k arrives on ADSS event bus line 56 + k when EVENT(56+k)_SEL selects the CSS (3).
+ * With SDMA1 selected (EVENT_CTRL_SelectDMAInstance()) channels 12-23 are refused: SDMA1 has 12.
  * 
- * @return Status of the operation.
+ * @return kStatus_Success, kStatus_EventCtrl_InvalidParam for a channel out of range,
+ *         kStatus_EventCtrl_MuxInUse if the output event is already used.
  */
 status_t EVENT_CTRL_EnableDMACompleteEventToADSS(EVENT_CTRL_Type *base, uint32_t dmaChannel);
 
@@ -375,6 +382,8 @@ status_t EVENT_CTRL_EnableDMACompleteEventToADSS(EVENT_CTRL_Type *base, uint32_t
  * Each one of the 5 CT timers has 4 match events.
  * This function allows to forward one of the CTIMER match event to NSS.
  * There are 4 output events (i.e. mux outputs) available for the NSS subsystem.
+ * Mux output k arrives on NSS event bus line 36 + k. The event is the CTIMER external match
+ * output, so the CTIMER needs an EMR action (toggle: one event per two matches).
  * 
  * @return Status of the operation.
  */
@@ -389,6 +398,8 @@ status_t EVENT_CTRL_EnableCtimerMatchEventToNSS(EVENT_CTRL_Type *base, ctimer_in
  * 
  * Each one of the 5 CT timers has 4 match events. 
  * This function allows to forward one of the CTIMER match event to ADSS.
+ * Mux output k arrives on ADSS event bus line 60 + k when EVENT(60+k)_SEL selects the CSS (3).
+ * The event is the CTIMER external match output, so the CTIMER needs an EMR action.
  * 
  * @return Status of the operation.
  */
@@ -442,11 +453,46 @@ status_t EVENT_CTRL_DisableCTimerMatchEventToNSS(EVENT_CTRL_Type *base, uint8_t 
 status_t EVENT_CTRL_DisableCTimerMatchEventToADSS(EVENT_CTRL_Type *base, uint8_t mux_output);
 
 /*!
+ * @brief EVENT_CTRL DMA mux that EVENT_CTRL_EnableDMATriggerOnEvent() uses for an input event.
+ * @param event_in Input event [0:47]
+ * @return Mux index [0:7]; mux m can only select input events m + 8 * s.
+ */
+static inline uint32_t EVENT_CTRL_GetDMAMuxIndex(event_ctrl_input_event_t event_in)
+{
+    return (uint32_t)event_in % 8U;
+}
+
+/*!
+ * @brief EVENT_CTRL SCT mux that EVENT_CTRL_EnableSCTimerTriggerOnEvent() uses for an input event.
+ * @param event_in Input event [0:47]
+ * @return Mux index [0:7]; mux m can only select input events m + 8 * s.
+ */
+static inline uint32_t EVENT_CTRL_GetSCTimerMuxIndex(event_ctrl_input_event_t event_in)
+{
+    return (uint32_t)event_in % 8U;
+}
+
+/*!
+ * @brief CTIMER mux that EVENT_CTRL_EnableCTimerCaptureOnEvent() uses for an input event.
+ * @param event_in Input event [0:47]
+ * @return Mux index [0:3] of the CTIMER; mux m can only select input events m + 4 * s.
+ */
+static inline uint32_t EVENT_CTRL_GetCTimerMuxIndex(event_ctrl_input_event_t event_in)
+{
+    return (uint32_t)event_in % 4U;
+}
+
+/*!
  * @brief Enable DMA trigger on event.
  * @param base EVENT_CTRL base pointer
  * @param event_in Input event selection [0:47]
+ *
+ * Programs EVENT_CTRL DMA mux EVENT_CTRL_GetDMAMuxIndex(event_in). Its output still has to be
+ * connected to the DMA channel in INPUTMUX (DMA0_ITRIG_INMUX = 0x14 + mux; DMA1 sees mux 0-1 only,
+ * DMA1_ITRIG_INMUX = 0x0E + mux).
  * 
- * @return Returns kStatus_Success if successful, otherwise an error code.
+ * @return kStatus_Success, kStatus_EventCtrl_InvalidParam for an event out of range,
+ *         kStatus_EventCtrl_MuxInUse if that mux already selects another event.
  */
 status_t EVENT_CTRL_EnableDMATriggerOnEvent(EVENT_CTRL_Type *base, event_ctrl_input_event_t event_in);
 
@@ -463,8 +509,12 @@ status_t EVENT_CTRL_DisableDMATriggerOnEvent(EVENT_CTRL_Type *base, event_ctrl_i
  * @brief Enable SCTimer trigger on event.
  * @param base EVENT_CTRL base pointer
  * @param event_in Input event selection [0:47]
+ *
+ * Programs EVENT_CTRL SCT mux EVENT_CTRL_GetSCTimerMuxIndex(event_in). Its output still has to be
+ * connected to an SCT input in INPUTMUX (SCT0_INMUX = 0x08 + mux).
  * 
- * @return Returns kStatus_Success if successful, otherwise an error code.
+ * @return kStatus_Success, kStatus_EventCtrl_InvalidParam for an event out of range,
+ *         kStatus_EventCtrl_MuxInUse if that mux already selects another event.
  */
 status_t EVENT_CTRL_EnableSCTimerTriggerOnEvent(EVENT_CTRL_Type *base, event_ctrl_input_event_t event_in);
 
@@ -482,8 +532,12 @@ status_t EVENT_CTRL_DisableSCTimerTriggerOnEvent(EVENT_CTRL_Type *base, event_ct
  * @param base EVENT_CTRL base pointer
  * @param event_in Input event selection [0:47]
  * @param ctimer_instance CTIMER instance [0:4]
+ *
+ * Programs mux EVENT_CTRL_GetCTimerMuxIndex(event_in) of that CTIMER. Its output still has to be
+ * connected in INPUTMUX (TIMERnCAPTSEL = 0x10 + mux for a capture, TIMERnTRIG for a trigger).
  * 
- * @return Returns kStatus_Success if successful, otherwise an error code.
+ * @return kStatus_Success, kStatus_EventCtrl_InvalidParam for an event or instance out of range,
+ *         kStatus_EventCtrl_MuxInUse if that mux already selects another event.
  */
 status_t EVENT_CTRL_EnableCTimerCaptureOnEvent(EVENT_CTRL_Type *base, event_ctrl_input_event_t event_in, ctimer_instance_t ctimer_instance);
 

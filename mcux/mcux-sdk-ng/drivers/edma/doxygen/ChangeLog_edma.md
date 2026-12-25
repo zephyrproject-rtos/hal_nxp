@@ -1,5 +1,11 @@
 # EDMA
 
+## [2.4.10]
+
+- Bug Fixes
+  - Fixed CERT INT31-C violations in EDMA_HandleIRQ.
+  - Used uintptr_t for TCD register pointer casts.
+
 ## [2.4.9]
 
 - Bug Fixes

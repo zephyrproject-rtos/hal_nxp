@@ -10,6 +10,9 @@
 /*******************************************************************************
  * Definitions
  ******************************************************************************/
+/* SDMA1 has 12 channels; with SDMA1 selected, DMA output muxes 2-3 carry nothing. */
+#define EVENT_CTRL_SDMA1_CHANNEL_COUNT (12U)
+
 /* Same mask for CTIMER0,1,2,3,4 since they have the same bit field layout */
 #define EVENT_CTRL_CTIMER_SEL_MASK \
                                     (EVENT_CTRL_CTIMER0_EVTMUX_SEL_CTIMER0_EVTMUX0_SEL_MASK \
@@ -175,7 +178,8 @@ void EVENT_CTRL_GenerateOutputEvent(EVENT_CTRL_Type *base, event_ctrl_output_eve
 status_t EVENT_CTRL_EnableDMACompleteEventToNSS(EVENT_CTRL_Type *base, uint32_t dmaChannel)
 {
     /* Check arguments */
-    if(dmaChannel >= 24)
+    if((dmaChannel >= 24) ||
+       ((EVENT_CTRL_GetPeriphEvtDmaInstSel(base) == (uint32_t)kSDMA1) && (dmaChannel >= EVENT_CTRL_SDMA1_CHANNEL_COUNT)))
     {
         return kStatus_EventCtrl_InvalidParam;
     }
@@ -250,7 +254,8 @@ status_t EVENT_CTRL_DisableDMACompleteEventToNSS(EVENT_CTRL_Type *base, uint32_t
 status_t EVENT_CTRL_EnableDMACompleteEventToADSS(EVENT_CTRL_Type *base, uint32_t dmaChannel)
 {
     /* Check arguments */
-    if(dmaChannel >= 24)
+    if((dmaChannel >= 24) ||
+       ((EVENT_CTRL_GetPeriphEvtDmaInstSel(base) == (uint32_t)kSDMA1) && (dmaChannel >= EVENT_CTRL_SDMA1_CHANNEL_COUNT)))
     {
         return kStatus_EventCtrl_InvalidParam;
     }
@@ -485,6 +490,16 @@ status_t EVENT_CTRL_DisableCTimerMatchEventToADSS(EVENT_CTRL_Type *base, uint8_t
     return kStatus_Success;
 }
 
+uint32_t EVENT_CTRL_GetPeriphEvtDmaInstSel(const EVENT_CTRL_Type *base)
+{
+    return base->PERIPHEVT_DMA_INST_SEL & EVENT_CTRL_PERIPHEVT_DMA_INST_SEL_PERIPHEVT_DMAINST_SEL_MASK;
+}
+
+void EVENT_CTRL_SetPeriphEvtDmaInstSel(EVENT_CTRL_Type *base, uint32_t mask)
+{
+    base->PERIPHEVT_DMA_INST_SEL = mask & EVENT_CTRL_PERIPHEVT_DMA_INST_SEL_PERIPHEVT_DMAINST_SEL_MASK;
+}
+
 status_t EVENT_CTRL_SelectDMAInstance(EVENT_CTRL_Type *base, dma_instance_t dmaInstance)
 {
     if(dmaInstance >= kSDMA_COUNT)
@@ -531,7 +546,7 @@ status_t EVENT_CTRL_EnableDMATriggerOnEvent(EVENT_CTRL_Type *base, event_ctrl_in
     /* Check that the mux is not already in use */
     if(((val & muxMask) >> muxShift) != 0x7)
     {
-        return kStatus_EventCtrl_InvalidParam;
+        return kStatus_EventCtrl_MuxInUse;
     }
 
     /* Set to reset value 0x1F to disable */
@@ -608,7 +623,7 @@ status_t EVENT_CTRL_EnableSCTimerTriggerOnEvent(EVENT_CTRL_Type *base, event_ctr
     /* Check that the mux is not already in use */
     if(((val & muxMask) >> muxShift) != 0x7)
     {
-        return kStatus_EventCtrl_InvalidParam;
+        return kStatus_EventCtrl_MuxInUse;
     }
 
     /* Set to reset value 0x1F to disable */

@@ -31,8 +31,8 @@
 **                          MIMXRT2663XVV8A
 **                          MIMXRT2663XVVAA
 **
-**     Version:             rev. 1.0, 2024-11-05
-**     Build:               b260818
+**     Version:             rev. 1.0, 2026-11-02
+**     Build:               b261103
 **
 **     Abstract:
 **         CMSIS Peripheral Access Layer for ENET
@@ -45,8 +45,8 @@
 **     mail:                 support@nxp.com
 **
 **     Revisions:
-**     - rev. 1.0 (2024-11-05)
-**         Initial version.
+**     - rev. 1.0 (2026-11-02)
+**         Initial version based on RM Rev1.
 **
 ** ###################################################################
 */
@@ -54,7 +54,7 @@
 /*!
  * @file PERI_ENET.h
  * @version 1.0
- * @date 2024-11-05
+ * @date 2026-11-02
  * @brief CMSIS Peripheral Access Layer for ENET
  *
  * CMSIS Peripheral Access Layer for ENET
@@ -248,7 +248,23 @@ typedef struct {
   __IO uint32_t ATCOR;                             /**< Timer Correction, offset: 0x410 */
   __IO uint32_t ATINC;                             /**< Time-Stamping Clock Period, offset: 0x414 */
   __I  uint32_t ATSTMP;                            /**< Timestamp of Last Transmitted Frame, offset: 0x418 */
-       uint8_t RESERVED_21[488];
+       uint8_t RESERVED_21[356];
+  __IO uint32_t MDATA;                             /**< Pattern Match Data, offset: 0x580 */
+  __IO uint32_t MMASK;                             /**< Match Entry Mask, offset: 0x584 */
+  __IO uint32_t MCONFIG;                           /**< Match Entry Rules Configuration, offset: 0x588 */
+  __IO uint32_t MENTRYRW;                          /**< Match Entry Read/Write Command, offset: 0x58C */
+  __IO uint32_t RXPCTL;                            /**< Receive Parser Control, offset: 0x590 */
+  __IO uint32_t MAXFRMOFF;                         /**< Maximum Frame Offset, offset: 0x594 */
+  __I  uint32_t RXPARST;                           /**< Receive Parser Status, offset: 0x598 */
+       uint8_t RESERVED_22[4];
+  __I  uint32_t PARSDSCD;                          /**< Parser Discard Count, offset: 0x5A0 */
+  __I  uint32_t PRSACPT0;                          /**< Parser Accept Count 0, offset: 0x5A4 */
+  __I  uint32_t PRSRJCT0;                          /**< Parser Reject Count 0, offset: 0x5A8 */
+  __I  uint32_t PRSACPT1;                          /**< Parser Accept Count 1, offset: 0x5AC */
+  __I  uint32_t PRSRJCT1;                          /**< Parser Reject Count 1, offset: 0x5B0 */
+  __I  uint32_t PRSACPT2;                          /**< Parser Accept Count 2, offset: 0x5B4 */
+  __I  uint32_t PRSRJCT2;                          /**< Parser Reject Count 2, offset: 0x5B8 */
+       uint8_t RESERVED_23[72];
   __IO uint32_t TGSR;                              /**< Timer Global Status, offset: 0x604 */
   struct {                                         /* offset: 0x608, array step: 0x8 */
     __IO uint32_t TCSR;                              /**< Timer Control Status, array offset: 0x608, array step: 0x8 */
@@ -307,6 +323,14 @@ typedef struct {
 #define ENET_EIR_TXF2_SHIFT                      (7U)
 /*! TXF2 - Transmit frame interrupt, class 2 */
 #define ENET_EIR_TXF2(x)                         (((uint32_t)(((uint32_t)(x)) << ENET_EIR_TXF2_SHIFT)) & ENET_EIR_TXF2_MASK)
+
+#define ENET_EIR_PARSRF_MASK                     (0x200U)
+#define ENET_EIR_PARSRF_SHIFT                    (9U)
+#define ENET_EIR_PARSRF(x)                       (((uint32_t)(((uint32_t)(x)) << ENET_EIR_PARSRF_SHIFT)) & ENET_EIR_PARSRF_MASK)
+
+#define ENET_EIR_PARSERR_MASK                    (0x400U)
+#define ENET_EIR_PARSERR_SHIFT                   (10U)
+#define ENET_EIR_PARSERR(x)                      (((uint32_t)(((uint32_t)(x)) << ENET_EIR_PARSERR_SHIFT)) & ENET_EIR_PARSERR_MASK)
 
 #define ENET_EIR_RXFLUSH_0_MASK                  (0x1000U)
 #define ENET_EIR_RXFLUSH_0_SHIFT                 (12U)
@@ -467,6 +491,22 @@ typedef struct {
  *  0b1..The corresponding interrupt source is not masked.
  */
 #define ENET_EIMR_TXF2(x)                        (((uint32_t)(((uint32_t)(x)) << ENET_EIMR_TXF2_SHIFT)) & ENET_EIMR_TXF2_MASK)
+
+#define ENET_EIMR_PARSRF_MASK                    (0x200U)
+#define ENET_EIMR_PARSRF_SHIFT                   (9U)
+/*! PARSRF
+ *  0b0..The corresponding interrupt source is masked.
+ *  0b1..The corresponding interrupt source is not masked.
+ */
+#define ENET_EIMR_PARSRF(x)                      (((uint32_t)(((uint32_t)(x)) << ENET_EIMR_PARSRF_SHIFT)) & ENET_EIMR_PARSRF_MASK)
+
+#define ENET_EIMR_PARSERR_MASK                   (0x400U)
+#define ENET_EIMR_PARSERR_SHIFT                  (10U)
+/*! PARSERR
+ *  0b0..The corresponding interrupt source is masked.
+ *  0b1..The corresponding interrupt source is not masked.
+ */
+#define ENET_EIMR_PARSERR(x)                     (((uint32_t)(((uint32_t)(x)) << ENET_EIMR_PARSERR_SHIFT)) & ENET_EIMR_PARSERR_MASK)
 
 #define ENET_EIMR_RXFLUSH_0_MASK                 (0x1000U)
 #define ENET_EIMR_RXFLUSH_0_SHIFT                (12U)
@@ -2137,6 +2177,226 @@ typedef struct {
  *    ff_tx_ts_frm signal asserted from the user application
  */
 #define ENET_ATSTMP_TIMESTAMP(x)                 (((uint32_t)(((uint32_t)(x)) << ENET_ATSTMP_TIMESTAMP_SHIFT)) & ENET_ATSTMP_TIMESTAMP_MASK)
+/*! @} */
+
+/*! @name MDATA - Pattern Match Data */
+/*! @{ */
+
+#define ENET_MDATA_MATCHDATA_MASK                (0xFFFFFFFFU)
+#define ENET_MDATA_MATCHDATA_SHIFT               (0U)
+/*! MATCHDATA - Match Data */
+#define ENET_MDATA_MATCHDATA(x)                  (((uint32_t)(((uint32_t)(x)) << ENET_MDATA_MATCHDATA_SHIFT)) & ENET_MDATA_MATCHDATA_MASK)
+/*! @} */
+
+/*! @name MMASK - Match Entry Mask */
+/*! @{ */
+
+#define ENET_MMASK_MATCHMASK_MASK                (0xFFFFFFFFU)
+#define ENET_MMASK_MATCHMASK_SHIFT               (0U)
+/*! MATCHMASK - Match Mask */
+#define ENET_MMASK_MATCHMASK(x)                  (((uint32_t)(((uint32_t)(x)) << ENET_MMASK_MATCHMASK_SHIFT)) & ENET_MMASK_MATCHMASK_MASK)
+/*! @} */
+
+/*! @name MCONFIG - Match Entry Rules Configuration */
+/*! @{ */
+
+#define ENET_MCONFIG_FRMOFF_MASK                 (0xFCU)
+#define ENET_MCONFIG_FRMOFF_SHIFT                (2U)
+/*! FRMOFF - Frame Offset */
+#define ENET_MCONFIG_FRMOFF(x)                   (((uint32_t)(((uint32_t)(x)) << ENET_MCONFIG_FRMOFF_SHIFT)) & ENET_MCONFIG_FRMOFF_MASK)
+
+#define ENET_MCONFIG_OK_INDEX_MASK               (0xFF0000U)
+#define ENET_MCONFIG_OK_INDEX_SHIFT              (16U)
+/*! OK_INDEX - When AF = 0 and RF = 0, this value shows the next entry of the matching table to be
+ *    used for comparison instead of using the next entry sequentially
+ */
+#define ENET_MCONFIG_OK_INDEX(x)                 (((uint32_t)(((uint32_t)(x)) << ENET_MCONFIG_OK_INDEX_SHIFT)) & ENET_MCONFIG_OK_INDEX_MASK)
+
+#define ENET_MCONFIG_IM_MASK                     (0x20000000U)
+#define ENET_MCONFIG_IM_SHIFT                    (29U)
+/*! IM - Invert Match */
+#define ENET_MCONFIG_IM(x)                       (((uint32_t)(((uint32_t)(x)) << ENET_MCONFIG_IM_SHIFT)) & ENET_MCONFIG_IM_MASK)
+
+#define ENET_MCONFIG_RF_MASK                     (0x40000000U)
+#define ENET_MCONFIG_RF_SHIFT                    (30U)
+/*! RF - Reject Frame */
+#define ENET_MCONFIG_RF(x)                       (((uint32_t)(((uint32_t)(x)) << ENET_MCONFIG_RF_SHIFT)) & ENET_MCONFIG_RF_MASK)
+
+#define ENET_MCONFIG_AF_MASK                     (0x80000000U)
+#define ENET_MCONFIG_AF_SHIFT                    (31U)
+/*! AF - Accept Frame */
+#define ENET_MCONFIG_AF(x)                       (((uint32_t)(((uint32_t)(x)) << ENET_MCONFIG_AF_SHIFT)) & ENET_MCONFIG_AF_MASK)
+/*! @} */
+
+/*! @name MENTRYRW - Match Entry Read/Write Command */
+/*! @{ */
+
+#define ENET_MENTRYRW_ENTRYADD_MASK              (0xFFU)
+#define ENET_MENTRYRW_ENTRYADD_SHIFT             (0U)
+/*! ENTRYADD - Entry Address */
+#define ENET_MENTRYRW_ENTRYADD(x)                (((uint32_t)(((uint32_t)(x)) << ENET_MENTRYRW_ENTRYADD_SHIFT)) & ENET_MENTRYRW_ENTRYADD_MASK)
+
+#define ENET_MENTRYRW_WR_MASK                    (0x100U)
+#define ENET_MENTRYRW_WR_SHIFT                   (8U)
+/*! WR - Entry write command */
+#define ENET_MENTRYRW_WR(x)                      (((uint32_t)(((uint32_t)(x)) << ENET_MENTRYRW_WR_SHIFT)) & ENET_MENTRYRW_WR_MASK)
+
+#define ENET_MENTRYRW_RD_MASK                    (0x200U)
+#define ENET_MENTRYRW_RD_SHIFT                   (9U)
+/*! RD - Entry Read Command */
+#define ENET_MENTRYRW_RD(x)                      (((uint32_t)(((uint32_t)(x)) << ENET_MENTRYRW_RD_SHIFT)) & ENET_MENTRYRW_RD_MASK)
+/*! @} */
+
+/*! @name RXPCTL - Receive Parser Control */
+/*! @{ */
+
+#define ENET_RXPCTL_ENPARSER_MASK                (0x1U)
+#define ENET_RXPCTL_ENPARSER_SHIFT               (0U)
+/*! ENPARSER - Enable Receive Parser
+ *  0b0..Parser is disabled.
+ *  0b1..Parser is enabled.
+ */
+#define ENET_RXPCTL_ENPARSER(x)                  (((uint32_t)(((uint32_t)(x)) << ENET_RXPCTL_ENPARSER_SHIFT)) & ENET_RXPCTL_ENPARSER_MASK)
+
+#define ENET_RXPCTL_INVBYTORD_MASK               (0x2U)
+#define ENET_RXPCTL_INVBYTORD_SHIFT              (1U)
+/*! INVBYTORD - Inverse Frame Byte Order */
+#define ENET_RXPCTL_INVBYTORD(x)                 (((uint32_t)(((uint32_t)(x)) << ENET_RXPCTL_INVBYTORD_SHIFT)) & ENET_RXPCTL_INVBYTORD_MASK)
+
+#define ENET_RXPCTL_PRSRSCLR_MASK                (0x10U)
+#define ENET_RXPCTL_PRSRSCLR_SHIFT               (4U)
+/*! PRSRSCLR - Clear Parser Statistics Counter */
+#define ENET_RXPCTL_PRSRSCLR(x)                  (((uint32_t)(((uint32_t)(x)) << ENET_RXPCTL_PRSRSCLR_SHIFT)) & ENET_RXPCTL_PRSRSCLR_MASK)
+
+#define ENET_RXPCTL_MAXINDEX_MASK                (0xFF00U)
+#define ENET_RXPCTL_MAXINDEX_SHIFT               (8U)
+/*! MAXINDEX - Maximum Index */
+#define ENET_RXPCTL_MAXINDEX(x)                  (((uint32_t)(((uint32_t)(x)) << ENET_RXPCTL_MAXINDEX_SHIFT)) & ENET_RXPCTL_MAXINDEX_MASK)
+
+#define ENET_RXPCTL_ENDERRQ_MASK                 (0xFF0000U)
+#define ENET_RXPCTL_ENDERRQ_SHIFT                (16U)
+/*! ENDERRQ - End Error Queue
+ *  0b00000001..Place the frame in Queue 0
+ *  0b00000010..Place the frame in Queue 1
+ *  0b00000100..Place the frame in Queue 2
+ */
+#define ENET_RXPCTL_ENDERRQ(x)                   (((uint32_t)(((uint32_t)(x)) << ENET_RXPCTL_ENDERRQ_SHIFT)) & ENET_RXPCTL_ENDERRQ_MASK)
+
+#define ENET_RXPCTL_ACPTEERR_MASK                (0x1000000U)
+#define ENET_RXPCTL_ACPTEERR_SHIFT               (24U)
+/*! ACPTEERR - Accept End Error */
+#define ENET_RXPCTL_ACPTEERR(x)                  (((uint32_t)(((uint32_t)(x)) << ENET_RXPCTL_ACPTEERR_SHIFT)) & ENET_RXPCTL_ACPTEERR_MASK)
+/*! @} */
+
+/*! @name MAXFRMOFF - Maximum Frame Offset */
+/*! @{ */
+
+#define ENET_MAXFRMOFF_MXFRMOFF_MASK             (0x3FU)
+#define ENET_MAXFRMOFF_MXFRMOFF_SHIFT            (0U)
+/*! MXFRMOFF - Max. Frame Offset */
+#define ENET_MAXFRMOFF_MXFRMOFF(x)               (((uint32_t)(((uint32_t)(x)) << ENET_MAXFRMOFF_MXFRMOFF_SHIFT)) & ENET_MAXFRMOFF_MXFRMOFF_MASK)
+/*! @} */
+
+/*! @name RXPARST - Receive Parser Status */
+/*! @{ */
+
+#define ENET_RXPARST_MXINDERR_MASK               (0x1U)
+#define ENET_RXPARST_MXINDERR_SHIFT              (0U)
+/*! MXINDERR - Maximum Index Error */
+#define ENET_RXPARST_MXINDERR(x)                 (((uint32_t)(((uint32_t)(x)) << ENET_RXPARST_MXINDERR_SHIFT)) & ENET_RXPARST_MXINDERR_MASK)
+
+#define ENET_RXPARST_TBLDPTERR_MASK              (0x2U)
+#define ENET_RXPARST_TBLDPTERR_SHIFT             (1U)
+/*! TBLDPTERR - Table Depth Error */
+#define ENET_RXPARST_TBLDPTERR(x)                (((uint32_t)(((uint32_t)(x)) << ENET_RXPARST_TBLDPTERR_SHIFT)) & ENET_RXPARST_TBLDPTERR_MASK)
+
+#define ENET_RXPARST_NOMTCERR_MASK               (0x4U)
+#define ENET_RXPARST_NOMTCERR_SHIFT              (2U)
+/*! NOMTCERR - No Match Error */
+#define ENET_RXPARST_NOMTCERR(x)                 (((uint32_t)(((uint32_t)(x)) << ENET_RXPARST_NOMTCERR_SHIFT)) & ENET_RXPARST_NOMTCERR_MASK)
+
+#define ENET_RXPARST_FMOFFERR_MASK               (0x8U)
+#define ENET_RXPARST_FMOFFERR_SHIFT              (3U)
+/*! FMOFFERR - Maximum Frame Offset Error */
+#define ENET_RXPARST_FMOFFERR(x)                 (((uint32_t)(((uint32_t)(x)) << ENET_RXPARST_FMOFFERR_SHIFT)) & ENET_RXPARST_FMOFFERR_MASK)
+
+#define ENET_RXPARST_PRSENDERR_MASK              (0x10U)
+#define ENET_RXPARST_PRSENDERR_SHIFT             (4U)
+/*! PRSENDERR - Parser End Error */
+#define ENET_RXPARST_PRSENDERR(x)                (((uint32_t)(((uint32_t)(x)) << ENET_RXPARST_PRSENDERR_SHIFT)) & ENET_RXPARST_PRSENDERR_MASK)
+
+#define ENET_RXPARST_INVMAXIDX_MASK              (0x20U)
+#define ENET_RXPARST_INVMAXIDX_SHIFT             (5U)
+/*! INVMAXIDX - Invalid Value of MAXINDEX */
+#define ENET_RXPARST_INVMAXIDX(x)                (((uint32_t)(((uint32_t)(x)) << ENET_RXPARST_INVMAXIDX_SHIFT)) & ENET_RXPARST_INVMAXIDX_MASK)
+
+#define ENET_RXPARST_RXPRSDN_MASK                (0x100U)
+#define ENET_RXPARST_RXPRSDN_SHIFT               (8U)
+/*! RXPRSDN - Receive Parser Done */
+#define ENET_RXPARST_RXPRSDN(x)                  (((uint32_t)(((uint32_t)(x)) << ENET_RXPARST_RXPRSDN_SHIFT)) & ENET_RXPARST_RXPRSDN_MASK)
+/*! @} */
+
+/*! @name PARSDSCD - Parser Discard Count */
+/*! @{ */
+
+#define ENET_PARSDSCD_COUNT_MASK                 (0xFFFFFFFFU)
+#define ENET_PARSDSCD_COUNT_SHIFT                (0U)
+/*! COUNT - Count */
+#define ENET_PARSDSCD_COUNT(x)                   (((uint32_t)(((uint32_t)(x)) << ENET_PARSDSCD_COUNT_SHIFT)) & ENET_PARSDSCD_COUNT_MASK)
+/*! @} */
+
+/*! @name PRSACPT0 - Parser Accept Count 0 */
+/*! @{ */
+
+#define ENET_PRSACPT0_COUNT_MASK                 (0xFFFFFFFFU)
+#define ENET_PRSACPT0_COUNT_SHIFT                (0U)
+/*! COUNT - Count */
+#define ENET_PRSACPT0_COUNT(x)                   (((uint32_t)(((uint32_t)(x)) << ENET_PRSACPT0_COUNT_SHIFT)) & ENET_PRSACPT0_COUNT_MASK)
+/*! @} */
+
+/*! @name PRSRJCT0 - Parser Reject Count 0 */
+/*! @{ */
+
+#define ENET_PRSRJCT0_COUNT_MASK                 (0xFFFFFFFFU)
+#define ENET_PRSRJCT0_COUNT_SHIFT                (0U)
+/*! COUNT - Count */
+#define ENET_PRSRJCT0_COUNT(x)                   (((uint32_t)(((uint32_t)(x)) << ENET_PRSRJCT0_COUNT_SHIFT)) & ENET_PRSRJCT0_COUNT_MASK)
+/*! @} */
+
+/*! @name PRSACPT1 - Parser Accept Count 1 */
+/*! @{ */
+
+#define ENET_PRSACPT1_COUNT_MASK                 (0xFFFFFFFFU)
+#define ENET_PRSACPT1_COUNT_SHIFT                (0U)
+/*! COUNT - Count */
+#define ENET_PRSACPT1_COUNT(x)                   (((uint32_t)(((uint32_t)(x)) << ENET_PRSACPT1_COUNT_SHIFT)) & ENET_PRSACPT1_COUNT_MASK)
+/*! @} */
+
+/*! @name PRSRJCT1 - Parser Reject Count 1 */
+/*! @{ */
+
+#define ENET_PRSRJCT1_COUNT_MASK                 (0xFFFFFFFFU)
+#define ENET_PRSRJCT1_COUNT_SHIFT                (0U)
+/*! COUNT - Count */
+#define ENET_PRSRJCT1_COUNT(x)                   (((uint32_t)(((uint32_t)(x)) << ENET_PRSRJCT1_COUNT_SHIFT)) & ENET_PRSRJCT1_COUNT_MASK)
+/*! @} */
+
+/*! @name PRSACPT2 - Parser Accept Count 2 */
+/*! @{ */
+
+#define ENET_PRSACPT2_COUNT_MASK                 (0xFFFFFFFFU)
+#define ENET_PRSACPT2_COUNT_SHIFT                (0U)
+/*! COUNT - Count */
+#define ENET_PRSACPT2_COUNT(x)                   (((uint32_t)(((uint32_t)(x)) << ENET_PRSACPT2_COUNT_SHIFT)) & ENET_PRSACPT2_COUNT_MASK)
+/*! @} */
+
+/*! @name PRSRJCT2 - Parser Reject Count 2 */
+/*! @{ */
+
+#define ENET_PRSRJCT2_COUNT_MASK                 (0xFFFFFFFFU)
+#define ENET_PRSRJCT2_COUNT_SHIFT                (0U)
+/*! COUNT - Count */
+#define ENET_PRSRJCT2_COUNT(x)                   (((uint32_t)(((uint32_t)(x)) << ENET_PRSRJCT2_COUNT_SHIFT)) & ENET_PRSRJCT2_COUNT_MASK)
 /*! @} */
 
 /*! @name TGSR - Timer Global Status */

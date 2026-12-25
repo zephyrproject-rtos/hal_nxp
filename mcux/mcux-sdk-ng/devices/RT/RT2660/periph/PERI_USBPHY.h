@@ -31,8 +31,8 @@
 **                          MIMXRT2663XVV8A
 **                          MIMXRT2663XVVAA
 **
-**     Version:             rev. 1.0, 2024-11-05
-**     Build:               b260818
+**     Version:             rev. 1.0, 2026-11-02
+**     Build:               b261103
 **
 **     Abstract:
 **         CMSIS Peripheral Access Layer for USBPHY
@@ -45,8 +45,8 @@
 **     mail:                 support@nxp.com
 **
 **     Revisions:
-**     - rev. 1.0 (2024-11-05)
-**         Initial version.
+**     - rev. 1.0 (2026-11-02)
+**         Initial version based on RM Rev1.
 **
 ** ###################################################################
 */
@@ -54,7 +54,7 @@
 /*!
  * @file PERI_USBPHY.h
  * @version 1.0
- * @date 2024-11-05
+ * @date 2026-11-02
  * @brief CMSIS Peripheral Access Layer for USBPHY
  *
  * CMSIS Peripheral Access Layer for USBPHY
@@ -133,7 +133,7 @@ typedef struct {
   __IO uint32_t CTRL_TOG;                          /**< USBPHY General Control, offset: 0x3C */
   __I  uint32_t STATUS;                            /**< USBPHY Status, offset: 0x40 */
        uint8_t RESERVED_0[12];
-  __IO uint32_t DEBUGr;                            /**< USBPHY Debug, offset: 0x50, 'r' suffix has been added to avoid clash with DEBUG symbolic constant */
+  __IO uint32_t DEBUGr;                            /**< USBPHY Debug, offset: 0x50, suffix 'r' added to avoid clash with DEBUG symbolic constant */
   __IO uint32_t DEBUG_SET;                         /**< USBPHY Debug, offset: 0x54 */
   __IO uint32_t DEBUG_CLR;                         /**< USBPHY Debug, offset: 0x58 */
   __IO uint32_t DEBUG_TOG;                         /**< USBPHY Debug, offset: 0x5C */

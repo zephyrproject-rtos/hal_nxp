@@ -31,11 +31,11 @@
 /* EDMA module features */
 
 /* @brief Number of DMA channels (related to number of registers TCD, DCHPRI, bit fields ERQ[ERQn], EEI[EEIn], INT[INTn], ERR[ERRn], HRS[HRSn] and bit field widths ES[ERRCHN], CEEI[CEEI], SEEI[SEEI], CERQ[CERQ], SERQ[SERQ], CDNE[CDNE], SSRT[SSRT], CERR[CERR], CINT[CINT], TCDn_CITER_ELINKYES[LINKCH], TCDn_CSR[MAJORLINKCH], TCDn_BITER_ELINKYES[LINKCH]). (Valid only for eDMA modules.) */
-#define FSL_FEATURE_EDMA_MODULE_CHANNEL (16)
+#define FSL_FEATURE_EDMA_MODULE_CHANNEL (32)
 /* @brief If 8 bytes transfer supported. */
 #define FSL_FEATURE_EDMA_SUPPORT_8_BYTES_TRANSFER (1)
 /* @brief Number of channel for each EDMA instance, (only defined for soc with different channel numbers for difference instance) */
-#define FSL_FEATURE_EDMA_INSTANCE_CHANNELn(x) (16)
+#define FSL_FEATURE_EDMA_INSTANCE_CHANNELn(x) (32)
 /* @brief If 16 bytes transfer supported. */
 #define FSL_FEATURE_EDMA_SUPPORT_16_BYTES_TRANSFER (1)
 /* @brief Has register bit fields MP_CSR[GMRC]. */
@@ -62,6 +62,8 @@
 #define FSL_FEATURE_EDMA_INSTANCE_HAS_PROT_REGISTERn(x) (0)
 /* @brief Has no register bit fields CH_SBR[ATTR]. */
 #define FSL_FEATURE_EDMA_HAS_NO_CH_SBR_ATTR (1)
+/* @brief Has no CH_SBR SEC bit. */
+#define FSL_FEATURE_EDMA_HAS_NO_CH_SBR_SEC (1)
 /* @brief Whether has MP channel mux */
 #define FSL_FEATURE_EDMA_HAS_MP_CHANNEL_MUX (0)
 /* @brief Has register bit field CH_CSR[SWAP]. */
@@ -94,6 +96,10 @@
 #define FSL_FEATURE_EDMA_INSTANCE_HAS_TRANSFER_MODEn(x) (1)
 /* @brief edma5 has different tcd type. */
 #define FSL_FEATURE_EDMA_TCD_TYPEn(x) (1)
+/* @brief The TCD only takes 32-bit accesses: a 16-bit write clears the other half of the word. */
+#define FSL_FEATURE_EDMA_HAS_TCD_32BIT_ACCESS_ONLY (1)
+/* @brief The TCD of the instance only takes 32-bit accesses. */
+#define FSL_FEATURE_EDMA_INSTANCE_HAS_TCD_32BIT_ACCESS_ONLYn(x) (1)
 
 /* NSS_XSPI module features */
 

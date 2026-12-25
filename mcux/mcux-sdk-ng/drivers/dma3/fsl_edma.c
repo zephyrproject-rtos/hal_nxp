@@ -1455,7 +1455,12 @@ void EDMA_HandleIRQ(edma_handle_t *handle)
              * As the application submit only once, so scatter gather must not enabled, then tcds_done should be 1
              * check transfer_done to handle the half interrupt or internal error occurs.
              */
-            if (((handle->tcdUsed == handle->tcdSize) || !esg) && transfer_done)
+            /*
+             * $Branch Coverage Justification$
+             * Internal error path: no TCD progress while ESG is set is not produced by normal operation.
+             * Not covered in unit test (requires fault injection).
+             */
+            if (((handle->tcdUsed == handle->tcdSize) || !esg) && transfer_done) /* GCOVR_EXCL_BR_LINE */
             {
                 tcds_done = handle->tcdUsed;
             }

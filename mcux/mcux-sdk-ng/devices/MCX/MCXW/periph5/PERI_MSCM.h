@@ -6,7 +6,7 @@
 **                          MCXW70ADMMP
 **
 **     Version:             rev. 1.0, 2026-01-09
-**     Build:               b260813
+**     Build:               b261030
 **
 **     Abstract:
 **         CMSIS Peripheral Access Layer for MSCM

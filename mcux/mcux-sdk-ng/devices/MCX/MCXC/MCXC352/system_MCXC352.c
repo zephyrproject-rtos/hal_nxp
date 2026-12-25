@@ -12,7 +12,7 @@
 **
 **     Reference manual:    MCXCP048M096F3RM, Rev 1 Draft E
 **     Version:             rev. 1.0, 2025-11-26
-**     Build:               b260921
+**     Build:               b261109
 **
 **     Abstract:
 **         Provides a system configuration function and a global variable that
@@ -36,7 +36,7 @@
 /*!
  * @file MCXC352
  * @version 1.0
- * @date 2026-09-21
+ * @date 2026-11-09
  * @brief Device specific configuration file for MCXC352 (implementation file)
  *
  * Provides a system configuration function and a global variable that contains
@@ -66,6 +66,9 @@ __attribute__ ((weak)) void SystemInit (void) {
 #if ((__FPU_PRESENT == 1) && (__FPU_USED == 1))
   SCB->CPACR |= ((3UL << 10*2) | (3UL << 11*2));    /* set CP10, CP11 Full Access */
 #endif /* ((__FPU_PRESENT == 1) && (__FPU_USED == 1)) */
+
+    /* Route the PMC bandgap buffer signal to the ADC */
+    *((volatile uint32_t *)(SPC0_BASE + 0x300U)) |= (1U << 24U);
 
     /* Enables flash speculation */
     SYSCON->NVM_CTRL &= ~(SYSCON_NVM_CTRL_DIS_MBECC_ERR_DATA_MASK | SYSCON_NVM_CTRL_DIS_MBECC_ERR_INST_MASK);

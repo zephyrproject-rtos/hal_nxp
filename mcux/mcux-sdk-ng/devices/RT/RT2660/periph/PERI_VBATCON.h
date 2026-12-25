@@ -31,8 +31,8 @@
 **                          MIMXRT2663XVV8A
 **                          MIMXRT2663XVVAA
 **
-**     Version:             rev. 1.0, 2024-11-05
-**     Build:               b260818
+**     Version:             rev. 1.0, 2026-11-02
+**     Build:               b261103
 **
 **     Abstract:
 **         CMSIS Peripheral Access Layer for VBATCON
@@ -45,8 +45,8 @@
 **     mail:                 support@nxp.com
 **
 **     Revisions:
-**     - rev. 1.0 (2024-11-05)
-**         Initial version.
+**     - rev. 1.0 (2026-11-02)
+**         Initial version based on RM Rev1.
 **
 ** ###################################################################
 */
@@ -54,7 +54,7 @@
 /*!
  * @file PERI_VBATCON.h
  * @version 1.0
- * @date 2024-11-05
+ * @date 2026-11-02
  * @brief CMSIS Peripheral Access Layer for VBATCON
  *
  * CMSIS Peripheral Access Layer for VBATCON
@@ -244,14 +244,6 @@ typedef struct {
  */
 #define VBATCON_EVENTS_EMG_OFF(x)                (((uint32_t)(((uint32_t)(x)) << VBATCON_EVENTS_EMG_OFF_SHIFT)) & VBATCON_EVENTS_EMG_OFF_MASK)
 
-#define VBATCON_EVENTS_PWR_OFF_MASK              (0x20U)
-#define VBATCON_EVENTS_PWR_OFF_SHIFT             (5U)
-/*! PWR_OFF - Set Power Off Event
- *  0b0..The power-off interrupt has not been requested.
- *  0b1..The power-off interrupt has been requested.
- */
-#define VBATCON_EVENTS_PWR_OFF(x)                (((uint32_t)(((uint32_t)(x)) << VBATCON_EVENTS_PWR_OFF_SHIFT)) & VBATCON_EVENTS_PWR_OFF_MASK)
-
 #define VBATCON_EVENTS_PWR_ON_MASK               (0x40U)
 #define VBATCON_EVENTS_PWR_ON_SHIFT              (6U)
 /*! PWR_ON - Set Power On Event
@@ -275,14 +267,6 @@ typedef struct {
  *  0b1..Enables
  */
 #define VBATCON_EVENTS_EMG_OFF_EN(x)             (((uint32_t)(((uint32_t)(x)) << VBATCON_EVENTS_EMG_OFF_EN_SHIFT)) & VBATCON_EVENTS_EMG_OFF_EN_MASK)
-
-#define VBATCON_EVENTS_PWR_OFF_EN_MASK           (0x200000U)
-#define VBATCON_EVENTS_PWR_OFF_EN_SHIFT          (21U)
-/*! PWR_OFF_EN
- *  0b0..Disables
- *  0b1..Enables
- */
-#define VBATCON_EVENTS_PWR_OFF_EN(x)             (((uint32_t)(((uint32_t)(x)) << VBATCON_EVENTS_PWR_OFF_EN_SHIFT)) & VBATCON_EVENTS_PWR_OFF_EN_MASK)
 
 #define VBATCON_EVENTS_PWR_ON_EN_MASK            (0x400000U)
 #define VBATCON_EVENTS_PWR_ON_EN_SHIFT           (22U)

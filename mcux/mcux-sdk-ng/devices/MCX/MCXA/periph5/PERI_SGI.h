@@ -1,22 +1,6 @@
 /*
 ** ###################################################################
-**     Processors:          MCXA175VLH
-**                          MCXA175VLL
-**                          MCXA175VLQ
-**                          MCXA175VPN
-**                          MCXA176VLH
-**                          MCXA176VLL
-**                          MCXA176VLQ
-**                          MCXA176VPN
-**                          MCXA185VLH
-**                          MCXA185VLL
-**                          MCXA185VLQ
-**                          MCXA185VPN
-**                          MCXA186VLH
-**                          MCXA186VLL
-**                          MCXA186VLQ
-**                          MCXA186VPN
-**                          MCXA255VLH
+**     Processors:          MCXA255VLH
 **                          MCXA255VLL
 **                          MCXA255VLQ
 **                          MCXA255VPN
@@ -34,13 +18,13 @@
 **                          MCXA266VPN
 **
 **     Version:             rev. 1.0, 2024-11-21
-**     Build:               b251028
+**     Build:               b261104
 **
 **     Abstract:
 **         CMSIS Peripheral Access Layer for SGI
 **
 **     Copyright 1997-2016 Freescale Semiconductor, Inc.
-**     Copyright 2016-2025 NXP
+**     Copyright 2016-2026 NXP
 **     SPDX-License-Identifier: BSD-3-Clause
 **
 **     http:                 www.nxp.com
@@ -65,15 +49,7 @@
 #if !defined(PERI_SGI_H_)
 #define PERI_SGI_H_                              /**< Symbol preventing repeated inclusion */
 
-#if (defined(CPU_MCXA175VLH) || defined(CPU_MCXA175VLL) || defined(CPU_MCXA175VLQ) || defined(CPU_MCXA175VPN))
-#include "MCXA175_COMMON.h"
-#elif (defined(CPU_MCXA176VLH) || defined(CPU_MCXA176VLL) || defined(CPU_MCXA176VLQ) || defined(CPU_MCXA176VPN))
-#include "MCXA176_COMMON.h"
-#elif (defined(CPU_MCXA185VLH) || defined(CPU_MCXA185VLL) || defined(CPU_MCXA185VLQ) || defined(CPU_MCXA185VPN))
-#include "MCXA185_COMMON.h"
-#elif (defined(CPU_MCXA186VLH) || defined(CPU_MCXA186VLL) || defined(CPU_MCXA186VLQ) || defined(CPU_MCXA186VPN))
-#include "MCXA186_COMMON.h"
-#elif (defined(CPU_MCXA255VLH) || defined(CPU_MCXA255VLL) || defined(CPU_MCXA255VLQ) || defined(CPU_MCXA255VPN))
+#if (defined(CPU_MCXA255VLH) || defined(CPU_MCXA255VLL) || defined(CPU_MCXA255VLQ) || defined(CPU_MCXA255VPN))
 #include "MCXA255_COMMON.h"
 #elif (defined(CPU_MCXA256VLH) || defined(CPU_MCXA256VLL) || defined(CPU_MCXA256VLQ) || defined(CPU_MCXA256VPN))
 #include "MCXA256_COMMON.h"

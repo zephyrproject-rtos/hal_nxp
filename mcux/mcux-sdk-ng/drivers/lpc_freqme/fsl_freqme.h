@@ -20,8 +20,8 @@
 
 /*! @name Driver version */
 /*! @{ */
-/*! @brief FREQME driver version 2.2.0. */
-#define FSL_FREQME_DRIVER_VERSION (MAKE_VERSION(2, 2, 0))
+/*! @brief FREQME driver version 2.3.0. */
+#define FSL_FREQME_DRIVER_VERSION (MAKE_VERSION(2, 3, 0))
 /*! @} */
 
 /*!
@@ -63,6 +63,8 @@ enum _freqme_interrupt_enable
 /*!
  * @brief FREQME module operate mode enumeration, including frequency measurement mode
  * and pulse width measurement mode.
+ * @deprecated Do not use the kFREOME_PulseWidthMeasurementMode.
+ *             It has been superceded by kFREQME_PulseWidthMeasurementMode
  */
 typedef enum _freqme_operate_mode
 {
@@ -76,7 +78,8 @@ typedef enum _freqme_operate_mode
      * If the reference clock has a high period of 1 ms and 1000 target pulses occur during that time,
      * the target frequency is 1 MHz.
      */
-    kFREOME_PulseWidthMeasurementMode, /*!< The module works in the pulse width measurement mode. */
+    kFREQME_PulseWidthMeasurementMode = 1U, /*!< The module works in the pulse width measurement mode. */
+    kFREOME_PulseWidthMeasurementMode = 1U, /*!< The module works in the pulse width measurement mode. */
 } freqme_operate_mode_t;
 
 /*!
@@ -139,6 +142,19 @@ extern "C" {
  * @param config The pointer to module basic configuration, please refer to @ref freq_measure_config_t.
  */
 void FREQME_Init(FREQME_Type *base, const freq_measure_config_t *config);
+
+/*!
+ * @brief Deinitialize the FREQME module.
+ *
+ * This function deinitializes the FREQME peripheral by:
+ * - Disabling the FREQME clock
+ * - Asserting peripheral reset (if supported by platform)
+ *
+ * After calling this function, all FREQME registers are reset.
+ *
+ * @param base FREQME peripheral base address.
+ */
+void FREQME_DeInit(FREQME_Type *base);
 
 /*!
  * @brief Get default configuration.
@@ -331,6 +347,25 @@ uint32_t FREQME_CalculateTargetClkFreq(FREQME_Type *base, uint32_t refClkFrequen
 static inline uint8_t FREQME_GetReferenceClkScaleValue(FREQME_Type *base)
 {
     return (uint8_t)(base->CTRLSTAT & FREQME_CTRLSTAT_REF_SCALE_MASK);
+}
+
+/*!
+ * @brief Set reference clock scaling factor.
+ *
+ * @param base FREQME peripheral base address.
+ * @param refScale Reference clock scaling factor to set.
+ */
+static inline void FREQME_SetReferenceClkScaleValue(FREQME_Type *base, uint32_t refScale)
+{
+    uint32_t tmp32;
+
+    tmp32 = base->CTRLSTAT;
+    tmp32 &= ~(FREQME_CTRLSTAT_LT_MIN_STAT_MASK | FREQME_CTRLSTAT_REF_SCALE_MASK |
+               FREQME_CTRLSTAT_GT_MAX_STAT_MASK | FREQME_CTRLSTAT_RESULT_READY_STAT_MASK);
+
+    tmp32 |= FREQME_CTRL_W_REF_SCALE(refScale);
+
+    base->CTRL_W = tmp32;
 }
 
 /*! @} */

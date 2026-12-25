@@ -1,5 +1,5 @@
 /*
- * Copyright 2025 NXP
+ * Copyright 2025-2026 NXP
  *
  * SPDX-License-Identifier: BSD-3-Clause
  */
@@ -20,8 +20,8 @@
 
 /*! @name Driver version */
 /*! @{ */
-/*! @brief SWT Driver Version 2.1.2 */
-#define FSL_SWT_DRIVER_VERSION (MAKE_VERSION(2, 1, 2))
+/*! @brief SWT Driver Version 2.1.3 */
+#define FSL_SWT_DRIVER_VERSION (MAKE_VERSION(2, 1, 3))
 /*! @} */
 
 /*! @name Soft unlock sequence */
@@ -321,6 +321,7 @@ static inline void SWT_ClearTimeoutInterruptFlag(SWT_Type *base)
     }
 }
 
+#if !(defined(FSL_FEATURE_SWT_HAS_NO_RRR) && FSL_FEATURE_SWT_HAS_NO_RRR)
 /*!
  * @brief Get the timeout reset flag
  *
@@ -347,6 +348,7 @@ static inline void SWT_ClearTimeoutResetFlag(SWT_Type *base)
 {
     base->RRR = SWT_RRR_RRF(1U);
 }
+#endif
 
 /*! @} */
 

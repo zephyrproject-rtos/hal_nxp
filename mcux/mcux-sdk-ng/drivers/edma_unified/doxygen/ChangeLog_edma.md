@@ -1,5 +1,17 @@
 # EDMA
 
+## [2.10.16]
+
+- Improvements
+  - Added the feature `FSL_FEATURE_EDMA_HAS_TCD_32BIT_ACCESS_ONLY` /
+    `FSL_FEATURE_EDMA_INSTANCE_HAS_TCD_32BIT_ACCESS_ONLYn` for eDMA instances whose TCD only takes
+    32-bit accesses (a 16-bit access is a bus error and a 16-bit write clears the other half of the
+    word). Every access to a 16-bit TCD field (SOFF, ATTR, DOFF, CITER, CSR, BITER) that knows the
+    instance goes through `EDMA_TCD_SET16` / `EDMA_TCD_GET16`, which access the field as part of its
+    32-bit word on such an instance. Without the feature the accesses are the same 16-bit ones as before.
+  - `kEDMA_PrivilegedAccessLevel`, `kEDMA_MasterId` and `EDMA_SetChannelProtectionLevel()` are only
+    defined when the register header has the `CH_SBR` PAL and MID fields.
+
 ## [2.10.15]
 
 - Bug Fixes

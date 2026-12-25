@@ -1,7 +1,7 @@
 /*
 ** ###################################################################
 **     Version:             rev. 1.0, 2026-01-09
-**     Build:               b261010
+**     Build:               b261030
 **
 **     Abstract:
 **         Chip specific module features.
@@ -715,7 +715,7 @@
 /* @brief Has 2P4G power domain. */
 #define FSL_FEATURE_SPC_HAS_2P4G_POWER_DOMAIN (1)
 /* @brief Has SPC_CFG. */
-#define FSL_FEATURE_SPC_HAS_CFG_REGISTER (1)
+#define FSL_FEATURE_SPC_HAS_CFG_REGISTER (0)
 /* @brief Has core ldo vdd driver strength (register bit ACTIVE_CFG[CORELDO_VDD_DS]). */
 #define FSL_FEATURE_SPC_HAS_CORELDO_VDD_DS (1)
 /* @brief Has bias enable (register bit LP_CFG[WBIAS_EN]). */
@@ -726,6 +726,8 @@
 #define FSL_FEATURE_SPC_DCDC_VOLTAGE_LEVEL_DECREASE (0)
 /* @brief Has SC REG_BUSY (register bit SC[REG_BUSY]). */
 #define FSL_FEATURE_SPC_HAS_SC_REG_BUSY (1)
+/* @brief Has power switch state (register bit SC[SWITCH_STATE]). */
+#define FSL_FEATURE_SPC_HAS_SC_SWITCH_STATE_BIT (0)
 /* @brief Has HP_CFG register. */
 #define FSL_FEATURE_SPC_HAS_HP_CFG_REG (1)
 /* @brief SPC Power Mode Configuration Status Flag. */

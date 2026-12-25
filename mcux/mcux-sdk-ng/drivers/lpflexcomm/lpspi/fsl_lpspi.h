@@ -23,7 +23,7 @@
 /*! @name Driver version */
 /*! @{ */
 /*! @brief LPSPI driver version. */
-#define FSL_LPSPI_DRIVER_VERSION (MAKE_VERSION(2, 2, 12))
+#define FSL_LPSPI_DRIVER_VERSION (MAKE_VERSION(2, 2, 13))
 /*! @} */
 
 #ifndef LPSPI_DUMMY_DATA

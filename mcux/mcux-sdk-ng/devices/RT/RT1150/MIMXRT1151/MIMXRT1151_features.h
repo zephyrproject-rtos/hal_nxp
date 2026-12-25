@@ -1,7 +1,7 @@
 /*
 ** ###################################################################
 **     Version:             rev. 0.2, 2026-02-26
-**     Build:               b260918
+**     Build:               b261023
 **
 **     Abstract:
 **         Chip specific module features.
@@ -380,11 +380,6 @@
 #define FSL_FEATURE_DMAMUX_CHCFG_REGISTER_WIDTH (32)
 /* @brief Register CHCFGn sorted in order 3, 2 ,1 ,0 ,7 ,6 ,5 ,4 ... */
 #define FSL_FEATURE_DMAMUX_CHANNEL_NEEDS_ENDIAN_CONVERT (0)
-
-/* DSI_HOST module features */
-
-/* @brief Has separate submodules */
-#define FSL_FEATURE_MIPI_DSI_HAS_SEPARATE_SUBMODULE (1)
 
 /* ENC module features */
 
@@ -782,11 +777,6 @@
 #define FSL_FEATURE_LPUART_FIFO_SIZEn(x) (4)
 /* @brief UART support receive rts configuration (has bit MODIR[RTSWATER]). */
 #define FSL_FEATURE_LPUART_HAS_MODIR_RTSWATER (1)
-
-/* CSI2RX module features */
-
-/* @brief If MIPI_CSI2RX registers don not have prefix. */
-#define FSL_FEATURE_CSI2RX_HAS_NO_REG_PREFIX (1)
 
 /* OCOTP module features */
 

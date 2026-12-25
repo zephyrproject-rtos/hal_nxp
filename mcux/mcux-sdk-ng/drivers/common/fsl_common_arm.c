@@ -184,6 +184,9 @@ static void DelayLoop(uint32_t count)
 #elif defined(__ARMCC_VERSION) || defined(__ICCARM__) || defined(__GNUC__)
 /* Cortex-M0 has a smaller instruction set, SUBS isn't supported in thumb-16 mode reported from __GNUC__ compiler,
  * use SUB and CMP here for compatibility */
+#if defined(__ICCARM__)
+#pragma inline=never
+#endif
 static void DelayLoop(uint32_t count)
 {
     __ASM volatile("    MOV    R0, %0" : : "r"(count));

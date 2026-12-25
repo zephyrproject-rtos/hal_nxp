@@ -30,7 +30,7 @@
  ******************************************************************************/
 
 /*! @name Driver version */
-#define FSL_XSPI_DRIVER_VERSION (MAKE_VERSION(2, 7, 8))
+#define FSL_XSPI_DRIVER_VERSION (MAKE_VERSION(2, 8, 0))
 /*@{*/
 
 /*! @brief Formula to form XSPI instructions in LUT table. */
@@ -176,8 +176,10 @@ typedef enum _xspi_flags
     kXSPI_AhbIllegalBurstSizeErrorFlag   = XSPI_FR_AIBSEF_MASK, /*!< The total burst size is more than prefetch size. */
     kXSPI_AhbBufferOverflowFlag          = XSPI_FR_ABOF_MASK,   /*!< The size of the AHB access exceed the size of
                                                                     the AHB buffer.  */
+#if !(defined(FSL_FEATURE_XSPI_HAS_PERF) && (FSL_FEATURE_XSPI_HAS_PERF == 0))
     kXSPI_AhbPerformanceMonitorOverflowFlag = XSPI_FR_PERFOVF_MASK, /*!< AHB performance hit or
                                                                         miss counter overflow. */
+#endif /* !(defined(FSL_FEATURE_XSPI_HAS_PERF) && (FSL_FEATURE_XSPI_HAS_PERF == 0)) */
     kXSPI_AhbReadAddressErrorFlag = XSPI_FR_RDADDR_MASK,            /*!< The master send an AHB read address to that
                                                                 buffer is not within the address range of any
                                                                 sub-buffers or the address within multiple sub-buffers. */
@@ -318,7 +320,9 @@ enum _xspi_cmd_execution_arbitration_flag
 {
     kXSPI_FlagIpCmdFinished    = XSPI_FR_TFF_MASK,    /*!< IP command transaction finished flag. */
     kXSPI_FlagAhbReadAddrError = XSPI_FR_RDADDR_MASK, /*!< Wrong AHB read address, XSPI return AHB error payload. */
+#if !(defined(FSL_FEATURE_XSPI_HAS_PERF) && (FSL_FEATURE_XSPI_HAS_PERF == 0))
     kXSPI_FlagAhbPerformanceMonitorOverflow = XSPI_FR_PERFOVF_MASK, /*!< Buffer hit or miss counter overflow. */
+#endif /* !(defined(FSL_FEATURE_XSPI_HAS_PERF) && (FSL_FEATURE_XSPI_HAS_PERF == 0)) */
     kXSPI_FlagIpCmdTriggerFail              = XSPI_FR_IPIEF_MASK,   /*!< Fail when set IP RX buffer watermark. */
     kXSPI_FlagPageProgramWait = XSPI_FR_PPWF_MASK,   /*!< Indicate assertion of the page-program wait flag after writing
                                                      to flash memory. */
@@ -354,8 +358,10 @@ enum _xspi_interrupt_enable
                                                                    command transaction completes. */
     kXSPI_AhbReadAddrErrorIntEnable = XSPI_RSER_RDADDRIE_MASK, /*!< Enable generation of an interrupt on occurrence of
                                                                    an AHB read address error. */
+#if !(defined(FSL_FEATURE_XSPI_HAS_PERF) && (FSL_FEATURE_XSPI_HAS_PERF == 0))
     kXSPI_AhbPerformanceMonitorOverflowIntEnable = XSPI_RSER_PERFOVIE_MASK, /*!< Enable generation of an interrupt on
                                                                     a buffer hit or miss counter overflow. */
+#endif /* !(defined(FSL_FEATURE_XSPI_HAS_PERF) && (FSL_FEATURE_XSPI_HAS_PERF == 0)) */
     kXSPI_IpCmdTrigFailErrorIntEnable = XSPI_RSER_IPIEIE_MASK, /*!< IP command trigger fail error interrupt enable. */
     kXSPI_PageProgramWaitIntEnable    = XSPI_RSER_PPWIE_MASK,  /*!< Enable generation of an interrupt
                                                                on page-program wait. */
@@ -971,7 +977,9 @@ typedef struct _xspi_ahbBuffer_sub_buffer_config
     xspi_subbuffer_division_factor_t divFactor; /*!< Specify the divide factor for current sub-buffer. */
     uint32_t startAddr;                         /*!< Specify the start address of current sub-buffer. */
     uint32_t endAddr;                           /*!< Specify the end address of current sub-buffer. */
+#if !(defined(FSL_FEATURE_XSPI_HAS_PERF) && (FSL_FEATURE_XSPI_HAS_PERF == 0))
     bool enableAhbMonitor;                      /*!< Enable/disable AHB performance monitor for current sub-buffer. */
+#endif /* !(defined(FSL_FEATURE_XSPI_HAS_PERF) && (FSL_FEATURE_XSPI_HAS_PERF == 0)) */
 } xspi_ahbBuffer_sub_buffer_config_t;
 
 /*!
@@ -2580,6 +2588,7 @@ status_t XSPI_UpdateAhbBufferSize(
  */
 xspi_ahb_sub_buffer_status_t XSPI_GetAhbSubBufferStatus(XSPI_Type *base, uint8_t ahbBufferId, uint8_t subBufferId);
 
+#if !(defined(FSL_FEATURE_XSPI_HAS_PERF) && (FSL_FEATURE_XSPI_HAS_PERF == 0))
 /*!
  * @brief Start AHB buffer performance monitor.
  *
@@ -2690,6 +2699,7 @@ RAMFUNC static inline uint32_t XSPI_GetAhbBufferPerfMonitorTimeCounter(XSPI_Type
 {
     return base->AHB_PERF_TIME_CNT;
 }
+#endif /* !(defined(FSL_FEATURE_XSPI_HAS_PERF) && (FSL_FEATURE_XSPI_HAS_PERF == 0)) */
 
 /*!
  * @brief Set AHB transaction(read/write) split size.

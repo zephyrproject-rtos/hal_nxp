@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: BSD-3-Clause
 
 if(CONFIG_MCUX_COMPONENT_driver.lpflexcomm_lpspi)
-    mcux_component_version(2.2.12)
+    mcux_component_version(2.2.13)
 
     mcux_add_source(SOURCES fsl_lpspi.h fsl_lpspi.c)
 
@@ -12,7 +12,7 @@ if(CONFIG_MCUX_COMPONENT_driver.lpflexcomm_lpspi)
 endif()
 
 if(CONFIG_MCUX_COMPONENT_driver.lpflexcomm_lpspi_edma)
-    mcux_component_version(2.1.4)
+    mcux_component_version(2.1.5)
 
     mcux_add_source(SOURCES fsl_lpspi_edma.h fsl_lpspi_edma.c)
 

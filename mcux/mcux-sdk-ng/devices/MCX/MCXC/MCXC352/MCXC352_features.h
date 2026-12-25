@@ -1,7 +1,7 @@
 /*
 ** ###################################################################
 **     Version:             rev. 1.0, 2025-11-26
-**     Build:               b260804
+**     Build:               b261105
 **
 **     Abstract:
 **         Chip specific module features.
@@ -105,6 +105,12 @@
 #define FSL_FEATURE_MCX_CMC_HAS_MR_REG (0)
 /* @brief Has FM register */
 #define FSL_FEATURE_MCX_CMC_HAS_FM_REG (0)
+/* @brief Has USBFS WAKEUP resource */
+#define FSL_FEATURE_MCX_CMC_HAS_USBFS_WAKEUP (0)
+/* @brief Has ITRC WAKEUP resource */
+#define FSL_FEATURE_MCX_CMC_HAS_ITRC_WAKEUP (0)
+/* @brief Has CPU1 WAKEUP resource */
+#define FSL_FEATURE_MCX_CMC_HAS_CPU1_WAKEUP (0)
 
 /* HSCMP module features */
 
@@ -716,6 +722,8 @@
 
 /* WUU module features */
 
+/* @brief Has DE register. */
+#define FSL_FEATURE_WUU_HAS_DE (0)
 /* @brief Has MF register. */
 #define FSL_FEATURE_WUU_HAS_MF (0)
 

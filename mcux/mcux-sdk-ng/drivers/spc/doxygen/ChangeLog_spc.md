@@ -1,5 +1,11 @@
 # SPC
 
+## [2.10.2]
+
+- Bug Fixes
+  - Fixed compilation on devices without CFG or SC[SWITCH_STATE].
+  - Fixed LP Core LDO voltage configuration in Low drive strength.
+
 ## [2.10.1]
 
 - Bug Fixes

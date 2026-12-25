@@ -16,18 +16,10 @@
 #define FSL_COMPONENT_ID "platform.drivers.tdet"
 #endif
 
-/* all bits defined in the LOCK Register. */
-#define TDET_ALL_LC_MASK 0x00FF3FF0u
-
-/* all bits defined in the Interrupt Enable Register. */
-#define TDET_ALL_IER_MASK 0x00FF03FDu
-
-/* all bits defined in the Tamper Enable Register. */
-#define TDET_ALL_TER_MASK 0x00FF0FFCu
-
-#if defined(DIGTMP_ATR_COUNT)
-#define TDET_HAS_ACTIVE_TAMPER (1)
-#endif
+/* All bits defined in the LOCK, Interrupt Enable and Tamper Enable Registers. */
+#define TDET_ALL_LC_MASK  ((uint32_t)kTDET_AllRegisters)
+#define TDET_ALL_IER_MASK ((uint32_t)kTDET_InterruptAll)
+#define TDET_ALL_TER_MASK ((uint32_t)kTDET_TamperAll)
 
 /*******************************************************************************
  * Prototypes
@@ -85,16 +77,16 @@ static status_t tdet_PinConfigure(DIGTMP_Type *base, const tdet_pin_config_t *pi
     status_t status;
 
     if ((tdet_IsRegisterWriteAllowed(base,
-#if defined(TDET_HAS_ACTIVE_TAMPER)
+#if (FSL_FEATURE_TDET_HAS_ACTIVE_TAMPER)
                                      DIGTMP_LR_PDL_MASK |
-#endif /* defined(TDET_HAS_ACTIVE_TAMPER) */
+#endif /* (FSL_FEATURE_TDET_HAS_ACTIVE_TAMPER) */
                                          DIGTMP_LR_PPL_MASK | (((uint32_t)1u << DIGTMP_LR_GFL0_SHIFT) << pin))) &&
         (pinConfig != NULL))
     {
         /* pin 0 to 7 selects bit0 to bit7 */
         mask = ((uint32_t)1u << pin);
 
-#if defined(TDET_HAS_ACTIVE_TAMPER)
+#if (FSL_FEATURE_TDET_HAS_ACTIVE_TAMPER)
         /* Pin Direction Register */
         temp = base->PDR;
         temp &= ~mask; /* clear the bit */
@@ -103,7 +95,7 @@ static status_t tdet_PinConfigure(DIGTMP_Type *base, const tdet_pin_config_t *pi
             temp |= mask; /* set the bit, if configured */
         }
         base->PDR = temp;
-#endif /* defined(TDET_HAS_ACTIVE_TAMPER) */
+#endif /* (FSL_FEATURE_TDET_HAS_ACTIVE_TAMPER) */
 
         /* Pin Polarity Register */
         temp = base->PPR;
@@ -120,9 +112,9 @@ static status_t tdet_PinConfigure(DIGTMP_Type *base, const tdet_pin_config_t *pi
         temp |= DIGTMP_PGFR_GFP(pinConfig->glitchFilterPrescaler);
         temp |= DIGTMP_PGFR_TPSW(pinConfig->tamperPinSampleWidth);
         temp |= DIGTMP_PGFR_TPSF(pinConfig->tamperPinSampleFrequency);
-#if defined(TDET_HAS_ACTIVE_TAMPER)
+#if (FSL_FEATURE_TDET_HAS_ACTIVE_TAMPER)
         temp |= DIGTMP_PGFR_TPEX(pinConfig->tamperPinExpected);
-#endif /* defined(TDET_HAS_ACTIVE_TAMPER) */
+#endif /* (FSL_FEATURE_TDET_HAS_ACTIVE_TAMPER) */
         /* INT31-C: Boolean to uint32_t conversion is safe (0 or 1) */
         temp |= DIGTMP_PGFR_TPE((uint32_t)(pinConfig->tamperPullEnable ? 1U : 0U));
         temp |= DIGTMP_PGFR_TPS(pinConfig->tamperPullSelect);
@@ -144,7 +136,7 @@ static status_t tdet_PinConfigure(DIGTMP_Type *base, const tdet_pin_config_t *pi
     return status;
 }
 
-#if defined(TDET_HAS_ACTIVE_TAMPER)
+#if (FSL_FEATURE_TDET_HAS_ACTIVE_TAMPER)
 static status_t tdet_ActiveTamperConfigure(DIGTMP_Type *base,
                                            const tdet_active_tamper_config_t *activeTamperConfig,
                                            uint32_t activeTamperRegister)
@@ -170,7 +162,7 @@ static status_t tdet_ActiveTamperConfigure(DIGTMP_Type *base,
 
     return status;
 }
-#endif /* defined(TDET_HAS_ACTIVE_TAMPER) */
+#endif /* (FSL_FEATURE_TDET_HAS_ACTIVE_TAMPER) */
 
 /*!
  * brief Initialize TDET
@@ -214,21 +206,21 @@ void TDET_Deinit(DIGTMP_Type *base)
 {
     uint32_t i, j;
     j = ARRAY_SIZE(base->PGFR);
-#if defined(TDET_HAS_ACTIVE_TAMPER)
+#if (FSL_FEATURE_TDET_HAS_ACTIVE_TAMPER)
     uint32_t k;
     k = ARRAY_SIZE(base->ATR);
-#endif /* defined(TDET_HAS_ACTIVE_TAMPER) */
+#endif /* (FSL_FEATURE_TDET_HAS_ACTIVE_TAMPER) */
     /* disable all glitch filters and active tampers */
     for (i = 0; i < j; i++)
     {
         base->PGFR[i] = 0;
     }
-#if defined(TDET_HAS_ACTIVE_TAMPER)
+#if (FSL_FEATURE_TDET_HAS_ACTIVE_TAMPER)
     for (i = 0; i < k; i++)
     {
         base->ATR[i] = 0;
     }
-#endif /* defined(TDET_HAS_ACTIVE_TAMPER) */
+#endif /* (FSL_FEATURE_TDET_HAS_ACTIVE_TAMPER) */
 
     /* disable inner TDET clock and prescaler */
     base->CR &= ~DIGTMP_CR_DEN_MASK;
@@ -292,10 +284,10 @@ status_t TDET_SetConfig(DIGTMP_Type *base, const tdet_config_t *config)
         /* INT31-C: Boolean to uint32_t conversion is safe (0 or 1) */
         tmpCR |= DIGTMP_CR_TFSR((uint32_t)(config->tamperForceSystemResetEnable ? 1U : 0U));
         tmpCR |= DIGTMP_CR_UM(config->updateMode);
-#if defined(TDET_HAS_ACTIVE_TAMPER)
+#if (FSL_FEATURE_TDET_HAS_ACTIVE_TAMPER)
         tmpCR |= DIGTMP_CR_ATCS0(config->clockSourceActiveTamper0);
         tmpCR |= DIGTMP_CR_ATCS1(config->clockSourceActiveTamper1);
-#endif /* defined(TDET_HAS_ACTIVE_TAMPER) */
+#endif /* (FSL_FEATURE_TDET_HAS_ACTIVE_TAMPER) */
         /* INT31-C: Boolean to uint32_t conversion is safe (0 or 1) */
         tmpCR |= DIGTMP_CR_DISTAM((uint32_t)(config->disablePrescalerAfterTamper ? 1U : 0U));
         tmpCR |= DIGTMP_CR_DPR(config->prescaler);
@@ -345,7 +337,7 @@ status_t TDET_SoftwareReset(DIGTMP_Type *base)
     return retval;
 }
 
-#if defined(TDET_HAS_ACTIVE_TAMPER)
+#if (FSL_FEATURE_TDET_HAS_ACTIVE_TAMPER)
 /*!
  * brief Writes to the active tamper register(s).
  *
@@ -386,7 +378,7 @@ status_t TDET_ActiveTamperSetConfig(DIGTMP_Type *base,
 
     return status;
 }
-#endif /* defined(TDET_HAS_ACTIVE_TAMPER) */
+#endif /* (FSL_FEATURE_TDET_HAS_ACTIVE_TAMPER) */
 
 /*!
  * brief Gets default values for tamper pin configuration.

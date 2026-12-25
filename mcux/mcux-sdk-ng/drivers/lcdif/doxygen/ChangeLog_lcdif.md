@@ -1,5 +1,11 @@
 # LCDIF
 
+## [2.4.0]
+
+- New Features
+  - Added LCDIF_Stop(), the symmetric counterpart to LCDIF_Start(), to
+    explicitly clear the self-clearing PANELWORKING start trigger.
+
 ## [2.3.1]
 
 - Bug Fixes

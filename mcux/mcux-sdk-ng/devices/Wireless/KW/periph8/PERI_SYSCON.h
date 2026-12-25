@@ -10,7 +10,7 @@
 **                          KW43L43Z97MFT
 **
 **     Version:             rev. 1.0, 2020-05-12
-**     Build:               b260805
+**     Build:               b261030
 **
 **     Abstract:
 **         CMSIS Peripheral Access Layer for SYSCON
@@ -118,10 +118,9 @@ typedef struct {
   __IO uint32_t ZENV_CTRL;                         /**< ZENV CORE Initial Vector Set, offset: 0x4C */
   __IO uint32_t ZENV_RESET_CTRL;                   /**< ZENV CORE Reset Controller, offset: 0x50 */
   __I  uint32_t JTAG_ID;                           /**< JTAG Chip ID, offset: 0x54 */
-  __I  uint32_t DEVICE_TYPE;                       /**< Device Type, offset: 0x58 */
-  __I  uint32_t DEVICE_ID;                         /**< Device ID, offset: 0x5C */
+       uint8_t RESERVED_2[8];
   __I  uint32_t DIEID;                             /**< Chip Revision ID and Number, offset: 0x60 */
-       uint8_t RESERVED_2[4];
+       uint8_t RESERVED_3[4];
   __IO uint32_t SWD_ID;                            /**< Serial Wire Debug ID, offset: 0x68 */
   __I  uint32_t OEM_TYPE;                          /**< OEM Type, offset: 0x6C */
   __IO uint32_t PWM_SUBCTL;                        /**< PWM Sub-system Control, offset: 0x70 */
@@ -136,16 +135,16 @@ typedef struct {
   __I  uint32_t SRAM0_ECC_FAULT_ATTR;              /**< SRAM0 Fault Attribute Register, offset: 0x94 */
   __I  uint32_t SRAM0_ECC_FAULT_DATA;              /**< SRAM0 ECC Fault Data Low Register, offset: 0x98 */
   __IO uint32_t MATRIX_MODE_CTRL;                  /**< Matrix Mode Control, offset: 0x9C */
-       uint8_t RESERVED_3[96];
+       uint8_t RESERVED_4[96];
   __IO uint32_t FMC_CG_CTRL;                       /**< Clock Gating Ctrl of Flash Memory Control, offset: 0x100 */
   __IO uint32_t FMC0_CTRL;                         /**< Control for Flash Memory Controller 0, offset: 0x104 */
   __IO uint32_t CPU1_ACCESS_CTRL;                  /**< CPU1 Access Control, offset: 0x108 */
-       uint8_t RESERVED_4[244];
+       uint8_t RESERVED_5[244];
   __IO uint32_t GENERAL_REG_0;                     /**< General Register 0, offset: 0x200 */
   __IO uint32_t GENERAL_REG_1;                     /**< General Register 1, offset: 0x204 */
   __IO uint32_t GENERAL_REG_2;                     /**< General Register 2, offset: 0x208 */
   __IO uint32_t GENERAL_REG_3;                     /**< General Register 3, offset: 0x20C */
-       uint8_t RESERVED_5[3312];
+       uint8_t RESERVED_6[3312];
   __IO uint32_t AUTHENTICATE;                      /**< Protect SYSCON registers from unintentional writes, offset: 0xF00 */
 } SYSCON_Type;
 
@@ -521,49 +520,6 @@ typedef struct {
 #define SYSCON_JTAG_ID_JTAG_ID_SHIFT             (0U)
 /*! JTAG_ID - Indicates the device ID */
 #define SYSCON_JTAG_ID_JTAG_ID(x)                (((uint32_t)(((uint32_t)(x)) << SYSCON_JTAG_ID_JTAG_ID_SHIFT)) & SYSCON_JTAG_ID_JTAG_ID_MASK)
-/*! @} */
-
-/*! @name DEVICE_TYPE - Device Type */
-/*! @{ */
-
-#define SYSCON_DEVICE_TYPE_DEVICE_TYPE_NUM_MASK  (0xFFFFU)
-#define SYSCON_DEVICE_TYPE_DEVICE_TYPE_NUM_SHIFT (0U)
-/*! DEVICE_TYPE_NUM - Indicates the device part number */
-#define SYSCON_DEVICE_TYPE_DEVICE_TYPE_NUM(x)    (((uint32_t)(((uint32_t)(x)) << SYSCON_DEVICE_TYPE_DEVICE_TYPE_NUM_SHIFT)) & SYSCON_DEVICE_TYPE_DEVICE_TYPE_NUM_MASK)
-
-#define SYSCON_DEVICE_TYPE_DEVICE_TYPE_SEC_MASK  (0x10000U)
-#define SYSCON_DEVICE_TYPE_DEVICE_TYPE_SEC_SHIFT (16U)
-/*! DEVICE_TYPE_SEC - Indicates the device type
- *  0b0..Non Secure
- *  0b1..Secure
- */
-#define SYSCON_DEVICE_TYPE_DEVICE_TYPE_SEC(x)    (((uint32_t)(((uint32_t)(x)) << SYSCON_DEVICE_TYPE_DEVICE_TYPE_SEC_SHIFT)) & SYSCON_DEVICE_TYPE_DEVICE_TYPE_SEC_MASK)
-
-#define SYSCON_DEVICE_TYPE_DEVICE_TYPE_PKG_MASK  (0xF00000U)
-#define SYSCON_DEVICE_TYPE_DEVICE_TYPE_PKG_SHIFT (20U)
-/*! DEVICE_TYPE_PKG - Indicates the device package type
- *  0b0000..HLQFP
- *  0b0001..HTQFP
- *  0b0010..BGA
- *  0b0011..MAXQFP
- *  0b0100..QFN
- *  0b0101..CSP
- */
-#define SYSCON_DEVICE_TYPE_DEVICE_TYPE_PKG(x)    (((uint32_t)(((uint32_t)(x)) << SYSCON_DEVICE_TYPE_DEVICE_TYPE_PKG_SHIFT)) & SYSCON_DEVICE_TYPE_DEVICE_TYPE_PKG_MASK)
-
-#define SYSCON_DEVICE_TYPE_DEVICE_TYPE_PIN_MASK  (0xFF000000U)
-#define SYSCON_DEVICE_TYPE_DEVICE_TYPE_PIN_SHIFT (24U)
-/*! DEVICE_TYPE_PIN - Indicates the device number of pins */
-#define SYSCON_DEVICE_TYPE_DEVICE_TYPE_PIN(x)    (((uint32_t)(((uint32_t)(x)) << SYSCON_DEVICE_TYPE_DEVICE_TYPE_PIN_SHIFT)) & SYSCON_DEVICE_TYPE_DEVICE_TYPE_PIN_MASK)
-/*! @} */
-
-/*! @name DEVICE_ID - Device ID */
-/*! @{ */
-
-#define SYSCON_DEVICE_ID_DEVICE_ID_MASK          (0xFFFFFFFFU)
-#define SYSCON_DEVICE_ID_DEVICE_ID_SHIFT         (0U)
-/*! DEVICE_ID - Device ID */
-#define SYSCON_DEVICE_ID_DEVICE_ID(x)            (((uint32_t)(((uint32_t)(x)) << SYSCON_DEVICE_ID_DEVICE_ID_SHIFT)) & SYSCON_DEVICE_ID_DEVICE_ID_MASK)
 /*! @} */
 
 /*! @name DIEID - Chip Revision ID and Number */
@@ -1109,8 +1065,16 @@ typedef struct {
 /*! @name GENERAL_REG_3 - General Register 3 */
 /*! @{ */
 
-#define SYSCON_GENERAL_REG_3_GENERAL_REG_MASK    (0xFFFFFFFFU)
-#define SYSCON_GENERAL_REG_3_GENERAL_REG_SHIFT   (0U)
+#define SYSCON_GENERAL_REG_3_JTAG_RESET_CTRL_MASK (0x1U)
+#define SYSCON_GENERAL_REG_3_JTAG_RESET_CTRL_SHIFT (0U)
+/*! JTAG_RESET_CTRL - JTAG Reset Control
+ *  0b0..Disable using JTAG to trigger warm reset
+ *  0b1..Enable using JTAG to trigger warm reset
+ */
+#define SYSCON_GENERAL_REG_3_JTAG_RESET_CTRL(x)  (((uint32_t)(((uint32_t)(x)) << SYSCON_GENERAL_REG_3_JTAG_RESET_CTRL_SHIFT)) & SYSCON_GENERAL_REG_3_JTAG_RESET_CTRL_MASK)
+
+#define SYSCON_GENERAL_REG_3_GENERAL_REG_MASK    (0xFFFFFFFEU)
+#define SYSCON_GENERAL_REG_3_GENERAL_REG_SHIFT   (1U)
 /*! GENERAL_REG - General Bit Field */
 #define SYSCON_GENERAL_REG_3_GENERAL_REG(x)      (((uint32_t)(((uint32_t)(x)) << SYSCON_GENERAL_REG_3_GENERAL_REG_SHIFT)) & SYSCON_GENERAL_REG_3_GENERAL_REG_MASK)
 /*! @} */

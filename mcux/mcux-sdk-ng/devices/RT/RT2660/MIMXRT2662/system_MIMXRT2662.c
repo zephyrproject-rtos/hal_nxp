@@ -15,9 +15,9 @@
 **                          Keil ARM C/C++ Compiler
 **                          MCUXpresso Compiler
 **
-**     Reference manual:    iMXRT2660RM Rev.1 DraftN, 08/2026
-**     Version:             rev. 1.0, 2024-11-05
-**     Build:               b260818
+**     Reference manual:    iMXRT2660RM Rev.1, 10/2026
+**     Version:             rev. 1.0, 2026-11-02
+**     Build:               b261103
 **
 **     Abstract:
 **         Provides a system configuration function and a global variable that
@@ -32,8 +32,8 @@
 **     mail:                 support@nxp.com
 **
 **     Revisions:
-**     - rev. 1.0 (2024-11-05)
-**         Initial version.
+**     - rev. 1.0 (2026-11-02)
+**         Initial version based on RM Rev1.
 **
 ** ###################################################################
 */
@@ -41,7 +41,7 @@
 /*!
  * @file MIMXRT2662_cm85
  * @version 1.0
- * @date 2026-08-18
+ * @date 2026-11-03
  * @brief Device specific configuration file for MIMXRT2662_cm85
  *  (implementation file)
  *

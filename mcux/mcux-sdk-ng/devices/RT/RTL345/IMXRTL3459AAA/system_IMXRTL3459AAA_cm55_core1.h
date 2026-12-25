@@ -10,7 +10,7 @@
 **
 **     Reference manual:    IMXRTL345_EAR
 **     Version:             rev. 1.0, 2026-06-19
-**     Build:               b261015
+**     Build:               b261110
 **
 **     Abstract:
 **         Provides a system configuration function and a global variable that

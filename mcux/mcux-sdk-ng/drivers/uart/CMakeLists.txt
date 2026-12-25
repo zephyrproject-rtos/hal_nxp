@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: BSD-3-Clause
 
 if(CONFIG_MCUX_COMPONENT_driver.uart_dma)
-    mcux_component_version(2.5.0)
+    mcux_component_version(2.5.1)
 
     mcux_add_source(SOURCES fsl_uart_dma.h fsl_uart_dma.c)
 
@@ -12,7 +12,7 @@ if(CONFIG_MCUX_COMPONENT_driver.uart_dma)
 endif()
 
 if(CONFIG_MCUX_COMPONENT_driver.uart_edma)
-    mcux_component_version(2.5.2)
+    mcux_component_version(2.5.3)
 
     mcux_add_source(SOURCES fsl_uart_edma.h fsl_uart_edma.c)
 
@@ -21,7 +21,7 @@ if(CONFIG_MCUX_COMPONENT_driver.uart_edma)
 endif()
 
 if(CONFIG_MCUX_COMPONENT_driver.uart)
-    mcux_component_version(2.5.3)
+    mcux_component_version(2.5.4)
 
     mcux_add_source(SOURCES fsl_uart.h fsl_uart.c)
 

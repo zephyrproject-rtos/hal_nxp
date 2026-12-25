@@ -13,7 +13,7 @@
 **
 **     Reference manual:    MCXAP144M180FS6_RM_Rev.1
 **     Version:             rev. 1.0, 2024-11-21
-**     Build:               b260604
+**     Build:               b261104
 **
 **     Abstract:
 **         CMSIS Peripheral Access Layer for MCXA185
@@ -934,6 +934,8 @@ typedef enum _erm_memory_channel
 #define WWDT_BASE_ADDRS                          { WWDT0_BASE }
 /** Array initializer of WWDT peripheral base pointers */
 #define WWDT_BASE_PTRS                           { WWDT0 }
+/** Interrupt vectors for the WWDT peripheral type */
+#define WWDT_IRQS                                { WWDT0_IRQn }
 
 /* ----------------------------------------------------------------------------
    -- Macros for use with bit field definitions (xxx_SHIFT, xxx_MASK).

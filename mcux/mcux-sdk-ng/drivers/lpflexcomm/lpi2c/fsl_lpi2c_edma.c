@@ -1,5 +1,5 @@
 /*
- * Copyright 2022 NXP
+ * Copyright 2022, 2026 NXP
  * All rights reserved.
  *
  * SPDX-License-Identifier: BSD-3-Clause
@@ -148,7 +148,7 @@ void LPI2C_MasterCreateEDMAHandle(LPI2C_Type *base,
         s_lpi2cMasterHandle[instance] = handle;
 
         /* Set LPI2C_MasterTransferEdmaHandleIRQ as LPI2C DMA IRQ handler */
-        s_lpi2cMasterIsr = LPI2C_MasterTransferEdmaHandleIRQ;
+        s_lpi2cMasterIsr[instance] = &LPI2C_MasterTransferEdmaHandleIRQ;
     }
 
     /* Enable interrupt in NVIC. */

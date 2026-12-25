@@ -120,7 +120,7 @@ void *s_psQsciHandles[ARRAY_SIZE(s_pfQsciBases)];
 static const clock_ip_name_t s_eQsciClocks[] = QSCI_CLOCKS;
 #endif
 /* QSCI ISR for transactional APIs. */
-qsci_isr_t s_pfQsciIsr;
+qsci_isr_t s_pfQsciIsr[ARRAY_SIZE(s_pfQsciBases)];
 
 /*******************************************************************************
  * Code
@@ -572,7 +572,7 @@ void QSCI_TransferCreateHandle(QSCI_Type *base,
     /* Get instance from peripheral base address. */
     instance = QSCI_GetInstance(base);
 
-    s_pfQsciIsr = QSCI_TransferHandleIRQ;
+    s_pfQsciIsr[instance] = &QSCI_TransferHandleIRQ;
 
     /* Save the handle in global variables to support the double weak mechanism. */
     s_psQsciHandles[instance] = (void *)psHandle;
@@ -1425,7 +1425,7 @@ void QSCI_DriverIRQHandler(uint32_t instance)
 {
     if (instance < ARRAY_SIZE(s_pfQsciBases))
     {
-        s_pfQsciIsr(s_psQsciHandles[instance]);
+        s_pfQsciIsr[instance](s_psQsciHandles[instance]);
     }
 }
 
@@ -1433,30 +1433,30 @@ void QSCI_DriverIRQHandler(uint32_t instance)
 void QSCI0_RERR_DriverIRQHandler(void);
 void QSCI0_RERR_DriverIRQHandler(void)
 {
-    s_pfQsciIsr(s_psQsciHandles[0]);
+    s_pfQsciIsr[0](s_psQsciHandles[0]);
 }
 void QSCI0_RCV_DriverIRQHandler(void);
 void QSCI0_RCV_DriverIRQHandler(void)
 {
-    s_pfQsciIsr(s_psQsciHandles[0]);
+    s_pfQsciIsr[0](s_psQsciHandles[0]);
 }
 #if defined(QSCI_TRIDLE_IRQS)
 void QSCI0_TRIDLE_DriverIRQHandler(void);
 void QSCI0_TRIDLE_DriverIRQHandler(void)
 {
-    s_pfQsciIsr(s_psQsciHandles[0]);
+    s_pfQsciIsr[0](s_psQsciHandles[0]);
 }
 #elif defined(QSCI_TIDLE_IRQS)
 void QSCI0_TIDLE_DriverIRQHandler(void);
 void QSCI0_TIDLE_DriverIRQHandler(void)
 {
-    s_pfQsciIsr(s_psQsciHandles[0]);
+    s_pfQsciIsr[0](s_psQsciHandles[0]);
 }
 #endif
 void QSCI0_TDRE_DriverIRQHandler(void);
 void QSCI0_TDRE_DriverIRQHandler(void)
 {
-    s_pfQsciIsr(s_psQsciHandles[0]);
+    s_pfQsciIsr[0](s_psQsciHandles[0]);
 }
 #endif /*defined(QSCI0)*/
 
@@ -1464,30 +1464,30 @@ void QSCI0_TDRE_DriverIRQHandler(void)
 void QSCI1_RERR_DriverIRQHandler(void);
 void QSCI1_RERR_DriverIRQHandler(void)
 {
-    s_pfQsciIsr(s_psQsciHandles[1]);
+    s_pfQsciIsr[1](s_psQsciHandles[1]);
 }
 void QSCI1_RCV_DriverIRQHandler(void);
 void QSCI1_RCV_DriverIRQHandler(void)
 {
-    s_pfQsciIsr(s_psQsciHandles[1]);
+    s_pfQsciIsr[1](s_psQsciHandles[1]);
 }
 #if defined(QSCI_TRIDLE_IRQS)
 void QSCI1_TRIDLE_DriverIRQHandler(void);
 void QSCI1_TRIDLE_DriverIRQHandler(void)
 {
-    s_pfQsciIsr(s_psQsciHandles[1]);
+    s_pfQsciIsr[1](s_psQsciHandles[1]);
 }
 #elif defined(QSCI_TIDLE_IRQS)
 void QSCI1_TIDLE_DriverIRQHandler(void);
 void QSCI1_TIDLE_DriverIRQHandler(void)
 {
-    s_pfQsciIsr(s_psQsciHandles[1]);
+    s_pfQsciIsr[1](s_psQsciHandles[1]);
 }
 #endif
 void QSCI1_TDRE_DriverIRQHandler(void);
 void QSCI1_TDRE_DriverIRQHandler(void)
 {
-    s_pfQsciIsr(s_psQsciHandles[1]);
+    s_pfQsciIsr[1](s_psQsciHandles[1]);
 }
 #endif /*defined(QSCI1)*/
 
@@ -1495,29 +1495,29 @@ void QSCI1_TDRE_DriverIRQHandler(void)
 void QSCI2_RERR_DriverIRQHandler(void);
 void QSCI2_RERR_DriverIRQHandler(void)
 {
-    s_pfQsciIsr(s_psQsciHandles[2]);
+    s_pfQsciIsr[2](s_psQsciHandles[2]);
 }
 void QSCI2_RCV_DriverIRQHandler(void);
 void QSCI2_RCV_DriverIRQHandler(void)
 {
-    s_pfQsciIsr(s_psQsciHandles[2]);
+    s_pfQsciIsr[2](s_psQsciHandles[2]);
 }
 #if defined(QSCI_TRIDLE_IRQS)
 void QSCI2_TRIDLE_DriverIRQHandler(void);
 void QSCI2_TRIDLE_DriverIRQHandler(void)
 {
-    s_pfQsciIsr(s_psQsciHandles[2]);
+    s_pfQsciIsr[2](s_psQsciHandles[2]);
 }
 #elif defined(QSCI_TIDLE_IRQS)
 void QSCI2_TIDLE_DriverIRQHandler(void);
 void QSCI2_TIDLE_DriverIRQHandler(void)
 {
-    s_pfQsciIsr(s_psQsciHandles[2]);
+    s_pfQsciIsr[2](s_psQsciHandles[2]);
 }
 #endif
 void QSCI2_TDRE_DriverIRQHandler(void);
 void QSCI2_TDRE_DriverIRQHandler(void)
 {
-    s_pfQsciIsr(s_psQsciHandles[2]);
+    s_pfQsciIsr[2](s_psQsciHandles[2]);
 }
 #endif /*defined(QSCI2)*/
