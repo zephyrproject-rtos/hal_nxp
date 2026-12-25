@@ -40,7 +40,7 @@ Origin:
 
    NXP MCUXpresso SDK Core
    https://github.com/nxp-mcuxpresso/mcuxsdk-core
-   SHA: 19b4cd9c4151edd6165306c82e750b06a9a4c54b
+   SHA: 3f0d3b387868a169bbe4eae184641a731a799667
    Source folders: arch, devices/arm, devices/xtensa, drivers, cmake/extension
    Destination folders: matching subdirectories under mcux-sdk-ng
 
@@ -58,37 +58,37 @@ Origin:
 
    NXP MCUXpresso SDK Device i.MX
    https://github.com/nxp-mcuxpresso/mcux-devices-imx
-   SHA: 55088d0cc88e2dd0c71bb7208aaf8439915560f5
+   SHA: 52d0103f79f15432ca35117dcc3319c7e5a4146f
    Source folder: Root folder of the NXP MCUXpresso SDK Device i.MX Repository
    Destination folder: mcux-sdk-ng/devices/i.MX
 
    NXP MCUXpresso SDK Device RT
    https://github.com/nxp-mcuxpresso/mcux-devices-rt
-   SHA: 85cc37edc7b9d00a69f41b1072e8cb19ae6e5311
+   SHA: c874f096b4e06ef50dd800516e1c1c88501decf6
    Source folder: Root folder of the NXP MCUXpresso SDK Device RT Repository
    Destination folder: mcux-sdk-ng/devices/RT
 
    NXP MCUXpresso SDK Device Kinetis
    https://github.com/nxp-mcuxpresso/mcux-devices-kinetis
-   SHA: 711c6a17812d63f4f112236d5e4b4aaca0340e87
+   SHA: 3812545b2138cccbcedf1fc2822a363d4e9b3a50
    Source folder: Root folder of the NXP MCUXpresso SDK Device Kinetis Repository
    Destination folder: mcux-sdk-ng/devices/Kinetis
 
    NXP MCUXpresso SDK Device LPC
    https://github.com/nxp-mcuxpresso/mcux-devices-lpc
-   SHA: d84baf6dc00aedeb3c575757d036038f494db9e7
+   SHA: 831100f42ae66d43657b7253b355ed3f4de613db
    Source folder: Root folder of the NXP MCUXpresso SDK Device LPC Repository
    Destination folder: mcux-sdk-ng/devices/LPC
 
    NXP MCUXpresso SDK Device MCX
    https://github.com/nxp-mcuxpresso/mcux-devices-mcx
-   SHA: 82f9b7f2602cbba71eeca8b9ac45dc868a990ca2
+   SHA: eff1a82858b950aabbd92b00c08167ef659a9379
    Source folder: Root folder of the NXP MCUXpresso SDK Device MCX Repository
    Destination folder: mcux-sdk-ng/devices/MCX
 
    NXP MCUXpresso SDK Device Wireless
    https://github.com/nxp-mcuxpresso/mcux-devices-wireless
-   SHA: 2ed137880edb5c89e0612e2e99f7669c1c363cc1
+   SHA: 8ffc1c85c4bfad41eccbe8418cf18c954a0cf128
    Source folder: Root folder of the NXP MCUXpresso SDK Device Wireless Repository
    Destination folder: mcux-sdk-ng/devices/Wireless
 
