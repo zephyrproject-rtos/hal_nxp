@@ -185,26 +185,15 @@ Patch List:
   - drivers: edma_rev2: support MUX register in MP space
   - drivers: edma_rev2: support 64-bit TCD registers
   - devices: MIMX9596: add EDMA rev2 soc layer definition
-  - Add missing CMAKE files device_system.cmake device_CMSIS.cmake and drivers/driver_reset.cmake to MCXW716C.
-  - Add missing CMAKE file to ccm32k driver driver_ccm32k.cmake.
-  - Add missing CMAKE file to flash_k4 driver driver_flash_k4.cmake.
-  - drivers: k4_flash: update to support MCXN series
-  - mcux-sdk-ng/devices/MCX/MCXN/MCXNx4x/MCXNx4x_cm33_core0_features.h and core1 added PFLASH feature macros
-  - Add missing CMAKE file to spc driver driver_spc.cmake
   - mcux-sdk/drivers/dspi/fsl_dspi.c, mcux-sdk/drivers/dspi/fsl_dspi.h, mcux-sdk/drivers/dspi/fsl_dspi_edma.c,
   mcux-sdk/drivers/dspi/fsl_dspi_edma.h: add the guards for unsupport features on S32Z27x devices
-  - drivers: irqsteer: adjust CHn_MASK index computation
   - mcux-sdk/drivers/cache/cache64/fsl_cache.c: remove invalid assertion when
     CACHE64_GetInstanceByAddr() is passed an address not managed by the CACHE64
     controller
   - drivers: edma_rev2: add macro for CHn_CSR's ACTIVE bit
-  - drivers: rtwdog: Fix the issue that driver doesn't wait the over status after CS register operation
-  - drivers: elemu: undefine BIT macro to avoid collision from util_macro.h in Zephyr
   - mcux-sdk-middleware-ieee_802.15.4: adapt code to be supported with Zephyr
   - mcux-sdk-middleware-usb: Disable the control endpoint ZLT (Zero Length Transaction) of MCUX hal USB controller drivers
     (usb_device_ehci.c and usb_device_lpcip3511.c) in Zephyr environment.
-  - drivers: dmamux: Fix build error when FSL_SDK_DISABLE_DRIVER_CLOCK_CONTROL is defined as 1.
-  - mcux-sdk-ng: drivers: dma3: Add peripheral to peripheral support.
   - Add usb_host_mcux_drv_port.h file for using MCUX SDK USB host controller driver easily in Zephyr.
       - usb_host_mcux_drv_port.h contains the simplified structs, enums and APIs that MCUX SDK USB host controller drivers need.
       - Update usb_host_ehci.c, usb_host_khci.c, usb_host_ohci.c and usb_host_ip3516hs.c if in Zephyr environment.
@@ -219,24 +208,6 @@ Patch List:
      This patch was merged after PR https://github.com/zephyrproject-rtos/hal_nxp/pull/618/commits was created.
      Also since the additions about C40 Flash geometry in S32K344_features.h and defining local Flash Aliases in
      S32K344_glue_mcux.h, are for S32K344 SoC so they are not present in the mcusdk-core repo.
-
-   - MCUX SDK 26.12.00 pvw2 sync special patches:
-    - hal_nxp: undefine PAGESIZE macro before naming fields
-      - Commit: https://github.com/zephyrproject-rtos/hal_nxp/commit/97f0fca9d96d25d93c789f49b874ac67d4ce9795
-    - mcux: sdk-ng: RT11xx: fsl_clock: read the PLL numerator as signed
-      - Commit: https://github.com/zephyrproject-rtos/hal_nxp/commit/c42276f25b6e28dd9f56fb0320fcfb64633cf5a8
-    - mcux: sdk-ng: pint: support legacy device headers
-      - Guard clock metadata when SDK driver clock control is disabled.
-      - Retain kCLOCK_Pint and the fixed connected-output count for legacy device headers.
-      - Commit: https://github.com/zephyrproject-rtos/hal_nxp/commit/5e99b552e2df0407fee58e29d89cef94e6b8cf2f
-    - mcux: sdk-ng: pint: keep instance lookup within bounds
-      - Return matched instances directly; assert and use the documented zero fallback on a miss.
-      - Avoid the optimized legacy-callback array-bounds diagnostic without changing IRQ offsets.
-      - Commit: https://github.com/zephyrproject-rtos/hal_nxp/commit/a96a3a937d916893a66b49f61ff0ae1e04353035
-    - mcux: sdk-ng: sramc: split controller and chip-select config
-      - Commit: https://github.com/zephyrproject-rtos/hal_nxp/commit/73c209df23a1abd3e5953467237433cd1d55a77b
-    - mcux: sdk-ng: rw: add power mode enumeration
-      - Commit: https://github.com/zephyrproject-rtos/hal_nxp/commit/340b1709747a42e552004832b2452e1c2a905bc3
 
    - MCUX SDK 26.12.00 sync special patches:
     - hal_nxp: undefine PAGESIZE macro before naming fields
