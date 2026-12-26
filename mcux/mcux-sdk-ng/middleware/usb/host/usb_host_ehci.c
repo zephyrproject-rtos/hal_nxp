@@ -4408,6 +4408,7 @@ static void USB_HostEhciTimer0(usb_host_ehci_instance_t *ehciInstance)
                             vltQhPointer->timeOutValue = USB_HOST_EHCI_CONTROL_BULK_TIME_OUT_VALUE;
                             vltQhPointer->timeOutLabel = (uint16_t)backValue;
                         }
+#if (USB_HOST_EHCI_CONTROL_BULK_TIME_OUT_VALUE > 0U)
                         else
                         {
                             /* time out when the total bytes don't change for the duration
@@ -4435,6 +4436,7 @@ static void USB_HostEhciTimer0(usb_host_ehci_instance_t *ehciInstance)
                                 USB_HostEhciUnlock();
                             }
                         }
+#endif
                     }
 
                     if (timeoutLabel == 1U)
