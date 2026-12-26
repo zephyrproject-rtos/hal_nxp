@@ -155,8 +155,10 @@
  *           If not, the new ITD inserting micro-frame = the current micro-frame value + this MACRO value.
  */
 #define USB_HOST_EHCI_ISO_BOUNCE_UFRAME_NUMBER (16U)
-/*! @brief Control or bulk transaction timeout value (unit: 100 ms) */
+/*! @brief Control or bulk transaction timeout value (unit: 100 ms), 0 for no timeout */
+#ifndef USB_HOST_EHCI_CONTROL_BULK_TIME_OUT_VALUE
 #define USB_HOST_EHCI_CONTROL_BULK_TIME_OUT_VALUE (50U)
+#endif
 
 #if ((defined(USB_HOST_CONFIG_LOW_POWER_MODE)) && (USB_HOST_CONFIG_LOW_POWER_MODE > 0U))
 typedef enum _bus_ehci_suspend_request_state
