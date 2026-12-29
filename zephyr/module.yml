@@ -10,21 +10,21 @@ blobs:
     sha256: 80b3e7e5b8eff2575d65fe954d7d17e82962302391dc5302122f622e9c421478
     type: lib
     version: '1.0'
-    license-path: zephyr/blobs/license/LA_OPT_NXP_Software_License.txt
+    license-path: LICENSES/LicenseRef-NXP-Software-License.txt
     url: https://github.com/NXP/wifi_nb_fw/raw/nxp-v4.4.3/libcsi/cm33/libcsi.a
     description: "csi library for cortex-cm33, toolchain use zephyr-sdk-0.17.4"
   - path: libcsi/cm7/cm7f/libcsi.a
     sha256: 181167df6ca8ba2f8e451dafa137d2fd869ad56280d2e5668c1306cb05293952
     type: lib
     version: '1.0'
-    license-path: zephyr/blobs/license/LA_OPT_NXP_Software_License.txt
+    license-path: LICENSES/LicenseRef-NXP-Software-License.txt
     url: https://github.com/NXP/wifi_nb_fw/raw/nxp-v4.4.3/libcsi/cm7/cm7f/libcsi.a
     description: "csi library for cortex-m7 non-20M chip, toolchain use zephyr-sdk-0.17.4"
   - path: libcsi/cm7/cm7f_sta_20_only/libcsi.a
     sha256: 5bc634273bc559d65110f8bebfeb108c845c35f52171af4f6e6d88a4ac2d7335
     type: lib
     version: '1.0'
-    license-path: zephyr/blobs/license/LA_OPT_NXP_Software_License.txt
+    license-path: LICENSES/LicenseRef-NXP-Software-License.txt
     url: https://github.com/NXP/wifi_nb_fw/raw/nxp-v4.4.3/libcsi/cm7/cm7f_sta_20_only/libcsi.a
     description: "csi library for cortex-m7 20M chip, toolchain use zephyr-sdk-0.17.4"
 
@@ -33,7 +33,7 @@ blobs:
     sha256: eca34a3a2c05885c3159dc6ca827bf181c6d0c6671d3df5c24176bbf5645a8b8
     type: img
     version: '1.0'
-    license-path: zephyr/blobs/license/LA_OPT_NXP_Software_License.txt
+    license-path: LICENSES/LicenseRef-NXP-Software-License.txt
     url: https://github.com/NXP/wifi_nb_fw/raw/nxp-v4.5.0/rw61x/rw61x_sb_ble_15d4_combo_a2.bin
     description: "BLE and 15.4 combo firmware for RW612 A2 boards"
     doc-url: https://github.com/NXP/wifi_nb_fw/blob/nxp-v4.5.0/readme.txt
@@ -41,7 +41,7 @@ blobs:
     sha256: 2ff333a8e9db987ea6eeb9ca106f73ee170f59d2f0902a2f4b674bb6b325a745
     type: img
     version: '1.0'
-    license-path: zephyr/blobs/license/LA_OPT_NXP_Software_License.txt
+    license-path: LICENSES/LicenseRef-NXP-Software-License.txt
     url: https://github.com/NXP/wifi_nb_fw/raw/nxp-v4.5.0/rw61x/rw61x_sb_ble_15d4_combo_a2_compressed.bin
     description: "BLE and 15.4 combo firmware for RW612 A2 boards"
     doc-url: https://github.com/NXP/wifi_nb_fw/blob/nxp-v4.5.0/readme.txt
@@ -49,7 +49,7 @@ blobs:
     sha256: 8b59771457ee802ca24d3ea9dca9b6aabd1583f3617111befc88f3d1227f71a3
     type: img
     version: '1.0'
-    license-path: zephyr/blobs/license/LA_OPT_NXP_Software_License.txt
+    license-path: LICENSES/LicenseRef-NXP-Software-License.txt
     url: https://github.com/NXP/wifi_nb_fw/raw/nxp-v4.5.0/rw61x/rw61x_sb_ble_a2.bin
     description: "BLE firmware for RW612 A2 boards"
     doc-url: https://github.com/NXP/wifi_nb_fw/blob/nxp-v4.5.0/readme.txt
@@ -57,7 +57,7 @@ blobs:
     sha256: a97650cee08f32dec9e30b98341913a4e341a059d968c4db35deb6ed51ec5595
     type: img
     version: '1.0'
-    license-path: zephyr/blobs/license/LA_OPT_NXP_Software_License.txt
+    license-path: LICENSES/LicenseRef-NXP-Software-License.txt
     url: https://github.com/NXP/wifi_nb_fw/raw/nxp-v4.5.0/rw61x/rw61x_sb_ble_a2_compressed.bin
     description: "BLE firmware for RW612 A2 boards"
     doc-url: https://github.com/NXP/wifi_nb_fw/blob/nxp-v4.5.0/readme.txt
@@ -65,7 +65,7 @@ blobs:
     sha256: 8804c6a76e033c64ff0c5c7aa187aea2d22838123dcc98173055406a42bb958c
     type: img
     version: '1.0'
-    license-path: zephyr/blobs/license/LA_OPT_NXP_Software_License.txt
+    license-path: LICENSES/LicenseRef-NXP-Software-License.txt
     url: https://github.com/NXP/wifi_nb_fw/raw/nxp-v4.5.0/rw61x/rw61x_sb_wifi_a2.bin
     description: "WiFi firmware for RW612 A2 boards"
     doc-url: https://github.com/NXP/wifi_nb_fw/blob/nxp-v4.5.0/readme.txt
@@ -73,7 +73,7 @@ blobs:
     sha256: 5f39c416fb97a68016024824c6d31aa3be63c7737f7364b0b1c1c50fa0a5387b
     type: img
     version: '1.0'
-    license-path: zephyr/blobs/license/LA_OPT_NXP_Software_License.txt
+    license-path: LICENSES/LicenseRef-NXP-Software-License.txt
     url: https://github.com/NXP/wifi_nb_fw/raw/nxp-v4.5.0/rw61x/rw61x_sb_wifi_a2_compressed.bin
     description: "WiFi firmware for RW612 A2 boards"
     doc-url: https://github.com/NXP/wifi_nb_fw/blob/nxp-v4.5.0/readme.txt
@@ -81,7 +81,7 @@ blobs:
     sha256: c602da6e48face843106f06ba6005a66d3c04a671d0592b93ab7f0d613415aae
     type: lib
     version: '26.12.00-pvw2'
-    license-path: zephyr/blobs/license/LA_OPT_NXP_Software_License.txt
+    license-path: LICENSES/LicenseRef-NXP-Software-License.txt
     url: https://github.com/nxp-mcuxpresso/mcuxsdk-middleware-ieee_802.15.4/raw/cd15438ff3c032a7f53dd24ec5449b301deba960/ieee_802_15_4/lib/libieee-802.15.4_MAC_intf_RW612.a
     description: "IEEE 802.15.4 MAC & PHY library for RW612 boards"
 
@@ -90,14 +90,14 @@ blobs:
     sha256: b9ce3ecf6929632750a81fb96a0f82c1bed1aef38ba38a7a10547c37082d900e
     type: lib
     version: '26.12.00-pvw2'
-    license-path: zephyr/blobs/license/LA_OPT_NXP_Online_Code_Hosting.txt
+    license-path: LICENSES/LicenseRef-NXP-Online-Code-Hosting.txt
     url: https://github.com/nxp-mcuxpresso/mcuxsdk-middleware-bluetooth-controller/raw/refs/heads/release/26.12.00-pvw2/lib/snps_controller/libble_ll_os.a
     description: "BLE Controller Lib for MCXW23 boards"
   - path: mcxw23/libble_ll_utils_os.a
     sha256: ddb5726abbc4efcba1f7350a2edc9ec832a3f3e88cf1461543837c7bf46ad78a
     type: lib
     version: '26.12.00-pvw2'
-    license-path: zephyr/blobs/license/LA_OPT_NXP_Online_Code_Hosting.txt
+    license-path: LICENSES/LicenseRef-NXP-Online-Code-Hosting.txt
     url: https://github.com/nxp-mcuxpresso/mcuxsdk-middleware-bluetooth-controller/raw/refs/heads/release/26.12.00-pvw2/lib/snps_controller/libble_ll_utils_os.a
     description: "BLE Controller Lib utils for MCXW23 boards"
 
@@ -106,77 +106,77 @@ blobs:
     sha256: 19a60e6022745f8b022f7e06914ccf99a2994913f425500ef7931682c495a3f8
     type: img
     version: '26.12.00-pvw2'
-    license-path: zephyr/blobs/license/LA_OPT_NXP_Online_Code_Hosting.txt
+    license-path: LICENSES/LicenseRef-NXP-Online-Code-Hosting.txt
     url: https://github.com/nxp-mcuxpresso/mcuxsdk-middleware-bluetooth-controller/raw/refs/heads/release/26.12.00-pvw2/bin/kw43_nbu_ble_hosted.sb4
     description: "BLE Controller for MCXW70 boards"
   - path: mcxw71/mcxw71_nbu_ble.sb3
     sha256: 2612bbcfdeb725c096964739679edb0f38a101e839a8b92faefa4767078f6db1
     type: img
     version: '26.12.00-pvw2'
-    license-path: zephyr/blobs/license/LA_OPT_NXP_Online_Code_Hosting.txt
+    license-path: LICENSES/LicenseRef-NXP-Online-Code-Hosting.txt
     url: https://github.com/nxp-mcuxpresso/mcuxsdk-middleware-bluetooth-controller/raw/refs/heads/release/26.12.00-pvw2/bin/mcxw71_nbu_ble_hosted.sb3
     description: "BLE Controller for MCXW71 boards"
   - path: mcxw72/mcxw72_nbu_ble_all_hosted.bin
     sha256: 673be5d9c7133fb8361ff4865bfb59b9765bd0b8692994599b311f27e1186693
     type: img
     version: '26.12.00-pvw2'
-    license-path: zephyr/blobs/license/LA_OPT_NXP_Online_Code_Hosting.txt
+    license-path: LICENSES/LicenseRef-NXP-Online-Code-Hosting.txt
     url: https://github.com/nxp-mcuxpresso/mcuxsdk-middleware-bluetooth-controller/raw/refs/heads/release/26.12.00-pvw2/bin/mcxw72_nbu_ble_hosted.bin
     description: "BLE Controller for MCXW72 boards"
   - path: mcxw70/mcxw70_nbu_dyn_reduced.sb4
     sha256: 0d1ad19a66627d98dff9ad5cbb7677bd1be7c8f9d2826adf637ddda382542ba9
     type: img
     version: '26.12.00-pvw2'
-    license-path: zephyr/blobs/license/LA_OPT_NXP_Software_License.txt
+    license-path: LICENSES/LicenseRef-NXP-Software-License.txt
     url: https://github.com/nxp-mcuxpresso/mcuxsdk-middleware-ieee_802.15.4/raw/cd15438ff3c032a7f53dd24ec5449b301deba960/bin/mcxw70/mcxw70_nbu_dyn_reduced.sb4
     description: "Minimal BLE Controller and IEEE 802.15.4 MAC & PHY combo firmware for MCXW70 boards"
   - path: mcxw71/mcxw71_nbu_dyn_reduced.sb3
     sha256: 1936151e66c019e09554b771c7eae53034d0fe3d97b66113b7990255255972cb
     type: img
     version: '26.09.00-pvw2'
-    license-path: zephyr/blobs/license/LA_OPT_NXP_Software_License.txt
+    license-path: LICENSES/LicenseRef-NXP-Software-License.txt
     url: https://github.com/nxp-mcuxpresso/mcuxsdk-middleware-ieee_802.15.4/raw/refs/heads/release/26.09.00-pvw2/bin/mcxw71/mcxw71_nbu_dyn_reduced.sb3
     description: "Minimal BLE Controller and IEEE 802.15.4 MAC & PHY combo firmware for MCXW71 boards"
   - path: mcxw71/libieee/libieee-802.15.4_MAC_intf.a
     sha256: ec11b34705364f372d9d781d1289a09691572f41da05222516500091b68ad57f
     type: lib
     version: '26.09.00-pvw2'
-    license-path: zephyr/blobs/license/LA_OPT_NXP_Software_License.txt
+    license-path: LICENSES/LicenseRef-NXP-Software-License.txt
     url: https://github.com/nxp-mcuxpresso/mcuxsdk-middleware-ieee_802.15.4/raw/refs/heads/release/26.09.00-pvw2/ieee_802_15_4/lib/libieee-802.15.4_MAC_intf.a
     description: "IEEE 802.15.4 MAC & PHY library for MCXW71 boards"
   - path: mcxw71/KW45_K32W1xx_MCXW71_SDKFW3.0_RFP1.sb3
     sha256: 0be724c9dae0f7a9b7dd7604244ac8dac470863490f865c7a30c28b3c2919f6e
     type: img
     version: '26.06.00'
-    license-path: zephyr/blobs/license/LA_OPT_NXP_Online_Code_Hosting.txt
+    license-path: LICENSES/LicenseRef-NXP-Online-Code-Hosting.txt
     url: https://github.com/nxp-mcuxpresso/mcux-edgelock/raw/refs/heads/release/26.06.00/S200/KW45_K32W1xx_MCXW71_SDKFW3.0_RFP1.sb3
     description: "S200 SecureSubSystem EdgeLock2Go-enabled firmware for MCXW71 boards"
   - path: mcxw72/mcxw72_nbu_dyn_reduced.bin
     sha256: b0b1de6cc9806f6b6c28c5085fc89d9bb1a22faeeae65d2b91cd2d3fe56478a7
     type: img
     version: '26.12.00-pvw2'
-    license-path: zephyr/blobs/license/LA_OPT_NXP_Software_License.txt
+    license-path: LICENSES/LicenseRef-NXP-Software-License.txt
     url: https://github.com/nxp-mcuxpresso/mcuxsdk-middleware-ieee_802.15.4/raw/cd15438ff3c032a7f53dd24ec5449b301deba960/bin/mcxw72/mcxw72_nbu_dyn_reduced.bin
     description: "Minimal BLE Controller and IEEE 802.15.4 MAC & PHY combo firmware for MCXW72 boards"
   - path: mcxw72/mcxw72_nbu_dyn_full.bin
     sha256: 1ca755aff632119f1624dd46dd7d08da11a981b4d108b8762ccc9bdfc37f6d37
     type: img
     version: '26.12.00-pvw2'
-    license-path: zephyr/blobs/license/LA_OPT_NXP_Software_License.txt
+    license-path: LICENSES/LicenseRef-NXP-Software-License.txt
     url: https://github.com/nxp-mcuxpresso/mcuxsdk-middleware-ieee_802.15.4/raw/cd15438ff3c032a7f53dd24ec5449b301deba960/bin/mcxw72/mcxw72_nbu_dyn_full.bin
     description: "BLE Controller and IEEE 802.15.4 MAC & PHY combo firmware for MCXW72 boards"
   - path: mcxw72/libieee/libieee-802.15.4_MAC_intf.a
     sha256: dc23b68b9e6a5dfc1bce5d66d3e87571ea282719d05c0565f276a56455f3dcfe
     type: lib
     version: '26.12.00-pvw2'
-    license-path: zephyr/blobs/license/LA_OPT_NXP_Software_License.txt
+    license-path: LICENSES/LicenseRef-NXP-Software-License.txt
     url: https://github.com/nxp-mcuxpresso/mcuxsdk-middleware-ieee_802.15.4/raw/cd15438ff3c032a7f53dd24ec5449b301deba960/ieee_802_15_4/lib/libieee-802.15.4_MAC_intf_MCXW72.a
     description: "IEEE 802.15.4 MAC & PHY library for MCXW72 boards"
   - path: mcxw72/KW47_A2_1_SDKFW4_0.sb3
     sha256: ba5183299ce699d3a40b9befaea9a82d1bbd4401cf7c957f5ee1b5cdda21c6c5
     type: img
     version: '26.06.00'
-    license-path: zephyr/blobs/license/LA_OPT_NXP_Online_Code_Hosting.txt
+    license-path: LICENSES/LicenseRef-NXP-Online-Code-Hosting.txt
     url: https://github.com/nxp-mcuxpresso/mcux-edgelock/raw/refs/heads/release/26.06.00/S200/KW47_A2_1_SDKFW4_0.sb3
     description: "S200 SecureSubSystem EdgeLock2Go-enabled firmware for MCXW72 boards"
 
@@ -185,7 +185,7 @@ blobs:
     sha256: b841d220c2def63c5414a50b09c95caf443d1194564e41215020f8aa98fe00ea
     type: img
     version: '1.0'
-    license-path: zephyr/blobs/license/LA_OPT_NXP_Software_License.txt
+    license-path: LICENSES/LicenseRef-NXP-Software-License.txt
     url: https://github.com/NXP/wifi_nb_fw/raw/refs/tags/nxp-v4.5.0/nw61x/sd_w61x.bin.se
     description: "Wi-Fi firmware for NW61x A1 boards"
     doc-url: https://github.com/NXP/wifi_nb_fw/blob/nxp-v4.5.0/readme.txt
@@ -193,7 +193,7 @@ blobs:
     sha256: 712fb8820f3f53fca04c845674f91b29372daebc8bce949f73c541084c2245fa
     type: img
     version: '1.0'
-    license-path: zephyr/blobs/license/LA_OPT_NXP_Software_License.txt
+    license-path: LICENSES/LicenseRef-NXP-Software-License.txt
     url: https://github.com/NXP/wifi_nb_fw/raw/refs/tags/nxp-v4.5.0/nw61x/uartspi_n61x.bin.se
     description: "BT firmware for NW61x A1 boards"
     doc-url: https://github.com/NXP/wifi_nb_fw/blob/nxp-v4.5.0/readme.txt
@@ -201,7 +201,7 @@ blobs:
     sha256: f8780d1e754c102b6ff21f9178a19857a7db069521d951498ef7bb40c35031e4
     type: img
     version: '1.0'
-    license-path: zephyr/blobs/license/LA_OPT_NXP_Software_License.txt
+    license-path: LICENSES/LicenseRef-NXP-Software-License.txt
     url: https://github.com/NXP/wifi_nb_fw/raw/refs/tags/nxp-v4.5.0/nw61x/sduart_nw61x.bin.se
     description: "Combo firmware for NW61x A1 boards"
     doc-url: https://github.com/NXP/wifi_nb_fw/blob/nxp-v4.5.0/readme.txt
@@ -211,21 +211,21 @@ blobs:
     sha256: 117495519e5d5f3eff93089c101fb867559f8e9509ee05fc383edcead39d005c
     type: img
     version: 'LRD-REL-13.98.0.12'
-    license-path: https://github.com/Ezurio/radio_firmware_release/raw/refs/tags/LRD-REL-13.98.0.12/LICENSE.ezurio
+    license-path: LICENSES/LicenseRef-Ezurio-Clause.txt
     url: https://github.com/Ezurio/radio_firmware_release/raw/refs/tags/LRD-REL-13.98.0.12/summit-nx61x-firmware/lib/firmware/nxp/sd_w61x_v1.18.99.3.p26.11.1.bin.se
     description: "Wi-Fi firmware for Ezurio Sona NX611 boards"
   - path: nw61x/ezurio/uartspi_n61x.bin.se
     sha256: 3ec78027c719d0cf0367b3306e449609f0854fa92e85cd0880631812d1f2ecf1
     type: img
     version: 'LRD-REL-13.98.0.12'
-    license-path: https://github.com/Ezurio/radio_firmware_release/raw/refs/tags/LRD-REL-13.98.0.12/LICENSE.ezurio
+    license-path: LICENSES/LicenseRef-Ezurio-Clause.txt
     url: https://github.com/Ezurio/radio_firmware_release/raw/refs/tags/LRD-REL-13.98.0.12/summit-nx61x-firmware/lib/firmware/nxp/uartspi_n61x_v1.18.99.3.p26.11.bin.se
     description: "BT firmware for Ezurio Sona NX611 boards"
   - path: nw61x/ezurio/sduart_nw61x.bin.se
     sha256: 1b0de19f399f202ea5a78c8d76ed4c4aba487b7d65e4ea297118c56ed0827345
     type: img
     version: 'LRD-REL-13.98.0.12'
-    license-path: https://github.com/Ezurio/radio_firmware_release/raw/refs/tags/LRD-REL-13.98.0.12/LICENSE.ezurio
+    license-path: LICENSES/LicenseRef-Ezurio-Clause.txt
     url: https://github.com/Ezurio/radio_firmware_release/raw/refs/tags/LRD-REL-13.98.0.12/summit-nx61x-firmware/lib/firmware/nxp/sduart_nw61x_v1.18.99.3.p26.11.1.bin.se
     description: "Combo firmware for Ezurio Sona NX611 boards"
 
@@ -234,7 +234,7 @@ blobs:
     sha256: 2059e70c2199c8b1e225a6abeecb2ad8074eb1664aefa7f030c92c13b18f8127
     type: img
     version: '1.0'
-    license-path: zephyr/blobs/license/LA_OPT_NXP_Software_License.txt
+    license-path: LICENSES/LicenseRef-NXP-Software-License.txt
     url: https://github.com/NXP/wifi_nb_fw/raw/refs/tags/nxp-v4.5.0/IW416/sdIW416_wlan.bin
     description: "Wi-Fi firmware for IW416 boards"
     doc-url: https://github.com/NXP/wifi_nb_fw/blob/nxp-v4.5.0/readme.txt
@@ -242,7 +242,7 @@ blobs:
     sha256: d0bd9b6e3b1fa3584e483d67948a1628b958e74c291b9730022f9c23be1d868f
     type: img
     version: '1.0'
-    license-path: zephyr/blobs/license/LA_OPT_NXP_Software_License.txt
+    license-path: LICENSES/LicenseRef-NXP-Software-License.txt
     url: https://github.com/NXP/wifi_nb_fw/raw/refs/tags/nxp-v4.5.0/IW416/uartIW416_bt.bin
     description: "BT firmware for IW416 boards"
     doc-url: https://github.com/NXP/wifi_nb_fw/blob/nxp-v4.5.0/readme.txt
@@ -250,7 +250,7 @@ blobs:
     sha256: a09929da06fffd914e14479ca0e91a5011a59fba606c83973ae6f3dbed2747f0
     type: img
     version: '1.0'
-    license-path: zephyr/blobs/license/LA_OPT_NXP_Software_License.txt
+    license-path: LICENSES/LicenseRef-NXP-Software-License.txt
     url: https://github.com/NXP/wifi_nb_fw/raw/refs/tags/nxp-v4.5.0/IW416/sduartIW416_wlan_bt.bin
     description: "Combo firmware for IW416 boards"
     doc-url: https://github.com/NXP/wifi_nb_fw/blob/nxp-v4.5.0/readme.txt
@@ -260,7 +260,7 @@ blobs:
     sha256: b8be913dcf811d1b50c389b2c98fe0faf8a68a15e55bd978efcaa404f0089a77
     type: img
     version: '1.0'
-    license-path: zephyr/blobs/license/LA_OPT_NXP_Software_License.txt
+    license-path: LICENSES/LicenseRef-NXP-Software-License.txt
     url: https://github.com/NXP/wifi_nb_fw/raw/nxp-v4.5.0/IW610/sd_iw610.bin.se
     description: "Wi-Fi firmware for IW610 boards"
     doc-url: https://github.com/NXP/wifi_nb_fw/blob/nxp-v4.5.0/readme.txt
@@ -268,7 +268,7 @@ blobs:
     sha256: 278b016dcf4062fdd552d3dea66ce5048a31ef20588a748b5ed38c4afdae8ac2
     type: img
     version: '1.0'
-    license-path: zephyr/blobs/license/LA_OPT_NXP_Software_License.txt
+    license-path: LICENSES/LicenseRef-NXP-Software-License.txt
     url: https://github.com/NXP/wifi_nb_fw/raw/nxp-v4.5.0/IW610/sd_iw610_compressed.bin.se
     description: "Wi-Fi firmware for IW610 boards"
     doc-url: https://github.com/NXP/wifi_nb_fw/blob/nxp-v4.5.0/readme.txt
@@ -276,7 +276,7 @@ blobs:
     sha256: c0029e9710cc3b684b4c41d7857405695a2ab457992e02f1d9acdbe499b3178d
     type: img
     version: '1.0'
-    license-path: zephyr/blobs/license/LA_OPT_NXP_Software_License.txt
+    license-path: LICENSES/LicenseRef-NXP-Software-License.txt
     url: https://github.com/NXP/wifi_nb_fw/raw/nxp-v4.5.0/IW610/uart_iw610_bt.bin.se
     description: "BT firmware for IW610 boards"
     doc-url: https://github.com/NXP/wifi_nb_fw/blob/nxp-v4.5.0/readme.txt
@@ -284,7 +284,7 @@ blobs:
     sha256: 50c849e5de7b8de7a744a5fdadc6c89187fbfde79d74c0bd56091f39c788bbc5
     type: img
     version: '1.0'
-    license-path: zephyr/blobs/license/LA_OPT_NXP_Software_License.txt
+    license-path: LICENSES/LicenseRef-NXP-Software-License.txt
     url: https://github.com/NXP/wifi_nb_fw/raw/nxp-v4.5.0/IW610/uart_iw610_bt_compressed.bin.se
     description: "BT firmware for IW610 boards"
     doc-url: https://github.com/NXP/wifi_nb_fw/blob/nxp-v4.5.0/readme.txt
@@ -292,7 +292,7 @@ blobs:
     sha256: 7603ca8ccfc8ec1548769cba317e63a1c957db5eaad9cd0b06807b6c1d0fd49d
     type: img
     version: '1.0'
-    license-path: zephyr/blobs/license/LA_OPT_NXP_Software_License.txt
+    license-path: LICENSES/LicenseRef-NXP-Software-License.txt
     url: https://github.com/NXP/wifi_nb_fw/raw/nxp-v4.5.0/IW610/sduart_iw610.bin.se
     description: "Combo firmware for IW610 boards"
     doc-url: https://github.com/NXP/wifi_nb_fw/blob/nxp-v4.5.0/readme.txt
@@ -300,7 +300,7 @@ blobs:
     sha256: 29b8577e28a2d9279b75d1a763d38b9a2280bed86676ddd41bdbda0c1f0bcbf6
     type: img
     version: '1.0'
-    license-path: zephyr/blobs/license/LA_OPT_NXP_Software_License.txt
+    license-path: LICENSES/LicenseRef-NXP-Software-License.txt
     url: https://github.com/NXP/wifi_nb_fw/raw/nxp-v4.5.0/IW610/sduart_iw610_compressed.bin.se
     description: "Combo firmware for IW610 boards"
     doc-url: https://github.com/NXP/wifi_nb_fw/blob/nxp-v4.5.0/readme.txt
@@ -308,7 +308,7 @@ blobs:
     sha256: 1c7c5d23ab78f61c8a822b86bb2fd04fef7dff7dc0612bab555f7e86107968b4
     type: img
     version: '1.0'
-    license-path: zephyr/blobs/license/LA_OPT_NXP_Software_License.txt
+    license-path: LICENSES/LicenseRef-NXP-Software-License.txt
     url: https://github.com/NXP/wifi_nb_fw/raw/nxp-v4.5.0/IW610/uartspi_iw610.bin.se
     description: "Wi-Fi firmware for IW610 boards (SPI interface)"
     doc-url: https://github.com/NXP/wifi_nb_fw/blob/nxp-v4.5.0/readme.txt
@@ -316,7 +316,7 @@ blobs:
     sha256: f326843942c20e09b755ca4da729a6057fd9aef01634891835269c62dab70a17
     type: img
     version: '1.0'
-    license-path: zephyr/blobs/license/LA_OPT_NXP_Software_License.txt
+    license-path: LICENSES/LicenseRef-NXP-Software-License.txt
     url: https://github.com/NXP/wifi_nb_fw/raw/nxp-v4.5.0/IW610/uartspi_iw610_compressed.bin.se
     description: "Wi-Fi firmware for IW610 boards (SPI interface)"
     doc-url: https://github.com/NXP/wifi_nb_fw/blob/nxp-v4.5.0/readme.txt
@@ -326,7 +326,7 @@ blobs:
     sha256: c64413394db04d302587886edb3eb58b19ac8a02286d44963cbe86209b05399a
     type: img
     version: '6.12.34-2.1.0'
-    license-path: zephyr/blobs/license/LA_OPT_NXP_Software_License.txt
+    license-path: LICENSES/LicenseRef-NXP-Software-License.txt
     click-through: True
     url: https://www.nxp.com.cn/lgfiles/NMG/MAD/YOCTO/imx95-evk-boot-firmware-6.12.34-2.1.0.bin
     description: "Boot firmware for i.MX 95 EVK board"
@@ -334,7 +334,7 @@ blobs:
     sha256: bb585eb4cce6befe6908f710d841a41163e7eff8ab549a98ea378f967d66ea1b
     type: img
     version: '6.18.20-2.0.0'
-    license-path: zephyr/blobs/license/LA_OPT_NXP_Software_License.txt
+    license-path: LICENSES/LicenseRef-NXP-Software-License.txt
     click-through: True
     url: https://www.nxp.com.cn/lgfiles/NMG/MAD/YOCTO/imx952-evk-boot-firmware-6.18.20-2.0.0.bin
     description: "Boot firmware for i.MX 952 EVK board"
@@ -342,7 +342,7 @@ blobs:
     sha256: c43bcc7bac17f277e507d0719bda3af86b037bd0ee33b23691e1df1a59f8a5a4
     type: img
     version: '6.12.34-2.1.0'
-    license-path: zephyr/blobs/license/LA_OPT_NXP_Software_License.txt
+    license-path: LICENSES/LicenseRef-NXP-Software-License.txt
     click-through: True
     url: https://www.nxp.com.cn/lgfiles/NMG/MAD/YOCTO/imx93evk-boot-firmware-6.12.34-2.1.0.bin
     description: "Boot firmware for i.MX 93 EVK board"
@@ -350,7 +350,7 @@ blobs:
     sha256: 373fd35e23c1f272a0bc4d007bebab93dda8c46d7187e8b2a6fccfd35ee91ff9
     type: img
     version: '6.12.34-2.1.0'
-    license-path: zephyr/blobs/license/LA_OPT_NXP_Software_License.txt
+    license-path: LICENSES/LicenseRef-NXP-Software-License.txt
     click-through: True
     url: https://www.nxp.com.cn/lgfiles/NMG/MAD/YOCTO/imx91evk-boot-firmware-6.12.34-2.1.0.bin
     description: "Boot firmware for i.MX 91 EVK board"
@@ -358,7 +358,7 @@ blobs:
     sha256: b234c9ec31a344fda366226f98e3614a2f3de1edae219589df77452ac3a88f03
     type: img
     version: '6.18.20-2.0.0'
-    license-path: zephyr/blobs/license/LA_OPT_NXP_Software_License.txt
+    license-path: LICENSES/LicenseRef-NXP-Software-License.txt
     click-through: True
     url: https://www.nxp.com.cn/lgfiles/NMG/MAD/YOCTO/imx943-evk-boot-firmware-6.18.20-2.0.0.bin
     description: "Boot firmware for i.MX 943 A1 evk board"
@@ -368,42 +368,42 @@ blobs:
     sha256: 4b65e374eeea7da088dc6fb7c5dd60e22a58911bc14c8e1f2f67c26823e3a6e1
     type: lib
     version: '3.2.2'
-    license-path: zephyr/blobs/license/BSD_3.txt
+    license-path: LICENSES/BSD-3-Clause.txt
     url: https://github.com/nxp-mcuxpresso/mcuxsdk-middleware-eiq/raw/913be37c/neutron/mcxn/libNeutronDriver.a
     description: "Neutron driver library for MCXN"
   - path: neutron/mcxn/libNeutronFirmware.a
     sha256: a0f48e8d9cf4e6198a5359a85cf504cff7ca0bf35ae74449d9c1721291a32632
     type: lib
     version: '3.2.2'
-    license-path: zephyr/blobs/license/BSD_3.txt
+    license-path: LICENSES/BSD-3-Clause.txt
     url: https://github.com/nxp-mcuxpresso/mcuxsdk-middleware-eiq/raw/913be37c/neutron/mcxn/libNeutronFirmware.a
     description: "Neutron firmware library for MCXN"
   - path: neutron/rt700/cm33/libNeutronDriver.a
     sha256: b2070931a8f4e5fbce1a9b31de23da33d0aa9998040397955e78646dd98965f4
     type: lib
     version: '3.2.2'
-    license-path: zephyr/blobs/license/BSD_3.txt
+    license-path: LICENSES/BSD-3-Clause.txt
     url: https://github.com/nxp-mcuxpresso/mcuxsdk-middleware-eiq/raw/913be37c/neutron/rt700/cm33/libNeutronDriver.a
     description: "Neutron driver library for RT700 CM33"
   - path: neutron/rt700/cm33/libNeutronFirmware.a
     sha256: b7e0bc3af4597da89e3c08307daf0f9f419693da51593c6a4a73b826bdc3d2d1
     type: lib
     version: '3.2.2'
-    license-path: zephyr/blobs/license/BSD_3.txt
+    license-path: LICENSES/BSD-3-Clause.txt
     url: https://github.com/nxp-mcuxpresso/mcuxsdk-middleware-eiq/raw/913be37c/neutron/rt700/cm33/libNeutronFirmware.a
     description: "Neutron firmware library for RT700 CM33"
   - path: neutron/rt2660/libNeutronDriver.a
     sha256: 90183db2bd7bfe17815cdb3a3967e2b59a1f6390e5644c30a593779398b3c4d6
     type: lib
     version: '3.2.2'
-    license-path: zephyr/blobs/license/BSD_3.txt
+    license-path: LICENSES/BSD-3-Clause.txt
     url: https://github.com/nxp-mcuxpresso/mcuxsdk-middleware-eiq/raw/913be37c/neutron/rt2660/libNeutronDriver.a
     description: "Neutron driver library for RT2660"
   - path: neutron/rt2660/NeutronFirmware.elf
     sha256: 378a339ec5ba68a7b920f550796e860dc91ddd281d0fc2a2855897a93f36d07c
     type: img
     version: '3.2.2'
-    license-path: zephyr/blobs/license/BSD_3.txt
+    license-path: LICENSES/BSD-3-Clause.txt
     url: https://github.com/nxp-mcuxpresso/mcuxsdk-middleware-eiq/raw/913be37c/neutron/rt2660/NeutronFirmware.elf
     description: "Neutron firmware for RT2660"
 
@@ -412,13 +412,13 @@ blobs:
     sha256: a2bbd65e25a7f1f363c0a4ee6ac8b03084301e8970c7d2224186a5c38bad71a6
     type: lib
     version: '26.12.00-pvw2'
-    license-path: zephyr/blobs/license/BSD_3.txt
+    license-path: LICENSES/BSD-3-Clause.txt
     url: https://github.com/nxp-mcuxpresso/mcux-devices-binaries/raw/5701650b7847/MCXL/MCXL255/drivers/libadvc_cm0p.a
     description: "ADVC library for MCXL255 CM0P core"
   - path: mcxl255/libadvc_cm33.a
     sha256: cc487d00944870fabf7433ab60833b175e37fe46ffd6024831cb67fd654afa68
     type: lib
     version: '26.12.00-pvw2'
-    license-path: zephyr/blobs/license/BSD_3.txt
+    license-path: LICENSES/BSD-3-Clause.txt
     url: https://github.com/nxp-mcuxpresso/mcux-devices-binaries/raw/5701650b7847/MCXL/MCXL255/drivers/libadvc_cm33.a
     description: "ADVC library for MCXL255 CM33 core"
